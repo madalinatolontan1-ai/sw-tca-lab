@@ -1068,7 +1068,7 @@ const HELP = {
   },
   int: {
     context: {
-      ro: "can_rx_handler este funcția care primește efectiv un cadru. Întâi întreabă starea controlerului CAN (F3): dacă nodul e BUS_OFF, aruncă cadrul. Altfel verifică cadrul (F1) și valoarea (F2) și decide RX_ACCEPTED sau RX_REJECTED. Aici nu se mai testează fiecare prag (asta s-a făcut la F1–F3), ci dacă funcțiile lucrează corect împreună: fiecare funcție apelată, fiecare apel executat.",
+      ro: "can_rx_handler este funcția care primește efectiv un cadru. Întâi întreabă starea controlerului CAN (F3): dacă nodul e BUS_OFF, ignoră cadrul. Altfel verifică cadrul (F1) și valoarea (F2) și decide RX_ACCEPTED sau RX_REJECTED. Aici nu se mai testează fiecare prag (asta s-a făcut la F1–F3), ci dacă funcțiile lucrează corect împreună: fiecare funcție apelată, fiecare apel executat.",
       en: "can_rx_handler is the function that actually receives a frame. It first asks for the CAN controller state (F3): if the node is BUS_OFF, it discards the frame. Otherwise it checks the frame (F1) and the value (F2) and decides RX_ACCEPTED or RX_REJECTED. The thresholds are not tested again here (that was done in F1–F3); the question is whether the functions work together: every function called, every call executed."
     },
     how: () => ({
@@ -1130,7 +1130,7 @@ function reqRo(id, v) {
     "SWR-F3-01": "Funcția raportează BUS_OFF când TEC este mai mare decât 255.",
     "SWR-F3-02": "Dacă SWR-F3-01 nu se aplică, funcția raportează ERROR_PASSIVE când TEC sau REC este mai mare decât 127.",
     "SWR-F3-03": "În toate celelalte cazuri, funcția raportează ERROR_ACTIVE.",
-    "SWR-INT-01": "Când controlerul CAN este BUS_OFF, cadrul primit se aruncă și funcția returnează RX_BUS_OFF.",
+    "SWR-INT-01": "Când controlerul CAN este BUS_OFF, cadrul primit este ignorat și funcția returnează RX_BUS_OFF.",
     "SWR-INT-02": "Altfel, un cadru se acceptă (RX_ACCEPTED) doar dacă este valid (SWR-F1) și valoarea lui e plauzibilă (SWR-F2).",
     "SWR-INT-03": "Un cadru care nu este acceptat returnează RX_REJECTED."
   };
