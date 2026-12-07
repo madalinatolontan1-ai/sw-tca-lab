@@ -1,9 +1,9 @@
 # Builds the SW TCA lab guide (RO) as HTML for import into Google Docs (same style as the HW TCA guide).
 import html
 E = html.escape
-IMG = "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/faee707/materials/img/sw/"
-APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/sw/"
-REPO = "https://github.com/madalinatolontan1-ai/sw-tca-lab"
+IMG = "https://[withheld-for-review]/materials/img/sw/"
+APP = "https://[withheld-for-review]/sw/"
+REPO = "https://[withheld-for-review]"
 out = []
 def h(x): out.append('<h2>%s</h2>' % E(x))
 def h3(x): out.append('<h3>%s</h3>' % E(x))

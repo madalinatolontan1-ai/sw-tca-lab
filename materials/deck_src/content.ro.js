@@ -1,10 +1,10 @@
 module.exports = {
-  meta: { title: "Analiza acoperirii testelor de producție (HW TCA)", subject: "Laborator de testare, anul IV, ETC UPT", footer: "HW TCA · Laborator de testare · ETC, UPT", file: "HW_TCA_curs_RO.pptx" },
+  meta: { title: "Analiza acoperirii testelor de producție (HW TCA)", subject: "Laborator de testare, anul IV, [withheld]", footer: "HW TCA · Laborator de testare · [withheld]", file: "HW_TCA_curs_RO.pptx" },
   slides: [
     { type: "cover", kicker: "LABORATOR DE TESTARE · ANUL IV",
       title: "Analiza acoperirii testelor de producție (HW TCA)",
       subtitle: "Cât de bine prind testele de producție defectele de fabricație ale unei plăci electronice auto",
-      byline: "Facultatea de Electronică, Telecomunicații și Tehnologii Informaționale, UPT\nStudiu de caz: nodul CAN (MCP2551) al unui radar frontal",
+      byline: "[instituție omisă pentru recenzie]\nStudiu de caz: nodul CAN (MCP2551) al unui radar frontal",
       notes: "Bun venit. Astăzi vorbim despre o analiză pe care o face orice firmă care produce electronică pentru auto: analiza acoperirii testelor de producție, pe scurt TCA HW (Test Coverage Analysis, hardware).\n\nÎntrebarea la care răspunde analiza este simplă: dacă o placă iese cu un defect de pe linia de asamblare, avem un test care să-l prindă înainte să ajungă la client? Și dacă nu, cât de mare e riscul?\n\nÎn primele 30 de minute discutăm teoria: ce este analiza, la ce folosește, ce standarde și legi o cer, ce se întâmplă când lipsește și cum se leagă de testare. Apoi lucrați individual în aplicația web, pe modulul CAN al radarului frontal pe care îl folosim în toate laboratoarele." },
 
     { type: "agenda", title: "Ce discutăm azi",
@@ -142,7 +142,7 @@ module.exports = {
       steps: [["Severitate", "alegeți clasa de efect (E1–E10), S rezultă din ea"], ["Ocurență", "din tabelul AIAG-VDA (tehnologie SMT matură)"], ["AOI, AXI, ICT", "D vine din regulile de detecție, cu motivul afișat"],
         ["FT", "urmăriți netul pinului, alegeți testul FT1–FT8 sau NONE, D de la 1 la 10 și justificarea"], ["AP", "D = minimul metodelor; AP din tabelul AIAG-VDA"], ["Îmbunătățiri", "test point-uri, AOI pe BOTTOM, teste FT noi"], ["Risc rezidual", "unde AP rămâne H sau M: documentați și trimiteți raportul"]],
       image: "Loc pentru imagine:\ncaptură din aplicația HW TCA (fișa de analiză)",
-      refs: "Aplicația: madalinatolontan1-ai.github.io/sw-tca-lab/hw/",
+      refs: "Aplicația: [withheld-for-review]/hw/",
       notes: "Acum partea practică. Fiecare primește o variantă, de la H1 la H6, cu 12 moduri de defectare ale modulului.\n\nPentru fiecare mod: alegeți clasa de efect, iar severitatea rezultă din ea. Alegeți ocurența din tabelul AIAG-VDA; pentru o tehnologie SMT matură e de obicei mică. Pentru AOI, AXI și ICT, aplicația calculează detecția din regulile de detecție și vă arată motivul. Pentru testul funcțional, apăsați pe pinul componentei, pe placă sau în schemă: aplicația desenează netul acelui pin și arată, în panoul Conexiuni, dacă ajunge la un conector, adică dacă testul funcțional îl poate vedea, și dacă are test point. Apoi alegeți din lista FT1–FT8 testul care prinde defectul, sau NONE, alegeți D de la 1 la 10 din scala de detecție AIAG-VDA, ale cărei descrieri apar în listă, și scrieți de ce.\n\nDetecția combinată este minimul dintre metode, iar AP rezultă din tabel. Apoi propuneți îmbunătățiri: test point-uri, AOI pe fața de jos sau teste funcționale noi, și urmăriți cum scade riscul. Unde AP rămâne H sau M, documentați riscul rezidual. La final, trimiteți raportul din aplicație." },
 
     { type: "cards", title: "Unde se folosește și ce cariere deschide", cols: 3, h: 2.55,

@@ -46,3 +46,14 @@ Necesită Python 3.9+ cu `numpy`, `scipy` și `openpyxl` (`pip install numpy sci
 python3 make_test_data.py testdata
 python3 analyze.py --reports testdata/reports --sheet testdata/Rapoarte_laboratoare.xlsx --codes testdata/coduri.csv --out testdata/analiza.xlsx --raters testdata/evaluatori.xlsx
 ```
+
+## Acordul dintre evaluatori (`rater_agreement.py`)
+
+Compară evaluarea instructorului cu cea a celui de-al doilea evaluator. Rapoartele se potrivesc după laborator, variantă și ora generării, fără nume.
+
+```
+python3 rater_agreement.py --rater Corectura_toate.doc \
+  --instructor Corectura_HW_TCA.doc Corectura_FMEA.doc Corectura_SW_TCA.doc [--manual manual.json]
+```
+
+Afișează acordul exact și kappa ponderat liniar (cu interval de încredere bootstrap) pentru evaluarea generală, pe total și pe laborator, apoi acordul exact pe fiecare criteriu.

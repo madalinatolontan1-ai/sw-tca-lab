@@ -2,9 +2,9 @@
 # short theory blocks, each followed by an exercise (verbal or in the app), homework, resources.
 import html
 E = html.escape
-IMG = "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/b3c1781/materials/sw_deck_src/img/"
-APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/sw/"
-REPO = "https://github.com/madalinatolontan1-ai/sw-tca-lab"
+IMG = "https://[withheld-for-review]/materials/sw_deck_src/img/"
+APP = "https://[withheld-for-review]/sw/"
+REPO = "https://[withheld-for-review]"
 OUT = "/tmp/claude-0/-home-claude/c5f6656f-76ce-5364-a995-5066a29cf46b/scratchpad/swguide/sw_guide_ro_v3.html"
 out = []
 def h(x): out.append('<h2>%s</h2>' % E(x))

@@ -15,7 +15,7 @@ REFS_EN = [r.replace("„", "“").replace("IPC-A-610J și", "IPC-A-610J and").r
 T = {
 "ro": {
     "title": "Laborator HW TCA: analiza acoperirii testelor de producție",
-    "subtitle": "Îndrumar de laborator · Testare, anul IV · Facultatea de Electronică, Telecomunicații și Tehnologii Informaționale, UPT",
+    "subtitle": "Îndrumar de laborator · Testare, anul IV · [instituție omisă pentru recenzie]",
     "compHead": ["Componentă", "Net-uri", "Rol"],
     "rulesHead": ["Categorie", "Mod de defectare", "AOI", "AXI", "ICT cu TP", "ICT fără TP"],
     "sevHead": ["Clasă", "S", "Descriere"],
@@ -148,7 +148,7 @@ T = {
 },
 "en": {
     "title": "HW TCA lab: production test coverage analysis",
-    "subtitle": "Lab guide · Testing, 4th year · Faculty of Electronics, Telecommunications and Information Technologies, UPT",
+    "subtitle": "Lab guide · Testing, 4th year · [institution withheld for review]",
     "compHead": ["Component", "Nets", "Role"],
     "rulesHead": ["Category", "Failure mode", "AOI", "AXI", "ICT with TP", "ICT without TP"],
     "sevHead": ["Class", "S", "Description"],

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nimic nu pleacă din pagină: fără scripturi, fonturi sau imagini externe, fără cereri în rețea. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; frame-src blob:; object-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Corectură HW TCA</title>
+<style>
+:root{--bg:#F6F7F9;--card:#fff;--ink:#17202D;--muted:#5B6578;--line:#D9DEE7;--acc:#1F4E8C;--ok:#1D7F54;--okb:#E3F3EA;--part:#9A6400;--partb:#FBF0DA;--bad:#B3261E;--badb:#FBE6E6;--nn:#5B6578;--nnb:#EEF0F4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 10px 0 0}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+button:hover,.btn:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn input{display:none}
+.muted{color:var(--muted)}.small{font-size:12px}
+main{display:grid;grid-template-columns:210px 1fr 1fr;height:calc(100% - 50px)}
+main.nopdf{grid-template-columns:210px 1fr}
+main.nopdf #pdfPane{display:none}
+#list{border-right:1px solid var(--line);overflow:auto;background:#fff}
+#list .it{padding:7px 10px;border-bottom:1px solid #EEF0F4;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+#list .it.sel{background:#E8EEF7;font-weight:bold}
+#list .it .st{font-size:12px}
+#pdfPane{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+#pdfPane .bar{padding:6px 10px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pdfPane iframe{flex:1;border:0;width:100%;background:#E9EBEF}
+#pdfEmpty{padding:30px;color:var(--muted)}.sentrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.sentrow input[type=text]{width:200px;margin-left:6px}input.badin{border-color:#C0392B;background:#FDF0EE}#pdfEmpty p{margin:0 0 12px;line-height:1.5}
+#form{overflow:auto;padding:12px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.card h2{font-size:15px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:start;padding:6px 0;border-top:1px solid #EEF0F4}
+.row:first-of-type{border-top:0}
+.row label.k{font-weight:bold;padding-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{padding:3px 8px;font-size:13px;border-radius:14px}
+.chips button.on.c-ok{background:var(--okb);border-color:var(--ok);color:var(--ok);font-weight:bold}
+.chips button.on.c-part{background:var(--partb);border-color:var(--part);color:var(--part);font-weight:bold}
+.chips button.on.c-bad{background:var(--badb);border-color:var(--bad);color:var(--bad);font-weight:bold}
+.chips button.on.c-nn,.chips button.on.c-om{background:var(--nnb);border-color:var(--nn);color:var(--ink);font-weight:bold}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:13px}
+.modes label{display:flex;gap:3px;align-items:center;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#fff}
+textarea,input[type=text],input[type=number],select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:34px;resize:vertical;margin-top:5px}
+input[type=number]{width:70px}
+.pts{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:13px}
+#out{min-height:190px;font-size:13.5px;line-height:1.5}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top h2{margin:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.done{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.wip{background:var(--partb);border-color:var(--part);color:var(--part)}
+dialog{border:1px solid var(--line);border-radius:10px;max-width:900px;width:92%}
+table.s{border-collapse:collapse;font-size:13px;width:100%}
+table.s th,table.s td{border:1px solid var(--line);padding:4px 6px;text-align:left}
+table.s th{background:#F3F5F8}
+.note{font-size:12px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Corectură HW TCA</h1>
+  <label class="btn pri" title="Alege rapoartele PDF de pe calculator. Fișierele sunt citite doar aici, în browser.">Deschide rapoarte PDF<input id="pick" type="file" accept="application/pdf,.pdf,.html,.htm" multiple></label>
+  <button id="addEmpty" title="Raport fără fișier (de exemplu, primit pe hârtie)">+ Raport fără fișier</button>
+  <button id="sum">Rezumat</button>
+  <button id="expDoc">Export Word</button>
+  <button id="expXls">Export Excel</button>
+  <button id="backup" title="Salvează toate corecturile într-un fișier .json, ca rezervă">Salvează copie</button>
+  <label class="btn" title="Încarcă o copie salvată anterior">Încarcă copie<input id="restore" type="file" accept=".json,application/json"></label>
+  <label class="small"><input type="checkbox" id="useScore"> notă (pentru lucrare)</label>
+  <label class="small"><input type="checkbox" id="showPdf" checked> PDF alături</label>
+  <span id="saved" class="small muted"></span>
+</header>
+<main id="main">
+  <nav id="list"></nav>
+  <section id="pdfPane">
+    <div class="bar"><span id="pdfTitle" class="small muted">Niciun PDF deschis</span><button id="pdfTab" class="small" hidden>Deschide în filă nouă</button></div>
+    <div id="pdfEmpty"><div id="pdfEmptyFirst">Apasă „Deschide rapoarte PDF” și alege fișierele. Fiecare fișier devine un raport numerotat (Raport 1, Raport 2…). Numele studentului nu se salvează nicăieri; legătura dintre raport și fișier se face printr-o amprentă a conținutului, așa că data viitoare poți redeschide aceleași fișiere și ajung la același număr.</div><div id="pdfEmptyAgain" hidden><p><b>Corecturile tale sunt salvate.</b> Doar PDF-urile nu se păstrează după ce pagina a fost închisă sau reîncărcată (din motive de confidențialitate, nu se salvează nicăieri).</p><p>Ca să le vezi din nou: apasă butonul de mai jos, intră în folderul cu rapoarte, selectează-le pe toate (Ctrl+A) și apasă Open. Fiecare PDF se pune automat la raportul lui, cu același număr; nu se creează rapoarte noi.</p><button id="reopen" class="btn pri" type="button">Redeschide PDF-urile</button></div></div>
+    <iframe id="pdf" title="Raportul studentului" hidden></iframe>
+  </section>
+  <section id="form"><div class="muted">Niciun raport selectat.</div></section>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div><p style="text-align:right"><button id="dlgClose">Închide</button></p></dialog>
+
+<script>
+"use strict";
+/* ---------------- data ---------------- */
+const KEY = "corectura-hwtca-v1";
+const VARIANTS = ["H0", "H1", "H2", "H3", "H4", "H5", "H6"];
+const NMODES = 6;
+const STEPS = [
+  ["1", "Severitatea (S)"], ["2", "Ocurența (O)"], ["3", "Detecția AOI, AXI, ICT"], ["4", "Testul funcțional (FT)"],
+  ["5", "Prioritatea (AP)"], ["6", "Îmbunătățirile"], ["7", "Riscul rezidual"]];
+const STEP_ST = [["ok", "corect", "c-ok"], ["part", "parțial", "c-part"], ["bad", "greșit", "c-bad"], ["nn", "nu a fost necesar", "c-nn"], ["om", "omis", "c-om"]];
+/* criteria: key, title, points (barem HW), sentences */
+const CRIT = [
+  { k: "sev", t: "Severitatea", pts: 2.0, modes: true,
+    s: { ok: "Severitatea a fost setată corect în toate cazurile.", part: "Severitatea a fost setată corect, cu excepția {g}.", bad: "Severitatea a fost setată greșit{ la m}.", nn: "Severitatea: nu a fost cazul.", om: "Severitatea nu a fost completată." } },
+  { k: "occ", t: "Ocurența", pts: 1.0, modes: true,
+    s: { ok: "Ocurența a fost setată corect în toate cazurile.", part: "Ocurența a fost setată corect, cu excepția {g}.", bad: "Ocurența a fost setată greșit{ la m}.", nn: "Ocurența: nu a fost cazul.", om: "Ocurența nu a fost completată." } },
+  { k: "det", t: "Detecția (FT, D FT, justificare)", pts: 2.5, modes: true,
+    s: { ok: "Detecția a fost setată corect în toate cazurile.", part: "Detecția a fost setată corect, cu excepția {g}.", bad: "Detecția a fost setată greșit{ la m}.", nn: "Detecția: nu a fost cazul.", om: "Detecția nu a fost completată." } },
+  { k: "impr", t: "Îmbunătățirile", pts: 1.5, modes: true,
+    s: { ok: "Îmbunătățirile propuse sunt corecte.", part: "Îmbunătățirile sunt parțial corecte{ (m)}.", bad: "Îmbunătățirile propuse nu sunt corecte{ (m)}.", nn: "Îmbunătățirile nu au fost necesare.", om: "Îmbunătățirile au fost omise." } },
+  { k: "ra", t: "Riscul rezidual", pts: 2.0, modes: true,
+    s: { ok: "Riscul rezidual a fost documentat corect.", part: "Riscul rezidual a fost documentat parțial{ (m)}.", bad: "Riscul rezidual nu a fost documentat corect{ (m)}.", nn: "Riscul rezidual nu a fost necesar (niciun mod nu a rămas H sau M).", om: "Riscul rezidual nu a fost documentat." } }];
+const COMPLETE_PTS = 1.0;
+const QUAL = [["ok", "detaliate, legate de teste", "c-ok"], ["part", "corecte, dar sumare", "c-part"], ["bad", "lipsă sau generice", "c-bad"]];
+const QUAL_S = { ok: "Explicațiile sunt foarte bine scrise și direct legate de testele făcute și de componentele pe care le detectează.", part: "Explicațiile sunt corecte, dar sumare.", bad: "Explicațiile lipsesc sau sunt generice." };
+
+let S = { reports: [], sel: null, useScore: false, showPdf: true };
+const files = {}; // id -> {url, name, type}  (only in memory; never saved)
+
+function load() { try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && Array.isArray(x.reports)) S = Object.assign(S, x); } catch (e) {} }
+let tSave = null;
+function save() {
+  clearTimeout(tSave);
+  tSave = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); $("#saved").textContent = "salvat în browser " + new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { $("#saved").textContent = "nu se poate salva în browser: folosește „Salvează copie”"; }
+  }, 300);
+}
+window.addEventListener("pagehide", () => { clearTimeout(tSave); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} });
+const $ = (q) => document.querySelector(q);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function newReport(variant, hash) {
+  const n = S.reports.reduce((m, r) => Math.max(m, r.n), 0) + 1;
+  const r = { id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n, variant: variant || "", hash: hash || "",
+    steps: {}, crit: {}, qual: "", overall: "", pct: "", general: "", text: "", edited: false, pts: {} };
+  STEPS.forEach(([k]) => (r.steps[k] = { st: "", why: "" }));
+  CRIT.forEach((c) => (r.crit[c.k] = { st: "", modes: [], com: "" }));
+  S.reports.push(r); return r;
+}
+const cur = () => S.reports.find((r) => r.id === S.sel);
+
+/* content fingerprint (not the name): FNV-1a over the bytes, plus the size */
+function fingerprint(buf) {
+  const b = new Uint8Array(buf); let h = 0x811c9dc5;
+  for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16) + "-" + b.length;
+}
+
+/* ---------------- text ---------------- */
+function modesTxt(ms, gen) {
+  const m = (ms || []).slice().sort((a, b) => a - b);
+  if (!m.length) return "";
+  return (m.length === 1 ? (gen ? "modului " : "modul ") : (gen ? "modurilor " : "modurile ")) + (m.length === 1 ? m[0] : m.slice(0, -1).join(", ") + " și " + m[m.length - 1]);
+}
+function critSentence(c, v) {
+  if (!v.st) return "";
+  let t = c.s[v.st] || "";
+  const m = modesTxt(v.modes);
+  t = t.replace("{g}", modesTxt(v.modes, true) || "câtorva moduri").replace("{m}", m || "câteva moduri").replace(/\{([^{}]*)m([^{}]*)\}/, m ? "$1" + m + "$2" : "");
+  if (v.com && v.com.trim()) t += " " + cap(v.com.trim()).replace(/([^.!?])$/, "$1.");
+  return t;
+}
+function stepsSentence(r) {
+  const by = { ok: [], part: [], bad: [], nn: [], om: [] };
+  let any = false;
+  STEPS.forEach(([k]) => { const v = r.steps[k]; if (v.st) { any = true; by[v.st].push(k); } });
+  if (!any) return "";
+  const list = (a) => (a.length === 1 ? "pasul " + a[0] : "pașii " + a.slice(0, -1).join(", ") + " și " + a[a.length - 1]);
+  const why = (a) => a.map((k) => r.steps[k].why && r.steps[k].why.trim()).filter(Boolean).join("; ");
+  const out = [];
+  const allOk = by.part.length + by.bad.length + by.om.length === 0;
+  if (allOk) out.push("A urmat toți pașii corect" + (by.nn.length ? ", deși " + list(by.nn) + (by.nn.length === 1 ? " nu a fost necesar" : " nu au fost necesari") : "") + ".");
+  else {
+    if (by.ok.length) out.push("A făcut corect " + list(by.ok) + ".");
+    if (by.nn.length) out.push((by.nn.length === 1 ? "Pasul " + by.nn[0] + " nu a fost necesar" : "Pașii " + list(by.nn).replace("pașii ", "") + " nu au fost necesari") + ".");
+    if (by.part.length) out.push("A făcut parțial " + list(by.part) + (why(by.part) ? ": " + why(by.part) : "") + ".");
+    if (by.bad.length) out.push("A greșit " + list(by.bad) + (why(by.bad) ? ": " + why(by.bad) : "") + ".");
+    if (by.om.length) out.push("A omis " + list(by.om) + (why(by.om) ? ": " + why(by.om) : "") + ".");
+  }
+  const nnWhy = why(by.nn); if (nnWhy) out.push("(" + nnWhy + ")");
+  return out.join(" ");
+}
+function buildText(r) {
+  if (r.excluded) return "Raport " + r.n + ": " + (r.variant || "–") + " – exclus din evaluare." + (r.exclWhy && r.exclWhy.trim() ? " " + cap(r.exclWhy.trim()).replace(/([^.!?])$/, "$1.") : "");
+  const L = ["Raport " + r.n + ": " + (r.variant || "–")];
+  CRIT.forEach((c) => {
+    let t = critSentence(c, r.crit[c.k]);
+    if (c.k === "det" && r.qual) t += (t ? " " : "") + QUAL_S[r.qual];
+    if (t) L.push("- " + t);
+  });
+  const st = stepsSentence(r);
+  const fin = [];
+  if (st) fin.push(st);
+  if (r.overall === "ok") fin.push("Analiza este corectă" + (r.pct ? " " + r.pct + "%" : "") + ".");
+  else if (r.overall === "part") fin.push("Analiza este parțial corectă" + (r.pct ? " (" + r.pct + "%)" : "") + ".");
+  else if (r.overall === "bad") fin.push("Analiza nu este corectă" + (r.pct ? " (" + r.pct + "%)" : "") + ".");
+  if (r.general && r.general.trim()) fin.push(cap(r.general.trim()).replace(/([^.!?])$/, "$1."));
+  if (fin.length) L.push("- " + fin.join(" "));
+  return L.join("\n");
+}
+
+/* ---------------- score (optional, for the paper) ---------------- */
+function autoPts(c, v) {
+  if (v.st === "ok" || v.st === "nn") return c.pts;
+  if (v.st === "part") return Math.round(c.pts * 0.5 * 2) / 2;
+  if (v.st === "bad" || v.st === "om") return 0;
+  return null;
+}
+function ptsOf(r, k) {
+  if (r.pts[k] !== undefined && r.pts[k] !== "") return Number(r.pts[k]);
+  if (k === "complete") {
+    const sts = STEPS.map(([s]) => r.steps[s].st);
+    if (sts.some((x) => !x)) return null;
+    return sts.every((x) => x === "ok" || x === "nn") ? COMPLETE_PTS : sts.some((x) => x === "om") ? 0 : COMPLETE_PTS / 2;
+  }
+  const c = CRIT.find((x) => x.k === k); return autoPts(c, r.crit[k]);
+}
+function total(r) {
+  if (r.excluded) return { t: null, missing: true, excluded: true };
+  let t = 0, missing = false;
+  CRIT.forEach((c) => { const p = ptsOf(r, c.k); if (p == null) missing = true; else t += p; });
+  const p = ptsOf(r, "complete"); if (p == null) missing = true; else t += p;
+  return { t: Math.round(t * 100) / 100, missing };
+}
+function started(r) { return !!(r.excluded || r.edited || r.overall || CRIT.some((c) => r.crit[c.k].st) || STEPS.some(([k]) => r.steps[k].st)); }
+function isDone(r) { if (r.excluded) return true; return CRIT.every((c) => r.crit[c.k].st) && STEPS.every(([k]) => r.steps[k].st) && !!r.variant; }
+
+/* ---------------- rendering ---------------- */
+function renderList() {
+  const L = S.reports.slice().sort((a, b) => a.n - b.n);
+  $("#list").innerHTML = L.length ? L.map((r) => '<div class="it' + (r.id === S.sel ? " sel" : "") + '" data-id="' + r.id + '"><span>Raport ' + r.n + " · " + esc(r.variant || "?") + (r.sent ? ' <span class="small muted">' + esc(r.sent.slice(0, 5) + " " + r.sent.slice(11, 16)) + "</span>" : "") + (files[r.id] ? "" : ' <span class="small muted" title="PDF-ul nu e deschis în această sesiune">○</span>') + '</span><span class="st ' + (r.excluded ? "pill" : isDone(r) ? "done pill" : "") + '">' + (r.excluded ? "exclus" : isDone(r) ? "gata" : started(r) ? "în lucru" : "") + "</span></div>").join("")
+    : '<div class="it muted">Niciun raport.</div>';
+  $("#list").querySelectorAll(".it[data-id]").forEach((e) => e.addEventListener("click", () => { S.sel = e.dataset.id; save(); render(); }));
+}
+function chips(name, opts, val) {
+  return '<div class="chips" data-chips="' + name + '">' + opts.map(([v, t, cls]) => '<button type="button" data-v="' + v + '" class="' + cls + (val === v ? " on" : "") + '">' + esc(t) + "</button>").join("") + "</div>";
+}
+function modeBoxes(name, sel) {
+  return '<div class="modes" data-modes="' + name + '"><span class="small muted">greșit la modurile:</span>' +
+    Array.from({ length: NMODES }, (_, i) => '<label><input type="checkbox" value="' + (i + 1) + '"' + (sel.includes(i + 1) ? " checked" : "") + "> " + (i + 1) + "</label>").join("") + "</div>";
+}
+function parseSent(t) {
+  if (!t) return "";
+  const p2 = (x) => String(x).padStart(2, "0");
+  let m = /(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})\D{0,4}?(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?/.exec(t), d, mo, y, h, mi, se;
+  if (m) [, d, mo, y, h, mi, se] = m;
+  else { m = /(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(t); if (!m) return null; [, y, mo, d, h, mi, se] = m; }
+  if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31 || +h > 23 || +mi > 59 || (se && +se > 59)) return null;
+  return p2(d) + "." + p2(mo) + "." + y + " " + p2(h) + ":" + p2(mi) + (se ? ":" + p2(se) : "");
+}
+function renderForm() {
+  const r = cur();
+  if (!r) { $("#form").innerHTML = '<div class="muted">Niciun raport selectat.</div>'; return; }
+  const sc = S.useScore ? total(r) : null;
+  let h = '<div class="card"><div class="top"><h2>Raport ' + r.n + '</h2><label>Varianta <select id="variant"><option value="">–</option>' +
+    VARIANTS.map((v) => '<option' + (r.variant === v ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label>' +
+    '<span class="pill ' + (isDone(r) ? "done" : "wip") + '">' + (isDone(r) ? "evaluat complet" : "în lucru") + "</span>" +
+    (sc && !r.excluded ? '<span class="pill">Notă: <b>' + sc.t + "</b> / 10" + (sc.missing ? " (incompletă)" : "") + "</span>" : "") +
+    '<span style="flex:1"></span><button id="del" class="small" title="Șterge doar corectura acestui raport">Șterge raportul</button></div>' +
+    '<div class="sentrow"><label>Data și ora trimiterii <input type="text" id="sent" placeholder="ex.: 17.11.2026, 09:44:01" value="' + esc(r.sent || "") + '"></label>' +
+    '<span id="sentMsg" class="small muted">din PDF, rândul „Generat”; se poate lipi direct</span></div>' +
+    '<div class="note">Modurile sunt numerotate 1–6, în ordinea din fișa de analiză a studentului.</div>' +
+    '<label style="display:block;margin-top:8px"><input type="checkbox" id="excl"' + (r.excluded ? " checked" : "") + '> <b>Exclus din evaluare</b> <span class="small muted">(nu se notează și nu intră în rezumat sau în analiza pentru lucrare)</span></label>' +
+    (r.excluded ? '<input type="text" data-f="exclWhy" placeholder="Motivul, de ex.: a trimis raportul H0 făcut la clasă ca model" value="' + esc(r.exclWhy || "") + '" style="margin-top:5px">' : "") + "</div>";
+  if (r.excluded) {
+    h += '<div class="card"><div class="top"><h2>Textul evaluării</h2><span style="flex:1"></span><button id="copy" class="small">Copiază</button></div><textarea id="out" readonly>' + esc(buildText(r)) + "</textarea></div>";
+    $("#form").innerHTML = h; bindForm(r); return;
+  }
+
+  h += '<div class="card"><h2>Criterii</h2>';
+  CRIT.forEach((c) => {
+    const v = r.crit[c.k];
+    h += '<div class="row"><label class="k">' + esc(c.t) + "</label><div>" +
+      chips("crit:" + c.k, [["ok", "corect în toate cazurile", "c-ok"], ["part", "parțial", "c-part"], ["bad", "greșit", "c-bad"], ["nn", "nu a fost necesar", "c-nn"], ["om", "omis", "c-om"]], v.st) +
+      (c.modes && (v.st === "part" || v.st === "bad") ? modeBoxes("crit:" + c.k, v.modes) : "") +
+      (c.k === "det" ? '<div style="margin-top:6px" class="small"><b>Explicațiile FT:</b> ' + chips("qual", QUAL, r.qual) + "</div>" : "") +
+      '<textarea data-f="crit:' + c.k + '" placeholder="Comentariu (opțional), de ex.: a interpretat corect și cazul pinului neconectat">' + esc(v.com) + "</textarea>" +
+      (S.useScore ? '<div class="pts">Puncte: <input type="number" step="0.25" min="0" max="' + c.pts + '" data-p="' + c.k + '" value="' + (r.pts[c.k] !== undefined ? esc(r.pts[c.k]) : "") + '" placeholder="' + (autoPts(c, v) ?? "") + '"> / ' + c.pts + ' <span class="muted">(gol = automat)</span></div>' : "") +
+      "</div></div>";
+  });
+  h += "</div>";
+
+  h += '<div class="card"><h2>Pașii analizei (1–7)</h2><div class="note">Bifează rapid: <button type="button" id="allOk" class="small">toți corecți</button> <button type="button" id="ok67" class="small">1–5 corecți, 6–7 nu au fost necesari</button></div>';
+  STEPS.forEach(([k, t]) => {
+    const v = r.steps[k];
+    h += '<div class="row"><label class="k">Pasul ' + k + " · " + esc(t) + "</label><div>" + chips("step:" + k, STEP_ST, v.st) +
+      (v.st && v.st !== "ok" ? '<input type="text" data-f="why:' + k + '" placeholder="De ce? (opțional)" value="' + esc(v.why) + '" style="margin-top:5px">' : "") + "</div></div>";
+  });
+  if (S.useScore) h += '<div class="row"><label class="k">Raport complet</label><div class="pts">Puncte: <input type="number" step="0.25" min="0" max="1" data-p="complete" value="' + (r.pts.complete !== undefined ? esc(r.pts.complete) : "") + '" placeholder="' + (ptsOf(Object.assign({}, r, { pts: {} }), "complete") ?? "") + '"> / 1 <span class="muted">(gol = automat din pași)</span></div></div>';
+  h += "</div>";
+
+  h += '<div class="card"><h2>Evaluare generală</h2>' + chips("overall", [["ok", "corectă", "c-ok"], ["part", "parțial corectă", "c-part"], ["bad", "incorectă", "c-bad"]], r.overall) +
+    '<div class="pts">Procent (opțional): <input type="number" min="0" max="100" step="5" data-f="pct" value="' + esc(r.pct) + '"> %</div>' +
+    '<textarea data-f="general" placeholder="Comentariu general (opțional)">' + esc(r.general) + "</textarea></div>";
+
+  h += '<div class="card"><div class="top"><h2>Textul evaluării</h2><span class="small muted">' + (r.edited ? "modificat de tine; bifele nu-l mai schimbă" : "se scrie singur din bife; îl poți modifica") + '</span><span style="flex:1"></span>' +
+    (r.edited ? '<button id="regen" class="small">Rescrie din bife</button>' : "") + '<button id="copy" class="small">Copiază</button></div>' +
+    '<textarea id="out">' + esc(r.edited ? r.text : buildText(r)) + "</textarea></div>";
+  $("#form").innerHTML = h;
+  bindForm(r);
+}
+function bindForm(r) {
+  const F = $("#form");
+  F.querySelectorAll("[data-chips]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    const [kind, k] = g.dataset.chips.split(":"); const v = b.dataset.v;
+    if (kind === "crit") { const o = r.crit[k]; o.st = o.st === v ? "" : v; if (o.st !== "part" && o.st !== "bad") o.modes = []; }
+    else if (kind === "step") { const o = r.steps[k]; o.st = o.st === v ? "" : v; }
+    else if (kind === "overall") r.overall = r.overall === v ? "" : v;
+    else if (kind === "qual") r.qual = r.qual === v ? "" : v;
+    changed(r, true);
+  })));
+  F.querySelectorAll("[data-modes]").forEach((g) => g.querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
+    const k = g.dataset.modes.split(":")[1];
+    r.crit[k].modes = Array.from(g.querySelectorAll("input:checked")).map((x) => Number(x.value));
+    changed(r, false);
+  })));
+  F.querySelectorAll("[data-f]").forEach((e) => e.addEventListener("input", () => {
+    const f = e.dataset.f;
+    if (f.startsWith("crit:")) r.crit[f.slice(5)].com = e.value;
+    else if (f.startsWith("why:")) r.steps[f.slice(4)].why = e.value;
+    else r[f] = e.value;
+    changed(r, false);
+  }));
+  F.querySelectorAll("[data-p]").forEach((e) => e.addEventListener("input", () => { const k = e.dataset.p; if (e.value === "") delete r.pts[k]; else r.pts[k] = e.value; save(); updateScore(r); }));
+  $("#variant").addEventListener("change", (e) => { r.variant = e.target.value; changed(r, false); renderList(); });
+  const sentIn = $("#sent"), sentMsg = $("#sentMsg");
+  const sentCheck = (final) => {
+    const raw = sentIn.value.trim(); const v = parseSent(raw);
+    sentIn.classList.toggle("badin", !!raw && !v);
+    sentMsg.textContent = !raw ? "din PDF, rândul „Generat”; se poate lipi direct" : v ? "salvat: " + v : "format nerecunoscut; scrie zz.ll.aaaa hh:mm(:ss)";
+    if (v) { r.sent = v; if (final) sentIn.value = v; } else if (!raw) r.sent = "";
+    save(); if (final) renderList();
+  };
+  sentIn.addEventListener("input", () => sentCheck(false));
+  sentIn.addEventListener("change", () => sentCheck(true));
+  if (r.sent) sentMsg.textContent = "salvat: " + r.sent;
+  $("#excl").addEventListener("change", (e) => { r.excluded = e.target.checked; changed(r, true); });
+  if (!r.excluded) $("#out").addEventListener("input", (e) => { r.text = e.target.value; r.edited = true; save(); });
+  const re = $("#regen"); if (re) re.addEventListener("click", () => { r.edited = false; r.text = buildText(r); save(); renderForm(); });
+  $("#copy").addEventListener("click", () => { const t = $("#out"); t.select(); try { document.execCommand("copy"); } catch (e) {} });
+  $("#del").addEventListener("click", () => { if (!confirm("Ștergi corectura pentru Raport " + r.n + "? Fișierul PDF de pe calculator nu este atins.")) return; S.reports = S.reports.filter((x) => x !== r); S.sel = null; save(); render(); });
+  if (r.excluded) return;
+  $("#allOk").addEventListener("click", () => { STEPS.forEach(([k]) => (r.steps[k].st = "ok")); changed(r, true); });
+  $("#ok67").addEventListener("click", () => { STEPS.forEach(([k]) => (r.steps[k].st = k === "6" || k === "7" ? "nn" : "ok")); changed(r, true); });
+}
+function updateScore() { renderFormKeepScroll(); }
+function renderFormKeepScroll() { const y = $("#form").scrollTop; const a = document.activeElement; const id = a && a.dataset ? (a.dataset.f || a.dataset.p) : null; renderForm(); $("#form").scrollTop = y; if (id) { const e = $('[data-f="' + id + '"]') || $('[data-p="' + id + '"]'); if (e) { e.focus(); if (e.setSelectionRange && typeof e.value === "string") { try { e.setSelectionRange(e.value.length, e.value.length); } catch (x) {} } } } }
+function changed(r, rerender) {
+  if (!r.edited || r.excluded) r.text = buildText(r);
+  save();
+  if (rerender) { renderFormKeepScroll(); renderList(); }
+  else { if ((!r.edited || r.excluded) && $("#out")) $("#out").value = buildText(r); renderList(); if (S.useScore) { const sc = total(r); const p = $(".pill b"); if (p) p.textContent = sc.t; } }
+}
+function renderPdf() {
+  $("#main").classList.toggle("nopdf", !S.showPdf);
+  const r = cur(); const f = r && files[r.id];
+  $("#pdf").hidden = !f; $("#pdfEmpty").hidden = !!f; $("#pdfTab").hidden = !f;
+  $("#pdfEmptyFirst").hidden = !!r; $("#pdfEmptyAgain").hidden = !r;
+  $("#pdfTitle").textContent = f ? "Raport " + r.n + (r.variant ? " · " + r.variant : "") : r ? "PDF-ul nu e deschis acum (pagina a fost reîncărcată). Corecturile sunt salvate." : "Niciun PDF deschis";
+  if (f && $("#pdf").dataset.url !== f.url) { $("#pdf").src = f.url; $("#pdf").dataset.url = f.url; }
+}
+function render() { $("#useScore").checked = !!S.useScore; $("#showPdf").checked = S.showPdf !== false; renderList(); renderForm(); renderPdf(); }
+
+/* ---------------- files (read locally only) ---------------- */
+$("#pick").addEventListener("change", async (e) => {
+  const list = Array.from(e.target.files || []); let added = 0, matched = 0, firstId = null;
+  for (const f of list) {
+    const buf = await f.arrayBuffer(); const fp = fingerprint(buf);
+    let r = S.reports.find((x) => x.hash === fp);
+    if (r) matched++; else { const m = /(?:^|[_\-\s])(H[0-6])(?:[_\-\s.]|$)/i.exec(f.name); r = newReport(m ? m[1].toUpperCase() : "", fp); added++; }
+    if (files[r.id]) URL.revokeObjectURL(files[r.id].url);
+    const type = /\.html?$/i.test(f.name) ? "text/html" : "application/pdf";
+    if (type === "text/html") {  /* HTML report: take the variant and the time it was generated from its header */
+      const txt = new TextDecoder().decode(buf);
+      const g = /<(strong|b)>\s*(Generat|Generated):\s*<\/\1>\s*([^<]+)/i.exec(txt);
+      if (g && !r.sent) { const v = parseSent(g[3]); if (v) r.sent = v; }
+      const vv = /<(strong|b)>\s*(Varianta|Variant):\s*<\/\1>\s*([A-Z]\d)/i.exec(txt);
+      if (vv && !r.variant && VARIANTS.includes(vv[3].toUpperCase())) r.variant = vv[3].toUpperCase();
+    }
+    files[r.id] = { url: URL.createObjectURL(new Blob([buf], { type })) };
+    if (!firstId) firstId = r.id;
+  }
+  e.target.value = "";
+  if (!S.sel && firstId) S.sel = firstId;
+  save(); render();
+  alert((matched ? "PDF-uri puse înapoi la rapoartele lor: " + matched + ".\n" : "") + "Rapoarte noi: " + added + ".\nNumele fișierelor nu au fost salvate.");
+});
+$("#reopen").addEventListener("click", () => $("#pick").click());
+window.addEventListener("beforeunload", (e) => { if (Object.keys(files).length) { e.preventDefault(); e.returnValue = ""; } });
+$("#addEmpty").addEventListener("click", () => { const r = newReport("", ""); S.sel = r.id; save(); render(); });
+$("#pdfTab").addEventListener("click", () => { const r = cur(); if (r && files[r.id]) window.open(files[r.id].url, "_blank"); });
+$("#useScore").addEventListener("change", (e) => { S.useScore = e.target.checked; save(); render(); });
+$("#showPdf").addEventListener("change", (e) => { S.showPdf = e.target.checked; save(); render(); });
+
+/* ---------------- exports (files saved on this computer) ---------------- */
+function download(name, mime, content) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+const sorted = () => S.reports.slice().sort((a, b) => a.n - b.n);
+const textOf = (r) => (r.edited ? r.text : buildText(r));
+const stamp = () => new Date().toISOString().slice(0, 10);
+const fmt = (x) => (x == null || x === "" ? "–" : String(Math.round(Number(x) * 100) / 100).replace(".", ","));
+const OVR = { ok: "corectă", part: "parțial corectă", bad: "incorectă" };
+function stateOf(r) { return r.excluded ? "exclus" : !started(r) ? "neevaluat" : isDone(r) ? "evaluat" : "în lucru"; }
+function overallTxt(r) { return (OVR[r.overall] ? cap(OVR[r.overall]) : "") + (r.pct ? (OVR[r.overall] ? ", " : "") + r.pct + "%" : ""); }
+$("#expDoc").addEventListener("click", () => {
+  const R = sorted(), sc = !!S.useScore;
+  const th = (t, w) => '<th style="background:#E8ECF2;border:1px solid #9AA3B2;padding:4pt 6pt;text-align:left;vertical-align:top' + (w ? ";width:" + w : "") + '">' + t + "</th>";
+  const td = (t, extra) => '<td style="border:1px solid #9AA3B2;padding:4pt 6pt;vertical-align:top' + (extra || "") + '">' + t + "</td>";
+  const tbl = (rows) => '<table style="border-collapse:collapse;width:100%;font-size:10pt;margin:2pt 0 8pt">' + rows + "</table>";
+  let h = "<h1>Corectură HW TCA</h1><p style=\"color:#555\">Generat: " + new Date().toLocaleDateString("ro-RO") + ". " + R.length + " rapoarte: " +
+    R.filter((r) => stateOf(r) === "evaluat").length + " evaluate, " + R.filter((r) => r.excluded).length + " excluse, " + R.filter((r) => !started(r)).length + " neevaluate." +
+    (sc ? " Punctaj după baremul HW: Severitate 2 · Ocurență 1 · Detecție (FT) 2,5 · Îmbunătățiri 1,5 · Risc rezidual 2 · Raport complet 1. Corect sau „nu a fost necesar” = punctaj întreg; parțial = jumătate, rotunjită în sus la 0,5 (Severitate 1 · Ocurență 0,5 · Detecție 1,5 · Îmbunătățiri 1 · Risc rezidual 1); greșit sau omis = 0. Raport complet: toți pașii corecți = 1; niciun pas omis, dar unii greșiți sau parțiali = 0,5; cel puțin un pas omis = 0. Unde am scris altă valoare, contează valoarea scrisă de mine." : "") + "</p>";
+  /* overview */
+  h += "<h2>Pe scurt</h2>" + tbl("<tr>" + th("Raport", "11%") + th("Varianta", "9%") + th("Trimis", "15%") + th("Stare", "11%") + (sc ? th("Notă", "10%") : "") + th("Evaluare generală") + "</tr>" +
+    R.map((r) => { const t = total(r); return "<tr>" + td("Raport " + r.n, ";white-space:nowrap") + td(esc(r.variant || "–"), ";white-space:nowrap") + td(esc(r.sent || "–"), ";white-space:nowrap") + td(stateOf(r), ";white-space:nowrap") +
+      (sc ? td(r.excluded || !started(r) ? "–" : fmt(t.t) + (t.missing ? " (incompletă)" : ""), ";white-space:nowrap") : "") +
+      td(r.excluded ? "Exclus: " + esc(r.exclWhy || "") : esc(overallTxt(r))) + "</tr>"; }).join(""));
+  /* one section per report */
+  h += "<h2>Pe rapoarte</h2>";
+  R.forEach((r) => {
+    const t = total(r);
+    h += '<h3 style="margin:12pt 0 3pt">Raport ' + r.n + " · " + esc(r.variant || "–") + (r.sent ? " · trimis " + esc(r.sent) : "") +
+      (r.excluded ? " · exclus" : sc && started(r) ? " · Notă " + fmt(t.t) + " / 10" + (t.missing ? " (incompletă)" : "") : "") + "</h3>";
+    if (r.excluded) { h += "<p><b>Exclus din evaluare.</b> " + esc(r.exclWhy || "") + "</p>"; return; }
+    if (!started(r)) { h += "<p><i>Neevaluat încă.</i></p>"; return; }
+    let rows = "<tr>" + th("Criteriu", "20%") + th("Ce am constatat") + (sc ? th("Puncte", "11%") : "") + "</tr>";
+    CRIT.forEach((c) => {
+      const v = r.crit[c.k]; let txt = critSentence(c, v);
+      if (c.k === "det" && r.qual) txt += (txt ? " " : "") + QUAL_S[r.qual];
+      const p = ptsOf(r, c.k);
+      rows += "<tr>" + td("<b>" + esc(c.t) + "</b>") + td(esc(txt || "–")) + (sc ? td(fmt(p) + " / " + fmt(c.pts), ";white-space:nowrap") : "") + "</tr>";
+    });
+    rows += "<tr>" + td("<b>Pașii analizei</b>") + td(esc(stepsSentence(r) || "–")) + (sc ? td(fmt(ptsOf(r, "complete")) + " / 1", ";white-space:nowrap") : "") + "</tr>";
+    const gen = [overallTxt(r) ? "Analiza: " + overallTxt(r).toLowerCase() + "." : "", r.general && r.general.trim() ? cap(r.general.trim()).replace(/([^.!?])$/, "$1.") : ""].filter(Boolean).join(" ");
+    if (gen) rows += "<tr>" + td("<b>Concluzie</b>") + td(esc(gen)) + (sc ? td("<b>" + fmt(t.t) + " / 10</b>", ";white-space:nowrap") : "") + "</tr>";
+    else if (sc) rows += "<tr>" + td("<b>Total</b>") + td("") + td("<b>" + fmt(t.t) + " / 10</b>", ";white-space:nowrap") + "</tr>";
+    h += tbl(rows);
+    if (r.edited && r.text && r.text.trim()) h += '<p style="font-size:10pt"><b>Textul meu:</b><br>' + esc(r.text.trim()).replace(/\n/g, "<br>") + "</p>";
+  });
+  download("Corectura_HW_TCA_" + stamp() + ".doc", "application/msword",
+    '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Corectură HW TCA</title>' +
+    "<style>@page{size:21cm 29.7cm;margin:2cm}body,h1,h2,h3,p,td,th{font-family:Arial}body{font-size:10.5pt}h1{font-size:16pt}h2{font-size:13pt;margin-top:14pt}h3{font-size:11.5pt}</style></head><body>" + h + "</body></html>");
+});
+const LBL = { ok: "corect", part: "parțial", bad: "greșit", nn: "nu a fost necesar", om: "omis", "": "" };
+$("#expXls").addEventListener("click", () => {
+  const H = ["Raport", "Varianta", "Data și ora trimiterii", "Stare", "Motiv excludere"].concat(STEPS.map(([k]) => "Pasul " + k), STEPS.map(([k]) => "Pasul " + k + " – de ce"),
+    CRIT.map((c) => c.t), CRIT.map((c) => c.t + " – moduri greșite"), CRIT.map((c) => c.t + " – comentariu"), ["Explicații FT", "Evaluare generală", "Procent", "Comentariu general"],
+    S.useScore ? CRIT.map((c) => c.t + " – puncte").concat(["Raport complet – puncte", "Notă / 10"]) : [], ["Textul evaluării"]);
+  const rows = sorted().map((r) => [r.n, r.variant, r.sent || "", stateOf(r), r.excluded ? r.exclWhy || "" : ""].concat(STEPS.map(([k]) => LBL[r.steps[k].st]), STEPS.map(([k]) => r.steps[k].why),
+    CRIT.map((c) => LBL[r.crit[c.k].st]), CRIT.map((c) => r.crit[c.k].modes.join(", ")), CRIT.map((c) => r.crit[c.k].com),
+    [r.qual ? QUAL.find((q) => q[0] === r.qual)[1] : "", { ok: "corectă", part: "parțial corectă", bad: "incorectă" }[r.overall] || "", r.pct, r.general],
+    S.useScore ? (r.excluded || !started(r) ? CRIT.map(() => "").concat(["", ""]) : CRIT.map((c) => ptsOf(r, c.k) ?? "").concat([ptsOf(r, "complete") ?? "", total(r).t])) : [], [textOf(r)]));
+  const tr = (cells, tag) => "<tr>" + cells.map((c) => "<" + tag + ' style="vertical-align:top' + (typeof c === "string" && c.includes("\n") ? ";white-space:pre-wrap" : "") + '">' + esc(c).replace(/\n/g, "<br>") + "</" + tag + ">").join("") + "</tr>";
+  download("Corectura_HW_TCA_" + stamp() + ".xls", "application/vnd.ms-excel",
+    '<html><head><meta charset="utf-8"></head><body><table border="1">' + tr(H, "th") + rows.map((r) => tr(r, "td")).join("") + "</table></body></html>");
+});
+$("#backup").addEventListener("click", () => download("Corectura_HW_TCA_copie_" + stamp() + ".json", "application/json", JSON.stringify({ app: "corectura-hwtca", v: 1, saved: new Date().toISOString(), reports: S.reports, useScore: S.useScore }, null, 1)));
+$("#restore").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const x = JSON.parse(await f.text());
+    if (!x || !Array.isArray(x.reports)) throw new Error("format");
+    if (!confirm("Înlocuiești corecturile din browser cu copia din fișier (" + x.reports.length + " rapoarte)?")) return;
+    S.reports = x.reports; S.useScore = !!x.useScore; S.sel = null; save(); render();
+  } catch (err) { alert("Fișierul nu este o copie validă."); }
+});
+
+/* ---------------- summary ---------------- */
+$("#sum").addEventListener("click", () => {
+  const ALL = sorted(); const R = ALL.filter((r) => !r.excluded); const byV = {};
+  R.forEach((r) => { (byV[r.variant || "?"] = byV[r.variant || "?"] || []).push(r); });
+  const cnt = (arr, f) => arr.filter(f).length;
+  let h = "<h3>Rezumat (" + R.length + " rapoarte, " + cnt(R, isDone) + " evaluate complet" + (ALL.length > R.length ? "; " + (ALL.length - R.length) + " excluse, nu intră în tabel" : "") + ")</h3>";
+  h += '<table class="s"><tr><th>Varianta</th><th>Rapoarte</th><th>Evaluate</th>' + CRIT.map((c) => "<th>" + esc(c.t) + "<br><span class=small>corect / parțial / greșit</span></th>").join("") + (S.useScore ? "<th>Media notei</th>" : "") + "</tr>";
+  Object.keys(byV).sort().forEach((v) => {
+    const a = byV[v];
+    h += "<tr><td>" + esc(v) + "</td><td>" + a.length + "</td><td>" + cnt(a, isDone) + "</td>" +
+      CRIT.map((c) => "<td>" + cnt(a, (r) => r.crit[c.k].st === "ok" || r.crit[c.k].st === "nn") + " / " + cnt(a, (r) => r.crit[c.k].st === "part") + " / " + cnt(a, (r) => r.crit[c.k].st === "bad" || r.crit[c.k].st === "om") + "</td>").join("") +
+      (S.useScore ? "<td>" + (() => { const d = a.filter(isDone); return d.length ? (d.reduce((s, r) => s + total(r).t, 0) / d.length).toFixed(2) : "–"; })() + "</td>" : "") + "</tr>";
+  });
+  h += "</table>";
+  const modeErr = CRIT.map((c) => { const m = Array(NMODES).fill(0); R.forEach((r) => r.crit[c.k].modes.forEach((x) => m[x - 1]++)); return "<tr><td>" + esc(c.t) + "</td>" + m.map((x) => "<td>" + x + "</td>").join("") + "</tr>"; }).join("");
+  h += '<h3>Pe ce moduri apar greșelile (toate variantele)</h3><table class="s"><tr><th>Criteriu</th>' + Array.from({ length: NMODES }, (_, i) => "<th>Mod " + (i + 1) + "</th>").join("") + "</tr>" + modeErr + "</table>";
+  h += '<p class="note">Modul „n” înseamnă rândul n din fișa studentului; pe variante diferite, același număr e alt mod de defectare.</p>';
+  $("#dlgBody").innerHTML = h; $("#dlg").showModal();
+});
+$("#dlgClose").addEventListener("click", () => $("#dlg").close());
+
+load(); render();
+</script>
+</body>
+</html>

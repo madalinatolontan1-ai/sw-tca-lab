@@ -1,12 +1,12 @@
 // FMEA lecture deck (EN): DFMEA on hardware and software, AIAG-VDA. Built with build.js in this folder.
 const I = (f) => __dirname + "/img/en/" + f;
 module.exports = {
-  meta: { title: "Failure Mode and Effects Analysis (FMEA)", subject: "Testing lab, 4th year, ETC UPT", footer: "FMEA · Testing lab · ETC, UPT", file: "FMEA_lecture_EN_draft.pptx" },
+  meta: { title: "Failure Mode and Effects Analysis (FMEA)", subject: "Testing lab, 4th year, [withheld]", footer: "FMEA · Testing lab · [withheld]", file: "FMEA_lecture_EN_draft.pptx" },
   slides: [
     { type: "cover", kicker: "TESTING LAB · 4TH YEAR",
       title: "Failure Mode and Effects Analysis (FMEA)",
       subtitle: "Hardware and software DFMEA: how we find failures before they exist",
-      byline: "Faculty of Electronics, Telecommunications and Information Technologies, UPT\nCase study: the CAN node (MCP2551) of a front radar (ASIL B)",
+      byline: "[institution withheld for review]\nCase study: the CAN node (MCP2551) of a front radar (ASIL B)",
       notes: "Welcome to the last lab of the series. In HW TCA we asked whether the production tests catch the manufacturing defects. In SW TCA we asked how completely we tested the code. Today we take the step before: the analysis which, in industry, decides what has to be tested and why.\n\nFMEA means failure mode and effects analysis. In the first 30 minutes we see what it is, why and when it is done, which standards require it, the 7 steps of the AIAG-VDA method and the link with testing. Then we do the demo variant F0 together in the app, on hardware and on software, and at home each of you does your own variant and sends the report." },
 
     { type: "agenda", title: "What we cover today",
@@ -158,7 +158,7 @@ module.exports = {
       steps: [["Step 1", "read the 5T of the variant"], ["Steps 2–3", "one function per element: N1, N2 and N3"], ["Step 4", "effects (with S), modes, causes, links and the culprit"],
         ["Step 5", "prevention and detection, O and D; AP follows from the table"], ["Step 6", "P or D actions for H and M; on FAIL, a corrective P action"], ["Limits", "at most 3 modes, 3 effects and 2 causes per mode"], ["Report", "the checks without errors, steps 1–7 ✓, the conclusion is optional, then send"]],
       image: { img: I("sw_s23c.png"), cap: "F0 SW: the structure tree and the code analysed" },
-      refs: "The app: madalinatolontan1-ai.github.io/sw-tca-lab/fmea/",
+      refs: "The app: [withheld-for-review]/fmea/",
       notes: "Now the practical part. Open the app and load variant F0. We do it together, first on hardware, then on software, step by step: the structure and the functions, the failure net, then the risk and the actions. At every step the app has the context, the steps with the example on F0 and the AIAG-VDA tables.\n\nRemember the simplification: one function per element and few modes and causes. Each field has only the suggestions of its own level, and the causes can be filtered by component or by category. Among the N2 functions and the modes there are a few entries that do not fit your variant: choose only what applies. Any text can be changed after it was added, with the pencil button. It is not industry practice, but we are interested in how you rate, not in the volume.\n\nAt home, each of you loads the variant you received, from F1 to F6, does both analyses and sends the report. The first time you load your own variant, an initial test of 5 questions appears, and when you send, the final test with the same questions; they are not graded and you can skip them. By sending the report from the app you agree that its data may be used, pseudonymised, in a study about these labs; names are not used anywhere. If you do not agree, download the report and upload it to the Virtual Campus; attendance counts the same. After sending, an anonymous questionnaire of 13 statements about the app appears." },
 
     { type: "cards", title: "Where it is used and which careers it opens", cols: 3, h: 3.7,
@@ -168,7 +168,7 @@ module.exports = {
         ["Test and validation engineer", "Turns the detection controls into tests and brings the results back into the FMEA.", "amber"],
         ["Functional safety engineer", "Links FMEA to ISO 26262: FMEDA, safety analyses, ASIL.", "amber"],
         ["Reliability engineer", "Analyses field failures and feeds them back into the analysis.", "coral"]],
-      notes: "As graduates, you will meet FMEA in almost every role in automotive electronics. The quality or FMEA engineer moderates the analysis. Hardware designers and software developers apply the actions. Test engineers turn the detection into tests, and functional safety engineers link the analysis to ISO 26262. All these roles are in demand at automotive electronics companies, including here, in Timișoara." },
+      notes: "As graduates, you will meet FMEA in almost every role in automotive electronics. The quality or FMEA engineer moderates the analysis. Hardware designers and software developers apply the actions. Test engineers turn the detection into tests, and functional safety engineers link the analysis to ISO 26262. All these roles are in demand at automotive electronics companies, including in our region." },
 
     { type: "refs", title: "References",
       items: ["[1] AIAG & VDA, FMEA Handbook, 1st ed., 2019.", "[2] SAE J1739:2021, Potential Failure Mode and Effects Analysis (FMEA).",

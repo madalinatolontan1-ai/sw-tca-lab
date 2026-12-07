@@ -22,7 +22,7 @@ const HEX = { text: "1F2A37", muted: "5B6575", teal: "0B6E69", mint: "E3F4F1", m
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = K.meta.title; pres.author = "Mădălina Tolontan"; pres.subject = K.meta.subject;
+pres.title = K.meta.title; pres.author = "Anonymous"; pres.subject = K.meta.subject;
 
 pres.defineSlideMaster({
   title: "TITLE_ONLY",

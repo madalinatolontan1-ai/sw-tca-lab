@@ -1,6 +1,6 @@
 # Shared data for the HW TCA lab guide (RO / EN), taken from the HW app (docs/hw/index.html)
-IMG = "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/main/materials/img/"
-APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/hw/"
+IMG = "https://[withheld-for-review]/materials/img/"
+APP = "https://[withheld-for-review]/hw/"
 
 RULES = [  # category, mode, AOI, AXI, ICT with TP, ICT without TP
     ("PAS-SMD (R, C)", "Missing", 1, 3, 1, 5), ("PAS-SMD (R, C)", "Short", 5, 5, 1, 5), ("PAS-SMD (R, C)", "Open", 1, 5, 1, 5), ("PAS-SMD (R, C)", "Wrong value", 10, 10, 1, 5),

@@ -1,4 +1,18 @@
-# SW TCA lab – structural code coverage demo.
+# Browser laboratories for HW TCA, SW TCA and DFMEA
+
+Review version of the materials described in the paper: three browser applications (hardware test coverage
+analysis, software test coverage analysis up to MC/DC, and a design FMEA following AIAG-VDA), their guides,
+the grading pages and the analysis scripts. Student data are not included, and the report collector is disabled.
+
+| Folder | Content |
+|---|---|
+| `docs/hw/`, `docs/sw/`, `docs/fmea/` | the three lab applications (open `index.html` in a browser) |
+| `materials/` | lab guides (HTML) and the sources of the lecture slides |
+| `tools/grading/` | grading pages per laboratory, the combined page for the second rater, and the report anonymizer |
+| `tools/analysis/` | `analyze.py` and `Analiza_rapoarte.html` (knowledge test, SUS, process data, agreement with the key); `rater_agreement.py` (agreement between raters) |
+| `src/`, `test/`, `Makefile` | the C code of the SW TCA case with gcov/gcovr and GoogleTest examples |
+
+## SW TCA code – structural code coverage demo
 
 The code is part of the firmware of a CAN node that sends front-radar data
 (MCP2551 transceiver). It is compiled with **GCC 14** and measured with **gcov /
@@ -45,13 +59,13 @@ Suites: `F1Statement`, `F1Branch`, `F1Limits`, `F2Mcdc`, `F2Limits`, `F3Limits`,
 
 The exercises run in the browser. Enter your name, group and the variant code you received in the lab.
 
-- SW TCA (code coverage): **https://madalinatolontan1-ai.github.io/sw-tca-lab/sw/** (source: `docs/sw/index.html`)
-- HW TCA (production test coverage): **https://madalinatolontan1-ai.github.io/sw-tca-lab/hw/** (source: `docs/hw/index.html`)
-- FMEA (DFMEA, 7 AIAG-VDA steps): **https://madalinatolontan1-ai.github.io/sw-tca-lab/fmea/** (source: `docs/fmea/index.html`)
+- SW TCA (code coverage): `docs/sw/index.html`
+- HW TCA (production test coverage): `docs/hw/index.html`
+- FMEA (DFMEA, 7 AIAG-VDA steps): `docs/fmea/index.html`
 
 ## Report collection
 
-The apps can send each report to a Google Apps Script collector (Drive folder + Google Sheet). Setup: `tools/report-collector/README.md`; the endpoint goes in `docs/report-config.js`.
+The apps can send each report to a Google Apps Script collector (Drive folder + Google Sheet). Setup: `tools/report-collector/README.md`; the endpoint goes in `docs/report-config.js`. In this version the endpoint is empty, so the apps only download the report.
 
 ## Files
 
@@ -73,4 +87,4 @@ Aceleași teste scrise cu GoogleTest: `make gtest` (toate), `make gtest FILTER='
 (testele la limită găsesc greșeala), `make gtest FI=1` (injectarea de defecte atinge ramura default).
 Fiecare test are cerința lui, iar la final apare tabelul cerință → test.
 
-Aplicațiile de laborator: SW TCA la `/sw/`, HW TCA la `/hw/`, FMEA la `/fmea/` (linkurile de mai sus).
+Aplicațiile de laborator: SW TCA la `/sw/`, HW TCA la `/hw/`, FMEA la `/fmea/` (în `docs/`).

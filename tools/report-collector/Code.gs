@@ -16,7 +16,7 @@ const ROOT_FOLDER = "Rapoarte laboratoare";
 const TZ = "Europe/Bucharest";
 const MAX_HTML = 3 * 1024 * 1024;
 /* the collection spreadsheet; used when the script is not opened from the sheet (Extensions → Apps Script) */
-const SHEET_ID = "1eMkpwfwd6qLFUVOAyjTyhx1PH0IPEYksB_Z8L51ah3k";
+const SHEET_ID = "";  // removed for the anonymized review version
 const HEADER = ["Primit", "Nume", "Grupa", "Varianta", "Rezumat", "Raport (Drive)", "Limba", "Date (JSON)", "Timp activ (min)", "Modificări", "Lipiri", "Test inițial (din 5)", "Test final (din 5)", "Raport PDF"];
 const MAX_JSON = 2 * 1024 * 1024;
 
@@ -180,8 +180,8 @@ function setup() {
  * Your own edits live in Drive; re-importing replaces them, so rename your edited copy first if you want to keep it. */
 const MATERIALS_FOLDER = "Materiale curs laboratoare";
 const MATERIALS = [
-  { name: "HW TCA – curs (RO)", url: "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/main/materials/HW_TCA_curs_RO.pptx" },
-  { name: "HW TCA – lecture (EN)", url: "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/main/materials/HW_TCA_lecture_EN.pptx" }
+  { name: "HW TCA – curs (RO)", url: "../../materials/HW_TCA_curs_RO.pptx" },
+  { name: "HW TCA – lecture (EN)", url: "../../materials/HW_TCA_lecture_EN.pptx" }
 ];
 function importMaterials() {
   const folder = (function () { const it = DriveApp.getFoldersByName(MATERIALS_FOLDER); return it.hasNext() ? it.next() : DriveApp.createFolder(MATERIALS_FOLDER); })();

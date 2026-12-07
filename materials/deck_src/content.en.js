@@ -1,10 +1,10 @@
 module.exports = {
-  meta: { title: "Production Test Coverage Analysis (HW TCA)", subject: "Testing lab, 4th year, ETC UPT", footer: "HW TCA · Testing lab · ETC, UPT", file: "HW_TCA_lecture_EN.pptx" },
+  meta: { title: "Production Test Coverage Analysis (HW TCA)", subject: "Testing lab, 4th year, [withheld]", footer: "HW TCA · Testing lab · [withheld]", file: "HW_TCA_lecture_EN.pptx" },
   slides: [
     { type: "cover", kicker: "TESTING LAB · 4TH YEAR",
       title: "Production Test Coverage Analysis (HW TCA)",
       subtitle: "How well production tests catch the manufacturing defects of an automotive circuit board",
-      byline: "Faculty of Electronics, Telecommunications and Information Technologies, UPT\nCase study: the CAN node (MCP2551) of a front radar",
+      byline: "[institution withheld for review]\nCase study: the CAN node (MCP2551) of a front radar",
       notes: "Welcome. Today we talk about an analysis that every company producing automotive electronics carries out: production test coverage analysis, HW TCA for short (Test Coverage Analysis, hardware).\n\nThe question it answers is simple: if a board leaves the assembly line with a defect, do we have a test that catches it before it reaches the customer? And if not, how large is the risk?\n\nIn the first 30 minutes we cover the theory: what the analysis is, what it is used for, which standards and laws require it, what happens when it is missing and how it relates to testing. Then you work individually in the web app, on the CAN module of the front radar we use in all the labs." },
 
     { type: "agenda", title: "Today's topics",
@@ -142,7 +142,7 @@ module.exports = {
       steps: [["Severity", "choose the effect class (E1–E10); S follows from it"], ["Occurrence", "from the AIAG-VDA table (mature SMT technology)"], ["AOI, AXI, ICT", "D comes from the detection rules, with the reason shown"],
         ["FT", "follow the pin's net, choose test FT1–FT8 or NONE, D from 1 to 10 and the justification"], ["AP", "D = minimum over methods; AP from the AIAG-VDA table"], ["Improvements", "test points, BOTTOM-side AOI, new FT tests"], ["Residual risk", "where AP stays H or M: document it and send the report"]],
       image: "Image placeholder:\nscreenshot of the HW TCA app (analysis sheet)",
-      refs: "The app: madalinatolontan1-ai.github.io/sw-tca-lab/hw/",
+      refs: "The app: [withheld-for-review]/hw/",
       notes: "Now the practical part. Each of you gets a variant, from H1 to H6, with 12 failure modes of the module.\n\nFor each mode: choose the effect class, and the severity follows from it. Choose the occurrence from the AIAG-VDA table; for a mature SMT technology it is usually low. For AOI, AXI and ICT, the app calculates the detection from the detection rules and shows you the reason. For the functional test, click the pin of the component, on the board or in the schematic: the app draws that pin's net and shows, in the Connections panel, whether it reaches a connector, meaning the functional test can see it, and whether it has a test point. Then choose from the FT1–FT8 list the test that catches the defect, or NONE, choose D from 1 to 10 on the AIAG-VDA detection scale, whose descriptions appear in the list, and write why.\n\nThe combined detection is the minimum over the methods, and AP follows from the table. Then propose improvements: test points, AOI on the bottom side or new functional tests, and watch the risk go down. Where AP stays H or M, document the residual risk. At the end, send the report from the app." },
 
     { type: "cards", title: "Where it is used and which careers it opens", cols: 3, h: 2.55,

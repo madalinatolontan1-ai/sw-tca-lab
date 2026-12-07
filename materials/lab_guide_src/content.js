@@ -1,6 +1,6 @@
 // HW TCA lab guide, in the style of the faculty's lab guides (short theory, then numbered exercises).
 // Block types: h (section heading), p (paragraph), ex (exercise: heading + paragraphs/list), table, box (formula box), img, list, links
-const APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/hw/";
+const APP = "https://[withheld-for-review]/hw/";
 const IMG = "/home/claude/sw-tca-lab/materials/img/";
 
 const RULES = [

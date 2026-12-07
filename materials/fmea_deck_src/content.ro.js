@@ -1,12 +1,12 @@
 // FMEA lecture deck (RO): DFMEA on hardware and software, AIAG-VDA. Built with build.js in this folder.
 const I = (f) => __dirname + "/img/" + f;
 module.exports = {
-  meta: { title: "Analiza modurilor de defectare și a efectelor (FMEA)", subject: "Laborator de testare, anul IV, ETC UPT", footer: "FMEA · Laborator de testare · ETC, UPT", file: "FMEA_curs_RO_draft.pptx" },
+  meta: { title: "Analiza modurilor de defectare și a efectelor (FMEA)", subject: "Laborator de testare, anul IV, [withheld]", footer: "FMEA · Laborator de testare · [withheld]", file: "FMEA_curs_RO_draft.pptx" },
   slides: [
     { type: "cover", kicker: "LABORATOR DE TESTARE · ANUL IV",
       title: "Analiza modurilor de defectare și a efectelor (FMEA)",
       subtitle: "DFMEA pe hardware și software: cum găsim defectele înainte să existe",
-      byline: "Facultatea de Electronică, Telecomunicații și Tehnologii Informaționale, UPT\nStudiu de caz: nodul CAN (MCP2551) al unui radar frontal (ASIL B)",
+      byline: "[instituție omisă pentru recenzie]\nStudiu de caz: nodul CAN (MCP2551) al unui radar frontal (ASIL B)",
       notes: "Bun venit la ultimul laborator din serie. La TCA HW ne-am întrebat dacă testele de producție prind defectele de fabricație. La TCA SW ne-am întrebat cât de complet am testat codul. Azi facem pasul dinainte: analiza care, în industrie, stabilește ce trebuie testat și de ce.\n\nFMEA înseamnă analiza modurilor de defectare și a efectelor. În primele 30 de minute vedem ce este, de ce și când se face, ce standarde o cer, cei 7 pași ai metodei AIAG-VDA și legătura cu testarea. Apoi facem împreună varianta demo F0 în aplicație, pe hardware și pe software, iar acasă fiecare își face varianta proprie și trimite raportul." },
 
     { type: "agenda", title: "Ce discutăm azi",
@@ -158,7 +158,7 @@ module.exports = {
       steps: [["Pasul 1", "citiți cei 5T ai variantei"], ["Pașii 2–3", "o funcție pe element: N1, N2 și N3"], ["Pasul 4", "efecte (cu S), moduri, cauze, legături și vinovatul"],
         ["Pasul 5", "prevenție și detecție, O și D; AP rezultă din tabel"], ["Pasul 6", "acțiuni P sau D pentru H și M; la FAIL, acțiune corectivă P"], ["Limite", "cel mult 3 moduri, 3 efecte și 2 cauze pe mod"], ["Raport", "verificările fără erori, pașii 1–7 ✓, concluzia e opțională, apoi trimiteți"]],
       image: { img: I("sw_s23c.png"), cap: "F0 SW: arborele de structură și codul analizat" },
-      refs: "Aplicația: madalinatolontan1-ai.github.io/sw-tca-lab/fmea/",
+      refs: "Aplicația: [withheld-for-review]/fmea/",
       notes: "Acum partea practică. Deschideți aplicația și încărcați varianta F0. O facem împreună, întâi pe hardware, apoi pe software, pas cu pas: structura și funcțiile, rețeaua de defectare, apoi riscul și acțiunile. La fiecare pas aveți în aplicație contextul, pașii de lucru cu exemplul pe F0 și tabelele AIAG-VDA.\n\nRețineți simplificarea: o funcție pe element și puține moduri și cauze. Fiecare câmp are doar sugestiile nivelului lui, iar cauzele se pot filtra pe componente sau pe categorii. Printre funcțiile N2 și moduri sunt și câteva propuneri care nu se potrivesc variantei voastre: alegeți doar ce se aplică. Orice text se poate modifica după adăugare, cu butonul creion. Nu e practica din industrie, dar ne interesează cum evaluați, nu volumul.\n\nAcasă, fiecare își încarcă varianta primită, de la F1 la F6, face ambele analize și trimite raportul. La prima încărcare a variantei proprii apare un test inițial de 5 întrebări, iar la trimitere testul final, cu aceleași întrebări; nu se notează și se pot sări. Prin trimiterea raportului din aplicație sunteți de acord ca datele să fie folosite, pseudonimizat, într-un studiu despre aceste laboratoare; numele nu se folosesc nicăieri. Cine nu e de acord descarcă raportul și îl încarcă pe Campusul Virtual; prezența se acordă la fel. După trimitere apare un chestionar anonim de 13 afirmații despre aplicație." },
 
     { type: "cards", title: "Unde se folosește și ce cariere deschide", cols: 3, h: 3.7,
@@ -168,7 +168,7 @@ module.exports = {
         ["Inginer de test și validare", "Transformă controalele de detecție în teste și aduce rezultatele înapoi în FMEA.", "amber"],
         ["Inginer de siguranță funcțională", "Leagă FMEA de ISO 26262: FMEDA, analize de siguranță, ASIL.", "amber"],
         ["Inginer de fiabilitate", "Analizează defectările din teren și le întoarce în analiză.", "coral"]],
-      notes: "Ca absolvenți, veți întâlni FMEA în aproape orice rol din electronica auto. Inginerul de calitate sau de FMEA moderează analiza. Proiectanții hardware și dezvoltatorii software aplică acțiunile. Inginerii de test transformă detecția în teste, iar inginerii de siguranță funcțională leagă analiza de ISO 26262. Toate aceste roluri sunt căutate în firmele de electronică auto, inclusiv aici, în Timișoara." },
+      notes: "Ca absolvenți, veți întâlni FMEA în aproape orice rol din electronica auto. Inginerul de calitate sau de FMEA moderează analiza. Proiectanții hardware și dezvoltatorii software aplică acțiunile. Inginerii de test transformă detecția în teste, iar inginerii de siguranță funcțională leagă analiza de ISO 26262. Toate aceste roluri sunt căutate în firmele de electronică auto, inclusiv în regiunea noastră." },
 
     { type: "refs", title: "Bibliografie",
       items: ["[1] AIAG & VDA, FMEA Handbook, ed. 1, 2019.", "[2] SAE J1739:2021, Potential Failure Mode and Effects Analysis (FMEA).",

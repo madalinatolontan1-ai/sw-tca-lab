@@ -78,7 +78,7 @@ for (const b of L.blocks) {
 }
 
 const doc = new Document({
-  creator: "UPT ETC", title: L.title,
+  creator: "Anonymous", title: L.title,
   styles: {
     default: { document: { run: { font: BODY, size: 24 } } },
     paragraphStyles: [

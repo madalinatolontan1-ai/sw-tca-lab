@@ -3,9 +3,9 @@
 import html, os
 E = html.escape
 SHA = os.environ.get("IMG_SHA", "main")
-IMG = "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/%s/docs/guide-img/sw-en/" % SHA
-APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/sw/"
-REPO = "https://github.com/madalinatolontan1-ai/sw-tca-lab"
+IMG = "https://[withheld-for-review]/docs/guide-img/sw-en/" % SHA
+APP = "https://[withheld-for-review]/sw/"
+REPO = "https://[withheld-for-review]"
 out = []
 def h(x): out.append('<h2>%s</h2>' % E(x))
 def h3(x): out.append('<h3>%s</h3>' % E(x))

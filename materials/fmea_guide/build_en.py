@@ -2,8 +2,8 @@
 Writes fmea_guide_en.html, uploaded to Drive as a Google Doc."""
 import html, os
 SHA = os.environ.get("IMG_SHA", "main")
-IMG = "https://raw.githubusercontent.com/madalinatolontan1-ai/sw-tca-lab/%s/docs/guide-img/fmea-en/" % SHA
-APP = "https://madalinatolontan1-ai.github.io/sw-tca-lab/fmea/"
+IMG = "https://[withheld-for-review]/docs/guide-img/fmea-en/" % SHA
+APP = "https://[withheld-for-review]/fmea/"
 e = html.escape
 out = []
 def h1(t): out.append("<h1>%s</h1>" % e(t))

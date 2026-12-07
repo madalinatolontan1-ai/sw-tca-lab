@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nimic nu pleacă din pagină: fără scripturi, fonturi sau imagini externe, fără cereri în rețea. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Anonimizare rapoarte</title>
+<style>
+:root{--bg:#F6F7F9;--ink:#17202D;--muted:#5B6578;--line:#D9DEE7;--acc:#1F4E8C;--ok:#1D7F54;--bad:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Arial,Helvetica,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.muted{color:var(--muted)}.small{font-size:12px}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+button.pri,.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+.btn input{display:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:60px;font:inherit;padding:3px 5px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{border-bottom:1px solid #EEF0F4;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#F3F5F8}
+.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>Anonimizare rapoarte pentru al doilea evaluator</h1>
+<p class="muted">Încarci rapoartele HTML (din Drive, „Rapoarte laboratoare/…”). Pagina scoate numele și grupa studentului din antet, din titlu și de oriunde mai apar în text, alege un eșantion aleator pe variante și descarcă o arhivă .zip cu rapoartele anonime și o listă. Totul se face aici, în browser: nimic nu se trimite nicăieri și nimic nu se salvează.</p>
+
+<div class="card">
+  <div class="row">
+    <label class="btn pri">Încarcă rapoarte HTML<input id="pick" type="file" accept=".html,.htm,text/html" multiple></label>
+    <span id="loaded" class="muted small">Niciun raport încărcat.</span>
+  </div>
+  <p class="small muted" style="margin:8px 0 0">Se lasă deoparte automat: variantele demo (H0, V0, F0) și rapoartele tale cu numele „Prof” sau „Profu”. Dacă un student a trimis de mai multe ori aceeași variantă, rămâne ultimul raport.</p>
+</div>
+
+<div class="card">
+  <div class="row">
+    <label>Rapoarte pe laborator în eșantion: <input type="number" id="per" value="15" min="1" max="200"></label>
+    <button id="draw" disabled>Alege eșantionul</button>
+    <button id="all" disabled>Toate rapoartele</button>
+    <button id="zip" class="pri" disabled>Descarcă arhiva .zip</button>
+  </div>
+  <p class="small muted" style="margin:8px 0 0">Eșantionul ia rapoarte din fiecare variantă pe rând (2–3 pe variantă la 15 pe laborator), alese aleator. „Alege eșantionul” din nou dă altă extragere.</p>
+  <div id="out"></div>
+</div>
+
+<div class="card small muted">
+  <b>Ce conține arhiva:</b> câte un fișier <code>Raport_SW_07_V3.html</code> pe raport (fără nume și fără grupă) și <code>lista_rapoarte.csv</code> cu fișierul, laboratorul, varianta și ora generării. Ora și varianta leagă evaluarea colegului de corectura ta, fără nume. Verifică totuși 2–3 rapoarte înainte să le trimiți: un nume scris de student într-un câmp liber, altfel decât în antet, nu poate fi găsit sigur.
+</div>
+</main>
+
+<script>
+"use strict";
+const $ = (q) => document.querySelector(q);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let R = [];        // parsed reports (only in memory)
+let pick = [];     // selected for the archive
+
+/* letters that may be written with or without diacritics */
+const VAR = { a: "aăâáà", i: "iîí", s: "sșş", t: "tțţ", e: "eé", o: "oó", u: "uú" };
+function tokenRe(tok) {
+  const body = Array.from(tok.toLowerCase()).map((ch) => {
+    const base = ch.normalize("NFD").replace(/[̀-ͯ]/g, "").replace("ș", "s").replace("ț", "t");
+    const set = VAR[base] || VAR[ch];
+    return set ? "[" + set + set.toUpperCase() + "]" : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("");
+  return new RegExp("(?<![\\p{L}\\p{N}])" + body + "(?![\\p{L}\\p{N}])", "giu");
+}
+function parse(name, html) {
+  const head = /<(strong|b)>\s*Student:\s*<\/\1>\s*([^<]*?)\s*·\s*<(strong|b)>\s*(Varianta|Variant):\s*<\/\3>\s*([A-Z]\d)/i.exec(html);
+  const lab = /<title>\s*(HW TCA|SW TCA|DFMEA|FMEA)\b/i.exec(html);
+  const gen = /<(strong|b)>\s*(Generat|Generated):\s*<\/\1>\s*([^<]+)/i.exec(html);
+  if (!head || !lab) return { file: name, error: "nu are antetul unui raport de laborator" };
+  const student = head[2].replace(/&amp;/g, "&").trim();
+  return { file: name, html, student, variant: head[5].toUpperCase(), lab: lab[1].toUpperCase().replace("DFMEA", "FMEA"),
+    generated: gen ? gen[3].trim() : "" };
+}
+function anonymise(r) {
+  let h = r.html;
+  /* title and header */
+  h = h.replace(/<title>[^<]*<\/title>/i, "<title>" + esc(labShort(r.lab)) + " " + esc(r.variant) + "</title>");
+  h = h.replace(/(<(strong|b)>\s*Student:\s*<\/\2>\s*)[^<]*?(\s*·)/i, "$1[anonimizat]$3");
+  h = h.replace(/(<(strong|b)>\s*(Grupa|Group):\s*<\/\2>\s*)[^<·]*/gi, "$1[anonimizat]");
+  /* the name anywhere else: whole name first, then every part of at least 3 letters */
+  const parts = r.student.split(/[\s._\-]+/).filter((p) => p.length >= 3 && !/^(prof|profu)$/i.test(p));
+  let hits = 0;
+  if (r.student.length >= 3) h = h.replace(tokenRe(r.student), () => { hits++; return "[anonimizat]"; });
+  parts.forEach((p) => { h = h.replace(tokenRe(p), () => { hits++; return "[anonimizat]"; }); });
+  const left = parts.filter((p) => tokenRe(p).test(h.replace(/<style[\s\S]*?<\/style>/gi, "")));
+  return { html: h, extra: hits, left };
+}
+const labShort = (l) => (l === "FMEA" ? "DFMEA" : l);
+const labCode = (l) => ({ "HW TCA": "HW", "SW TCA": "SW", FMEA: "FMEA" }[l] || l);
+function genKey(g) {  /* "03/12/2026, 14:58:59" or "03.12.2026, 14:58:59" -> sortable */
+  const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})\D+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(g || "");
+  return m ? m[3] + m[2].padStart(2, "0") + m[1].padStart(2, "0") + m[4].padStart(2, "0") + m[5] + (m[6] || "00") : "";
+}
+
+$("#pick").addEventListener("change", async (e) => {
+  const fs = Array.from(e.target.files || []); e.target.value = "";
+  for (const f of fs) R.push(parse(f.name, await f.text()));
+  const ok = R.filter((r) => !r.error);
+  const demo = ok.filter((r) => /0$/.test(r.variant)).length;
+  const prof = ok.filter((r) => /^(prof|profu)$/i.test(r.student)).length;
+  $("#loaded").textContent = R.length + " fișiere citite; " + ok.length + " rapoarte; lăsate deoparte: " + demo + " demo, " + prof + " ale tale (Prof)" +
+    (R.length - ok.length ? "; " + (R.length - ok.length) + " fișiere nu sunt rapoarte" : "") + ".";
+  pick = []; show(); ["#draw", "#all"].forEach((q) => ($(q).disabled = !ok.length));
+});
+
+function pool() {
+  const ok = R.filter((r) => !r.error && !/0$/.test(r.variant) && !/^(prof|profu)$/i.test(r.student));
+  /* one report per student and variant: the last one */
+  const last = {};
+  ok.forEach((r) => { const k = r.lab + "|" + r.variant + "|" + r.student.toLowerCase(); if (!last[k] || genKey(r.generated) > genKey(last[k].generated)) last[k] = r; });
+  return Object.values(last);
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+$("#draw").addEventListener("click", () => {
+  const n = Math.max(1, +$("#per").value || 15); const P = pool(); pick = [];
+  ["HW TCA", "SW TCA", "FMEA"].forEach((lab) => {
+    const byV = {}; P.filter((r) => r.lab === lab).forEach((r) => (byV[r.variant] = byV[r.variant] || []).push(r));
+    const vs = shuffle(Object.keys(byV)); vs.forEach((v) => shuffle(byV[v]));
+    const got = []; let k = 0;
+    while (got.length < n && vs.some((v) => byV[v].length)) { const v = vs[k % vs.length]; if (byV[v].length) got.push(byV[v].pop()); k++; }
+    pick.push(...got);
+  });
+  number(); show();
+});
+$("#all").addEventListener("click", () => { pick = pool().slice(); number(); show(); });
+function number() {
+  shuffle(pick); const c = {};
+  pick.forEach((r) => { const L = labCode(r.lab); c[L] = (c[L] || 0) + 1; r.out = "Raport_" + L + "_" + String(c[L]).padStart(2, "0") + "_" + r.variant + ".html"; r.anon = anonymise(r); });
+  pick.sort((a, b) => a.out.localeCompare(b.out));
+}
+function show() {
+  $("#zip").disabled = !pick.length;
+  if (!pick.length) { $("#out").innerHTML = ""; return; }
+  const cnt = {}; pick.forEach((r) => (cnt[r.lab] = (cnt[r.lab] || 0) + 1));
+  const warn = pick.filter((r) => r.anon.left.length).length;
+  $("#out").innerHTML = '<p class="small">' + Object.entries(cnt).map(([l, n]) => esc(labShort(l)) + ": " + n).join(" · ") + " · " +
+    (warn ? '<span class="bad">' + warn + " rapoarte au încă o parte din nume: verifică-le</span>" : '<span class="ok">numele nu mai apare în niciun raport</span>') + "</p>" +
+    "<table><tr><th>Fișier anonim</th><th>Laborator</th><th>Varianta</th><th>Generat</th><th>Înlocuiri în text</th><th>Verificare</th></tr>" +
+    pick.map((r) => "<tr><td>" + esc(r.out) + "</td><td>" + esc(labShort(r.lab)) + "</td><td>" + esc(r.variant) + "</td><td>" + esc(r.generated) + "</td><td>" + r.anon.extra + "</td><td>" +
+      (r.anon.left.length ? '<span class="bad">rămâne o parte din nume</span>' : '<span class="ok">fără nume</span>') + "</td></tr>").join("") + "</table>";
+}
+
+/* ---------- minimal .zip writer (stored, no compression) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(files) {
+  const enc = new TextEncoder(); const chunks = []; const central = []; let off = 0;
+  const d = new Date(); const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(); const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  files.forEach(([name, text]) => {
+    const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  });
+  const cs = central.reduce((s, a) => s + a.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+$("#zip").addEventListener("click", () => {
+  if (pick.some((r) => r.anon.left.length) && !confirm("Unele rapoarte au încă o parte din nume. Descarci totuși?")) return;
+  const csv = "﻿Fisier;Laborator;Varianta;Generat\n" + pick.map((r) => [r.out, labShort(r.lab), r.variant, r.generated].join(";")).join("\n");
+  const blob = zip(pick.map((r) => [r.out, r.anon.html]).concat([["lista_rapoarte.csv", csv]]));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Rapoarte_anonime_" + new Date().toISOString().slice(0, 10) + ".zip";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+});
+</script>
+</body>
+</html>
