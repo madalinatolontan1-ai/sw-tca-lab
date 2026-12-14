@@ -187,6 +187,10 @@ header.top .wrap{padding-top:8px;padding-bottom:8px}
 .plots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:1450px){.plots{grid-template-columns:1fr}}
 svg.pl text{font-size:15px}svg.pl .lbl{font-size:15px}
+svg.cv .nx circle{fill:var(--surface);stroke:var(--muted);stroke-width:1;cursor:pointer}
+svg.cv .nx text{font:700 13px var(--font-body);fill:var(--muted)}
+svg.cv .nx:hover circle{fill:var(--bad-bg);stroke:var(--bad)}svg.cv .nx:hover text{fill:var(--bad)}
+svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 </style>
 <header class="top">
   <div class="wrap">
@@ -247,7 +251,7 @@ svg.pl text{font-size:15px}svg.pl .lbl{font-size:15px}
     <div>
       <div class="card">
         <h3 style="margin:0 0 4px">Paleta de blocuri</h3><div class="mut" style="margin:0 0 6px">Clic pe un bloc ca să-l pui pe schemă, apoi trage-l unde vrei. Nu toate blocurile fac parte din produs.</div><div id="ppal" class="pal"></div>
-        <div class="toolbar"><button class="btn" id="pLink">Leagă blocuri</button><button class="btn" id="pDel">Șterge selecția</button><span class="mut" id="pHint">Selectează un bloc sau o săgeată ca s-o ștergi.</span><span style="flex:1"></span><button class="btn primary" id="pChk">Verifică schema</button></div>
+        <div class="toolbar"><button class="btn" id="pLink">Leagă blocuri</button><button class="btn" id="pDel">Șterge selecția</button><span class="mut" id="pHint">× pe un bloc îl șterge; clic pe o săgeată, apoi × ca s-o ștergi.</span><span style="flex:1"></span><button class="btn primary" id="pChk">Verifică schema</button></div>
         <div id="pcv"></div>
       </div>
       <div class="card"><h3>Verificarea schemei</h3><div id="pres"><p class="mut">Apasă „Verifică schema” când ai terminat.</p></div></div>
@@ -337,15 +341,15 @@ function svgCanvas(key){const c=CV[key],m=c.get();
  let g='<svg class="cv'+(c.ro?" ro":"")+'" viewBox="0 0 '+c.W+' '+c.H+'" role="img" aria-label="'+esc(c.label||"Schema bloc")+'"><defs><marker id="ar_'+key+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>'+(c.title?'<text x="8" y="10" style="font-size:11px;fill:var(--muted)">'+esc(c.title)+'</text>':'');
  m.edges.forEach((e,i)=>{const A=m.nodes.find((n)=>n.id===e[0]),B=m.nodes.find((n)=>n.id===e[1]);if(!A||!B)return;const p=clip(A,B);
   if(!c.ro)g+='<line class="edh" data-e="'+i+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'"/>';
-  g+='<line class="ed'+(c.sel==="e"+i?" sel":"")+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar_'+key+')"/>';});
+  g+='<line class="ed'+(c.sel==="e"+i?" sel":"")+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar_'+key+')"/>';if(!c.ro&&c.sel==="e"+i){const mx=(p[0]+p[2])/2,my=(p[1]+p[3])/2;g+='<g class="nx ex" data-xe="'+i+'"><title>Șterge săgeata</title><circle cx="'+mx+'" cy="'+my+'" r="10"/><text x="'+mx+'" y="'+(my+4.5)+'" text-anchor="middle">×</text></g>';}});
  m.nodes.forEach((n)=>{const d=c.defs(n.id);const cls=(c.cls?c.cls(n.id):"")+(c.sel===n.id?" sel":"")+(c.from===n.id?" from":"");
-  g+='<g data-n="'+n.id+'" transform="translate('+n.x+','+n.y+')"><title>'+esc(d.t+(d.s?": "+d.s:""))+'</title><rect class="nd '+cls+'" width="'+NW+'" height="'+NH+'" rx="6"/><text class="nt" x="'+NW/2+'" y="23" text-anchor="middle">'+esc(d.t)+'</text><text class="ns" x="'+NW/2+'" y="42" text-anchor="middle">'+esc(d.s||"")+'</text>'+(c.badge?c.badge(n.id):"")+'</g>';});
+  g+='<g data-n="'+n.id+'" transform="translate('+n.x+','+n.y+')"><title>'+esc(d.t+(d.s?": "+d.s:""))+'</title><rect class="nd '+cls+'" width="'+NW+'" height="'+NH+'" rx="6"/><text class="nt" x="'+NW/2+'" y="23" text-anchor="middle">'+esc(d.t)+'</text><text class="ns" x="'+NW/2+'" y="42" text-anchor="middle">'+esc(d.s||"")+'</text>'+(c.badge?c.badge(n.id):"")+(!c.ro&&!(c.lock||[]).includes(n.id)?'<g class="nx" data-x="'+n.id+'"><title>Șterge blocul</title><circle cx="'+(NW-2)+'" cy="2" r="9"/><text x="'+(NW-2)+'" y="6.5" text-anchor="middle">×</text></g>':'')+'</g>';});
  if(!m.nodes.length&&c.empty)g+='<text x="'+c.W/2+'" y="'+c.H/2+'" text-anchor="middle" style="font-size:15px;fill:var(--muted)">'+esc(c.empty)+'</text>';
  return g+'</svg>';}
 function badgeSVG(lab,cl){const bw=lab.length*7+14;return '<rect class="badge '+(cl||"")+'" x="'+(NW-bw-4)+'" y="-10" width="'+bw+'" height="20" rx="10"/><text class="badget" x="'+(NW-4-bw/2)+'" y="4" text-anchor="middle">'+lab+'</text>';}
 function cvDraw(key){const c=CV[key];const box=$(c.box);if(!box)return;box.innerHTML=svgCanvas(key);const svg=box.querySelector("svg");
  if(c.ro){svg.onclick=(e)=>{const g=e.target.closest("[data-n]");if(g&&c.onPick)c.onPick(g.dataset.n);};return;}
- svg.addEventListener("pointerdown",(e)=>{const pt=svgPt(svg,e);const g=e.target.closest("[data-n]"),ed=e.target.closest("[data-e]");
+ svg.addEventListener("pointerdown",(e)=>{const pt=svgPt(svg,e);const hx=e.target.closest("[data-x]"),hxe=e.target.closest("[data-xe]");if(hx){c.sel=hx.dataset.x;c.from=null;cvDelete(key);return;}if(hxe){c.sel="e"+hxe.dataset.xe;c.from=null;cvDelete(key);return;}const g=e.target.closest("[data-n]"),ed=e.target.closest("[data-e]");
   if(g){const id=g.dataset.n;
    if(c.link){if(!c.from){c.from=id;c.sel=null;cvDraw(key);c.hint("Acum dă clic pe blocul în care intră săgeata.");return;}
     if(c.from!==id){const m=c.get();if(!m.edges.some((x)=>x[0]===c.from&&x[1]===id))m.edges.push([c.from,id]);c.from=null;c.changed();}else c.from=null;
@@ -509,7 +513,7 @@ function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p clas
  renderVerd();}
 function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);
  $("subBody").innerHTML='<p class="mut" style="margin:0 0 6px">Pornește din semnalul blocului și construiește lanțul până la manager DTC, reacție și raportare. Unele blocuri din paletă nu au ce căuta într-un lanț de diagnoză.</p><div id="cpal" class="pal"></div>'+
-  '<div class="toolbar"><button class="btn" id="cLink">Leagă blocuri</button><button class="btn" id="cDel">Șterge selecția</button><span class="mut" id="cHint">Selectează un bloc sau o săgeată ca s-o ștergi.</span><span style="flex:1"></span><button class="btn primary" id="cChk">Verifică lanțul</button></div><div id="ccv"></div><div id="cres"></div>';
+  '<div class="toolbar"><button class="btn" id="cLink">Leagă blocuri</button><button class="btn" id="cDel">Șterge selecția</button><span class="mut" id="cHint">× pe un bloc îl șterge; clic pe o săgeată, apoi × ca s-o ștergi.</span><span style="flex:1"></span><button class="btn primary" id="cChk">Verifică lanțul</button></div><div id="ccv"></div><div id="cres"></div>';
  const pal=()=>{$("cpal").innerHTML=shuffled(Object.keys(CHB),"chpal").map((id)=>'<button class="btn" data-add="'+id+'"'+(m.nodes.some((n)=>n.id===id)?" disabled":"")+'>'+esc(CHB[id].t)+'</button>').join("");};
  const res=()=>{const r=S.chainChk[k];if(!r){$("cres").innerHTML="";return;}const fresh=r.at===JSON.stringify(chainOf(k));
   $("cres").innerHTML=(fresh?'':'<div class="stale">Ai modificat lanțul după ultima verificare.</div>')+(r.errs.length?'<div class="verdict bad">Lanțul are '+r.errs.length+' probleme:</div><ul class="errs">'+r.errs.map((x)=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<div class="verdict ok">Lanțul e construit corect. Treci la pasul b.</div>');};
@@ -519,7 +523,7 @@ function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);
  pal();cvDraw("ch");res();
  $("cpal").onclick=(e)=>{const b=e.target.closest("[data-add]");if(!b||b.disabled)return;const [x,y]=freeSlot(m,CSLOTS);m.nodes.push({id:b.dataset.add,x:x,y:y});CV.ch.changed();cvDraw("ch");};
  $("cLink").classList.toggle("on",!!CV.ch.link);
- $("cLink").onclick=()=>{CV.ch.link=!CV.ch.link;CV.ch.from=null;$("cLink").classList.toggle("on",CV.ch.link);$("cHint").textContent=CV.ch.link?"Clic pe blocul din care pleacă săgeata.":"Selectează un bloc sau o săgeată ca s-o ștergi.";cvDraw("ch");};
+ $("cLink").onclick=()=>{CV.ch.link=!CV.ch.link;CV.ch.from=null;$("cLink").classList.toggle("on",CV.ch.link);$("cHint").textContent=CV.ch.link?"Clic pe blocul din care pleacă săgeata.":"× pe un bloc îl șterge; clic pe o săgeată, apoi × ca s-o ștergi.";cvDraw("ch");};
  $("cDel").onclick=()=>cvDelete("ch");
  $("cChk").onclick=()=>{S.chainChk[k]={at:JSON.stringify(chainOf(k)),errs:chainCheck(k,chainOf(k)).errs};S.chainN=(S.chainN||0)+1;save();res();};}
 function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
@@ -624,7 +628,7 @@ document.querySelectorAll("#tabs button").forEach((b)=>b.onclick=()=>showTab(b.d
 $("t-start").classList.add("on");
 $("variant").innerHTML=Object.keys(VAR).map((v)=>'<option value="'+v+'">'+v+(VAR[v].demo?" (demo)":"")+' · '+VAR[v].b.map((b)=>BLOCKS[b].t).join(" + ")+'</option>').join("");
 $("ppal").onclick=(e)=>{const b=e.target.closest("[data-add]");if(!b||b.disabled)return;const [x,y]=freeSlot(S.prod,PSLOTS);S.prod.nodes.push({id:b.dataset.add,x:x,y:y});CV.prod.changed();};
-$("pLink").onclick=()=>{CV.prod.link=!CV.prod.link;CV.prod.from=null;$("pLink").classList.toggle("on",CV.prod.link);$("pHint").textContent=CV.prod.link?"Clic pe blocul din care pleacă săgeata.":"Selectează un bloc sau o săgeată ca s-o ștergi.";cvDraw("prod");};
+$("pLink").onclick=()=>{CV.prod.link=!CV.prod.link;CV.prod.from=null;$("pLink").classList.toggle("on",CV.prod.link);$("pHint").textContent=CV.prod.link?"Clic pe blocul din care pleacă săgeata.":"× pe un bloc îl șterge; clic pe o săgeată, apoi × ca s-o ștergi.";cvDraw("prod");};
 $("pDel").onclick=()=>cvDelete("prod");
 $("pChk").onclick=()=>{S.prodChk={at:JSON.stringify(S.prod),errs:prodCheck().errs};S.prodN=(S.prodN||0)+1;save();renderProd();};
 document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea"||tag==="select")return;
