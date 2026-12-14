@@ -84,13 +84,19 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
 </style>
 <link rel="stylesheet" href="../shared/skin.css">
 <script src="../shared/theme.js"></script>
+<style>
+#sch{max-height:74vh;width:100%;margin:0 auto;cursor:default}
+.pinlist{font-size:12.5px;margin:2px 0}
+.kbd{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:11px;background:var(--bg)}
+.toplace .btn{margin:3px 4px 3px 0;font-size:12.5px}
+</style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="brand">
       <h1>PCB DFT Lab</h1>
-      <span class="sub">Design PCB și testabilitate · nodul CAN al radarului frontal</span>
+      <span class="sub">Schemă → layout → puncte de test → detecție → BOM · nodul CAN al radarului frontal</span>
     </div>
     <form class="student" id="studentForm" autocomplete="off" onsubmit="return false">
       <div class="field"><label class="label" for="name">Nume și prenume</label><input id="name" class="w-name"></div>
@@ -103,28 +109,48 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
 </header>
 <nav class="tabs" aria-label="Secțiuni"><div class="wrap" role="tablist" id="tabs"></div></nav>
 <main><div class="wrap">
+
 <section id="t-start">
-  <div class="card" style="max-width:900px">
+  <div class="card" style="max-width:920px">
     <h3>Ce faci în acest laborator</h3>
-    <p>Scenariul: produsul se fabrică deja; un client nou vrea același nod CAN, cu câteva cerințe diferite. Tu proiectezi placa: alegi componentele, le pui pe placă, pui punctele de test (TP) pentru ICT și verifici cât de bine sunt detectate defectele de fabricație. La final, aplicația generează schema și BOM-ul din placa ta.</p>
+    <p>Scenariul: produsul se fabrică deja; un client nou vrea același nod CAN, cu câteva cerințe diferite. Tu proiectezi placa, în ordinea din industrie: schema, apoi layout-ul, apoi testabilitatea.</p>
     <ol>
-      <li><b>Cerințe.</b> În stânga vezi cerințele variantei tale. Una e îndeplinită când blocul corect e pe placă, cu footprint-ul corect.</li>
-      <li><b>Componente.</b> Alegi din bibliotecă (cel mult 5 sugestii pe bloc). O componentă greșită se poate pune, dar netul ei nu se activează.</li>
-      <li><b>Plasare.</b> Dai clic pe o opțiune, apoi pe placă. Tragi piesele cu mouse-ul; dublu-clic schimbă fața (TOP/BOTTOM). Netul apare în cupru când tot ce e pe el e corect.</li>
-      <li><b>Puncte de test.</b> Unealta TP: alegi netul și diametrul, apoi dai clic pe placă. Reguli: diametru ≥ 0,9 mm (recomandat 1,0 mm), distanță între centrele TP-urilor ≥ 2,54 mm, distanță până la corpul unei piese ≥ 1 mm.</li>
-      <li><b>Detecție.</b> Tab-ul Detecție arată, pentru fiecare mod de defectare al pieselor tale, D la AOI, AXI, ICT și FT, D minim și AP (AIAG-VDA), cu aceleași reguli ca în HW TCA. Un TP pe toate netele unei piese scade D-ul ICT.</li>
-      <li><b>Schemă și BOM.</b> Generate din placă și sincronizate: clic pe o piesă o evidențiază în toate vederile.</li>
-      <li><b>Raport.</b> Justifici alegerile și riscul rezidual pentru modurile H sau M, apoi descarci raportul.</li>
+      <li><b>Schema.</b> Citești cerințele variantei. Alegi blocurile din bibliotecă (cel mult 5 opțiuni pe bloc) și le pui pe schemă. Legi pinii: clic pe un pin, apoi clic pe alt pin. Verificarea electrică (ERC) îți arată netele incomplete, scurtcircuitele și pinii neconectați.</li>
+      <li><b>Layout.</b> Piesele din schema ta apar în lista „De plasat”. Le pui pe placă (TOP sau BOTTOM) și alegi footprint-ul. Liniile punctate arată conexiunile din schema ta; un net devine traseu de cupru când e complet și corect.</li>
+      <li><b>Puncte de test.</b> Pui TP-uri pe nete pentru ICT. Reguli: diametru ≥ 0,9 mm (recomandat 1,0 mm), distanță între centre ≥ 2,54 mm, distanță până la corpul unei piese ≥ 1 mm.</li>
+      <li><b>Detecție.</b> Pentru fiecare mod de defectare al pieselor tale vezi D la AOI, AXI, ICT și FT, D minim și AP (AIAG-VDA), cu regulile din HW TCA. Un TP pe toate netele unei piese scade D-ul ICT.</li>
+      <li><b>BOM.</b> Se generează din schemă, cu footprint-urile alese în layout și costul total.</li>
+      <li><b>Raport.</b> Justifici alegerile și riscul rezidual pentru modurile H sau M, apoi trimiți raportul.</li>
     </ol>
-    <p class="mut">Costul și aria sunt orientative. Zona hașurată este rezervată pentru alte variante de produs: poți pune piese acolo, dar primești avertisment.</p>
+    <p class="mut">Taste: <span class="kbd">Delete</span> șterge firul, piesa sau TP-ul selectat · <span class="kbd">R</span> rotește piesa selectată · <span class="kbd">Esc</span> anulează. Clic dreapta pe un TP îl șterge. Costul și aria sunt orientative; zona hașurată de pe placă e rezervată pentru alte variante de produs.</p>
+  </div>
+</section>
+
+<section id="t-sch">
+  <div class="grid">
+    <div>
+      <div class="card"><h3>Cerințele variantei <span id="vname"></span></h3><div id="reqs"></div></div>
+      <div class="card"><h3>Biblioteca</h3><div class="mut">Clic pe o opțiune, apoi clic pe schemă.</div><div id="lib"></div></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="toolbar"><span class="mut" id="schHint">Clic pe un pin, apoi pe alt pin, ca să-i legi.</span><span style="flex:1"></span><button class="btn" id="schDel">Șterge selecția</button><button class="btn" id="schRot">Rotește</button></div>
+        <svg id="sch" viewBox="0 0 240 150"></svg>
+      </div>
+      <div class="card"><h3>Selecția</h3><div id="schSel" class="mut">Nimic selectat.</div></div>
+    </div>
+    <div>
+      <div class="card"><h3>Verificare electrică (ERC)</h3><div id="erc"></div></div>
+    </div>
   </div>
 </section>
 
 <section id="t-board">
   <div class="grid">
     <div>
-      <div class="card"><h3>Cerințele variantei <span id="vname"></span></h3><div id="reqs"></div></div>
-      <div class="card"><h3>Biblioteca</h3><div class="mut">Clic pe o opțiune, apoi clic pe placă.</div><div id="lib"></div></div>
+      <div class="card"><h3>Cerințele variantei</h3><div id="reqs2"></div></div>
+      <div class="card"><h3>De plasat</h3><div class="mut">Clic pe o piesă, apoi clic pe placă.</div><div id="toplace" class="toplace"></div></div>
+      <div class="card"><h3>Piesa selectată</h3><div id="selbox" class="mut">Nicio piesă selectată.</div></div>
     </div>
     <div>
       <div class="card">
@@ -141,27 +167,24 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
         <svg id="pcb" viewBox="0 0 110 70"></svg>
         <div class="mut" id="hint" style="margin-top:6px">Gata.</div>
       </div>
-      <div class="card"><h3>Piesa selectată</h3><div id="selbox" class="mut">Nicio piesă selectată.</div></div>
     </div>
     <div>
       <div class="card"><h3>Cost și spațiu</h3><div id="meters"></div></div>
-      <div class="card"><h3>Verificări</h3><div id="checks"></div></div>
+      <div class="card"><h3>Verificări layout</h3><div id="checks"></div></div>
       <div class="card"><h3>Acoperire ICT pe nete</h3><div id="ictcov"></div></div>
     </div>
   </div>
 </section>
 
-<section id="t-sch"><div class="card"><h3>Schema generată din placă</h3><div class="mut">Clic pe o piesă o selectează și pe placă și în BOM.</div><svg id="sch" viewBox="0 0 220 120"></svg></div></section>
-
-<section id="t-bom"><div class="card"><div class="toolbar"><h3 style="margin:0">BOM generat</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="bom"></div></div></section>
-
 <section id="t-det"><div class="card"><h3>Detecția modurilor de defectare (în timp real)</h3><div class="mut">S din clasa efectului, O din tabelul P2 (SMT automat 2, THT 4). AOI, AXI și ICT după regulile din HW TCA; FT îl alegi tu. D = minimul; AP după tabelul AIAG-VDA.</div><div id="det"></div></div></section>
+
+<section id="t-bom"><div class="card"><div class="toolbar"><h3 style="margin:0">BOM generat din schemă</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="bom"></div><h3 style="margin-top:14px">Netlist</h3><div id="netlist"></div></div></section>
 
 <section id="t-rep">
   <div class="card" style="max-width:1000px">
     <h3>Raport</h3>
     <div id="repsum"></div>
-    <p><b>Justificarea alegerilor</b> (terminație, footprint-uri, poziția TP-urilor, compromisuri de cost și spațiu):</p>
+    <p><b>Justificarea alegerilor</b> (terminație, filtre, footprint-uri, poziția TP-urilor, compromisuri de cost și spațiu):</p>
     <textarea id="just"></textarea>
     <p><b>Riscul rezidual</b> pentru modurile care rămân H sau M:</p>
     <div id="resid"></div>
@@ -174,65 +197,63 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
 <script src="../report-send.js"></script>
 <script>
 "use strict";
-/* ---------- AIAG-VDA AP and detection rules (same as HW TCA) ---------- */
+/* ================= data ================= */
 const AP={"9-10":{"8-10":"HHHH","6-7":"HHHH","4-5":"HHHM","2-3":"HMLL","1":"LLLL"},"7-8":{"8-10":"HHHH","6-7":"HHHM","4-5":"HMMM","2-3":"MMLL","1":"LLLL"},"4-6":{"8-10":"HHMM","6-7":"MMML","4-5":"MLLL","2-3":"LLLL","1":"LLLL"},"2-3":{"8-10":"MMLL","6-7":"LLLL","4-5":"LLLL","2-3":"LLLL","1":"LLLL"},"1":{"8-10":"LLLL","6-7":"LLLL","4-5":"LLLL","2-3":"LLLL","1":"LLLL"}};
 function apOf(s,o,d){const sb=s>=9?"9-10":s>=7?"7-8":s>=4?"4-6":s>=2?"2-3":"1";const ob=o>=8?"8-10":o>=6?"6-7":o>=4?"4-5":o>=2?"2-3":"1";const di=d>=7?0:d>=5?1:d>=2?2:3;return AP[sb][ob][di];}
-/* [AOI fără BOTTOM, AOI cu BOTTOM, AXI, ICT cu TP direct, ICT fără TP direct] */
+/* detection rules of HW TCA: [AOI without BOTTOM, AOI with BOTTOM, AXI, ICT with direct TP, ICT without direct TP] */
 const RULES={
- "R":{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong value":[5,5,10,1,5]},
- "C":{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong value":[10,10,10,1,5]},
- "LED":{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong polarity":[1,1,10,1,4]},
- "SOIC":{"Missing":[1,1,1,1,2],"Pin open":[2,2,3,3,6],"Pin short":[1,1,1,1,3],"Wrong value":[5,5,10,5,8]},
- "DIP":{"Missing":[1,1,1,1,5],"Pin open":[10,1,3,1,5],"Pin short":[10,1,1,1,3]}
+ R:{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong value":[5,5,10,1,5]},
+ C:{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong value":[10,10,10,1,5]},
+ LED:{"Missing":[1,1,3,1,3],"Short":[5,5,5,1,2],"Open":[1,1,5,1,4],"Wrong polarity":[1,1,10,1,4]},
+ SOIC:{"Missing":[1,1,1,1,2],"Pin open":[2,2,3,3,6],"Pin short":[1,1,1,1,3],"Wrong value":[5,5,10,5,8]},
+ DIP:{"Missing":[1,1,1,1,5],"Pin open":[10,1,3,1,5],"Pin short":[10,1,1,1,3]}
 };
 const MODE_RO={"Missing":"lipsă","Short":"scurtcircuit","Open":"întrerupt","Wrong value":"valoare greșită","Wrong polarity":"polaritate inversă","Pin open":"pin întrerupt","Pin short":"pini în scurt"};
-/* ---------- footprints (mm) ---------- */
-const FP={"0402":[1.0,0.5,0.004],"0603":[1.6,0.8,0],"0805":[2.0,1.25,0],"1206":[3.2,1.6,0],"SOIC-8":[5.0,6.0,0],"DIP-8":[9.8,7.6,0]};
+/* footprints: [length, width] in mm */
+const FP={"0402":[1.0,0.5],"0603":[1.6,0.8],"0805":[2.0,1.25],"1206":[3.2,1.6],"SOIC-8":[5.0,6.0],"DIP-8":[9.8,7.6]};
 const FP_FOR={R:["0402","0603","0805","1206"],C:["0402","0603","0805","1206"],LED:["0603","0805","1206"],SOIC:["SOIC-8","DIP-8"],DIP:["DIP-8","SOIC-8"]};
-/* ---------- library: blocks, each with ≤5 options; parts carry their nets ---------- */
-/* part: [prefix, kind(R/C/LED/SOIC/DIP), value, footprint, cost €, nets[], role] */
+const IC_PINS=["TXD","VSS","VDD","RXD","VREF","CANL","CANH","RS"];
+/* library: part = [prefix, kind, value, footprint, cost €, expected nets per pin, role] */
+const XN=["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"];
 const LIB={
- XCVR:{name:"Transceiver CAN",opts:[
-  {id:"x1",label:"Transceiver CAN 5 V, SOIC-8",ok:true,parts:[["U","SOIC","Transceiver CAN 5 V","SOIC-8",0.95,["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"],"xcvr"]]},
-  {id:"x2",label:"Transceiver CAN 5 V, DIP-8 (THT)",ok:true,tht:true,parts:[["U","DIP","Transceiver CAN 5 V","DIP-8",1.25,["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"],"xcvr"]]},
-  {id:"x3",label:"Transceiver RS-485, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver RS-485","SOIC-8",0.70,["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"],"xcvr"]]},
-  {id:"x4",label:"Transceiver CAN 3,3 V, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver CAN 3,3 V","SOIC-8",0.90,["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"],"xcvr"]]}]},
- DEC:{name:"Decuplare VDD",opts:[
+ XCVR:{name:"Transceiver CAN",short:"Transceiver",opts:[
+  {id:"x1",label:"Transceiver CAN 5 V, SOIC-8",ok:true,parts:[["U","SOIC","Transceiver CAN 5 V","SOIC-8",0.95,XN,"xcvr"]]},
+  {id:"x2",label:"Transceiver CAN 5 V, DIP-8 (THT)",ok:true,parts:[["U","DIP","Transceiver CAN 5 V","DIP-8",1.25,XN,"xcvr"]]},
+  {id:"x3",label:"Transceiver RS-485, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver RS-485","SOIC-8",0.70,XN,"xcvr"]]},
+  {id:"x4",label:"Transceiver CAN 3,3 V, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver CAN 3,3 V","SOIC-8",0.90,XN,"xcvr"]]}]},
+ DEC:{name:"Decuplare VDD",short:"Decuplare",opts:[
   {id:"d1",label:"C 100 nF / 16 V",ok:true,parts:[["C","C","100 nF 16 V","0603",0.02,["VDD","GND"],"dec"]]},
   {id:"d2",label:"C 100 pF / 16 V",ok:false,parts:[["C","C","100 pF 16 V","0603",0.02,["VDD","GND"],"dec"]]},
   {id:"d3",label:"C 100 nF / 4 V",ok:false,parts:[["C","C","100 nF 4 V","0603",0.02,["VDD","GND"],"dec"]]}]},
- TERM:{name:"Terminația bus-ului",opts:[
+ TERM:{name:"Terminația bus-ului",short:"Terminație",opts:[
   {id:"m1",label:"R 120 Ω (terminație simplă)",ok:true,kind:"single",parts:[["R","R","120 Ω","0805",0.01,["CANH","CANL"],"term"]]},
   {id:"m2",label:"Split: 2 × R 60 Ω + C 4,7 nF",ok:true,kind:"split",parts:[["R","R","60 Ω","0805",0.01,["CANH","SPLIT"],"term"],["R","R","60 Ω","0805",0.01,["SPLIT","CANL"],"term"],["C","C","4,7 nF 50 V","0603",0.03,["SPLIT","GND"],"term"]]},
   {id:"m3",label:"R 60 Ω",ok:false,kind:"single",parts:[["R","R","60 Ω","0805",0.01,["CANH","CANL"],"term"]]},
   {id:"m4",label:"R 1,2 kΩ",ok:false,kind:"single",parts:[["R","R","1,2 kΩ","0805",0.01,["CANH","CANL"],"term"]]}]},
- RXF:{name:"Filtru RC pe RXD",opts:[
+ RXF:{name:"Filtru RC pe RXD (C spre MCU)",short:"Filtru RXD",opts:[
   {id:"r1",label:"R 100 Ω + C 100 pF",ok:true,parts:[["R","R","100 Ω","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","100 pF 50 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]},
   {id:"r2",label:"R 10 kΩ + C 100 nF",ok:false,parts:[["R","R","10 kΩ","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","100 nF 16 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]},
   {id:"r3",label:"R 100 Ω + C 10 nF",ok:false,parts:[["R","R","100 Ω","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","10 nF 50 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]}]},
- TXF:{name:"Filtru RC pe TXD",opts:[
+ TXF:{name:"Filtru RC pe TXD (C spre transceiver)",short:"Filtru TXD",opts:[
   {id:"f1",label:"R 100 Ω + C 100 pF",ok:true,parts:[["R","R","100 Ω","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","100 pF 50 V","0603",0.02,["TXD","GND"],"txf"]]},
   {id:"f2",label:"R 10 kΩ + C 100 nF",ok:false,parts:[["R","R","10 kΩ","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","100 nF 16 V","0603",0.02,["TXD","GND"],"txf"]]},
   {id:"f3",label:"R 100 Ω + C 10 nF",ok:false,parts:[["R","R","100 Ω","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","10 nF 50 V","0603",0.02,["TXD","GND"],"txf"]]}]},
- LED:{name:"Indicator de alimentare",opts:[
+ LED:{name:"Indicator de alimentare",short:"LED",opts:[
   {id:"l1",label:"LED verde + R 1 kΩ",ok:true,parts:[["R","R","1 kΩ","0603",0.01,["VDD","LEDA"],"led"],["D","LED","LED verde","0805",0.04,["LEDA","GND"],"led"]]},
   {id:"l2",label:"LED verde + R 10 Ω",ok:false,parts:[["R","R","10 Ω","0603",0.01,["VDD","LEDA"],"led"],["D","LED","LED verde","0805",0.04,["LEDA","GND"],"led"]]},
   {id:"l3",label:"LED verde fără rezistor",ok:false,parts:[["D","LED","LED verde","0805",0.04,["VDD","GND"],"led"]]}]},
- RS:{name:"Controlul pantei (RS)",opts:[
+ RS:{name:"Controlul pantei (RS)",short:"RS",opts:[
   {id:"s1",label:"R 10 kΩ RS–GND (pantă controlată)",ok:true,parts:[["R","R","10 kΩ","0603",0.01,["RS","GND"],"rs"]]},
   {id:"s2",label:"R 0 Ω RS–GND (viteză maximă)",ok:false,parts:[["R","R","0 Ω","0603",0.01,["RS","GND"],"rs"]]},
   {id:"s3",label:"R 1 MΩ RS–GND",ok:false,parts:[["R","R","1 MΩ","0603",0.01,["RS","GND"],"rs"]]}]}
 };
-/* effect class (S) per role and mode: CAN path 8/7, LED 6/5, filters 7, decoupling 7/8 */
 function sevOf(role,mode){
  if(role==="led") return mode==="Wrong polarity"||mode==="Missing"||mode==="Open"?6:5;
- if(role==="xcvr") return mode==="Wrong value"?8:8;
- if(role==="term") return mode==="Short"?8:7;
- if(role==="dec") return mode==="Short"?8:7;
- if(role==="rs") return mode==="Short"?7:7;
+ if(role==="xcvr") return 8;
+ if(role==="term"||role==="dec") return mode==="Short"?8:7;
+ if(role==="rs") return 7;
  return mode==="Short"||mode==="Open"||mode==="Missing"?8:7;
 }
-/* ---------- variants ---------- */
 const VAR={
  P0:{demo:true,w:100,h:60,res:[78,4,18,14],budget:3,req:["CAN","DEC","TERM","LED"],notes:"Variantă demo (exemplul din prezentare)."},
  P1:{w:100,h:60,res:[75,40,20,16],budget:3,req:["CAN","DEC","TERM","RXF"],ictBottom:true,notes:"Fixture-ul ICT are sonde doar pe BOTTOM: TP-urile pe TOP nu sunt accesibile la ICT."},
@@ -246,7 +267,7 @@ const REQ_TXT={
  CAN:"REQ-1 Nodul comunică pe CAN la 500 kbit/s (transceiver CAN alimentat la 5 V).",
  DEC:"REQ-2 Alimentarea transceiverului e decuplată lângă pinul VDD.",
  TERM:"REQ-3 Nodul e la capătul bus-ului: bus-ul e terminat cu ≈120 Ω diferențial.",
- SPLIT:"REQ-3 Nodul e la capătul bus-ului: terminație split (2 × 60 Ω + C), pentru emisii reduse.",
+ SPLIT:"REQ-3 Nodul e la capătul bus-ului: terminație split (2 × 60 Ω + C la GND), pentru emisii reduse.",
  NOTERM:"REQ-3 Nodul e la mijlocul bus-ului: nu are voie să termine bus-ul.",
  RXF:"REQ-4 Linia RXD spre MCU e filtrată RC, compatibil cu 500 kbit/s.",
  TXF:"REQ-5 Linia TXD de la MCU e filtrată RC, compatibil cu 500 kbit/s.",
@@ -254,277 +275,408 @@ const REQ_TXT={
  RS:"REQ-7 Panta semnalelor CAN e controlată prin pinul RS (emisii reduse)."
 };
 const BLOCK_OF={CAN:"XCVR",DEC:"DEC",TERM:"TERM",SPLIT:"TERM",NOTERM:"TERM",RXF:"RXF",TXF:"TXF",LED:"LED",RS:"RS"};
-/* ---------- state ---------- */
-let S=null, tool="sel", armed=null, sel=null, viewTop=true, drag=null;
-function newState(v){
- const V=VAR[v];
- return {v:v,parts:[],tps:[],aoiB:false,ft:{},resid:{},just:"",
-   fixed:fixedParts(V)};
-}
-function fixedParts(V){
- /* connectors: J1 to MCU (VDD, TXD, RXD, GND), J2 to bus (CANH, CANL, GND); holes */
- const W=V.w,H=V.h, vert=H>W;
- const j1=vert?{ref:"J1",x:W/2-5.1,y:2,w:10.2,h:2.6,pins:4,horiz:true}:{ref:"J1",x:2,y:H/2-5.1,w:2.6,h:10.2,pins:4};
- const j2=vert?{ref:"J2",x:W/2-3.8,y:H-4.6,w:7.6,h:2.6,pins:3,horiz:true}:{ref:"J2",x:W-4.6,y:H/2-3.8,w:2.6,h:7.6,pins:3};
- j1.nets=["VDD","TXD*","RXD*","GND"]; j2.nets=["CANH","CANL","GND"];
- return {conn:[j1,j2],holes:[[3.5,3.5],[W-3.5,3.5],[3.5,H-3.5],[W-3.5,H-3.5]]};
-}
+/* fixed connectors: schematic position and board position depend on the variant */
+const CONN_DEF={J1:{nets:["VDD","TXD*","RXD*","GND"],names:["VDD","TXD","RXD","GND"],sx:18,sy:75,side:"R",label:"Conector MCU"},
+                J2:{nets:["CANH","CANL","GND"],names:["CAN_H","CAN_L","GND"],sx:222,sy:75,side:"L",label:"Bus CAN"}};
+
+/* ================= state ================= */
+let S=null, sel=null, schArmed=null, pending=null, libTab="XCVR", tool="sel", placeArm=null, viewTop=true, drag=null;
 const $=(id)=>document.getElementById(id);
-const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(x)=>x.toFixed(2).replace(".",",");
+const snap=(v,g)=>Math.round(v/g)*g;
+function newState(v){return {v:v,parts:[],wires:[],tps:[],aoiB:false,ft:{},resid:{},just:""};}
+function boardConn(V){
+ const W=V.w,H=V.h,vert=H>W;
+ return {J1:vert?{x:W/2-5.1,y:2,w:10.2,h:2.6,horiz:true,n:4}:{x:2,y:H/2-5.1,w:2.6,h:10.2,n:4},
+         J2:vert?{x:W/2-3.8,y:H-4.6,w:7.6,h:2.6,horiz:true,n:3}:{x:W-4.6,y:H/2-3.8,w:2.6,h:7.6,n:3}};
+}
+function holes(V){return [[3.5,3.5],[V.w-3.5,3.5],[3.5,V.h-3.5],[V.w-3.5,V.h-3.5]];}
 function hasBlock(b){return S.parts.some((p)=>p.block===b);}
-function netAlias(n){ /* J1 TXD/RXD: through the filter if present */
+function alias(n){
  if(n==="TXD*") return hasBlock("TXF")?"TXD_MCU":"TXD";
  if(n==="RXD*") return hasBlock("RXF")?"RXD_MCU":"RXD";
  if(n==="RS"&&!hasBlock("RS")) return "GND";
  return n;
 }
-/* ---------- refs ---------- */
-function nextRef(prefix){let i=1;while(S.parts.some((p)=>p.ref===prefix+i))i++;return prefix+i;}
-function placeBlock(block,opt,x,y){
- const V=VAR[S.v];
- /* one option per block: replace previous */
- S.parts=S.parts.filter((p)=>p.block!==block);
- opt.parts.forEach((d,i)=>{
-  const [pre,kind,val,fp,cost,nets,role]=d;const [w,h]=FP[fp];
-  S.parts.push({ref:nextRef(pre),kind:kind,val:val,fp:fp,fpOk:fp,cost:cost,nets:nets.slice(),role:role,block:block,opt:opt.id,ok:opt.ok,
-   x:Math.max(1,Math.min(V.w-w-1,x+i*(w+1.5))),y:Math.max(1,Math.min(V.h-h-1,y)),top:true,rot:0});
+const npins=(p)=>p.kind==="SOIC"||p.kind==="DIP"?8:2;
+function pinName(ref,i){
+ if(CONN_DEF[ref]) return CONN_DEF[ref].names[i-1];
+ const p=S.parts.find((q)=>q.ref===ref);if(!p) return String(i);
+ if(npins(p)===8) return IC_PINS[i-1];
+ if(p.kind==="LED") return i===1?"A":"K";
+ return String(i);
+}
+/* every pin with the net it must have (null = must stay unconnected) */
+function allPins(){
+ const out=[];
+ Object.keys(CONN_DEF).forEach((r)=>CONN_DEF[r].nets.forEach((n,i)=>out.push({key:r+":"+(i+1),ref:r,pin:i+1,exp:alias(n)})));
+ S.parts.forEach((p)=>p.exp.forEach((n,i)=>out.push({key:p.ref+":"+(i+1),ref:p.ref,pin:i+1,exp:n?alias(n):null})));
+ return out;
+}
+/* ================= netlist from the student's wires ================= */
+let NET=null;
+function computeNets(){
+ const pins=allPins();const par={};pins.forEach((p)=>par[p.key]=p.key);
+ const f=(k)=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k];}return k;};
+ S.wires=S.wires.filter((w)=>par[w.a]!==undefined&&par[w.b]!==undefined);
+ S.wires.forEach((w)=>{par[f(w.a)]=f(w.b);});
+ const groups={};pins.forEach((p)=>{const r=f(p.key);(groups[r]=groups[r]||[]).push(p);});
+ const exp={};pins.forEach((p)=>{if(p.exp)(exp[p.exp]=exp[p.exp]||[]).push(p.key);});
+ const byKey={};let mixed=0;
+ Object.values(groups).forEach((g)=>{
+  const names=[...new Set(g.map((p)=>p.exp).filter(Boolean))];
+  let name=null;
+  if(g.length>1){name=names.length===1?names[0]:"N"+(++mixed);}
+  const info={pins:g,name:name,short:names.length>1,names:names};
+  g.forEach((p)=>byKey[p.key]=info);
  });
+ /* a pin is right when its net holds exactly the pins that must share it */
+ const pinOk={};pins.forEach((p)=>{const g=byKey[p.key];
+  if(!p.exp){pinOk[p.key]=g.pins.length===1;return;}
+  const want=exp[p.exp];pinOk[p.key]=g.pins.length===want.length&&g.pins.every((q)=>q.exp===p.exp);});
+ NET={pins:pins,byKey:byKey,exp:exp,pinOk:pinOk,groups:Object.values(groups).map((g)=>byKey[g[0].key])};
 }
-function dims(p){const f=FP[p.fp];return p.rot?[f[1],f[0]]:[f[0],f[1]];}
-function partOk(p){return p.ok && p.fp===p.fpOk && !(VAR[S.v].topOnly&&!p.top);}
-/* pads: two-terminal parts at both ends; ICs 4+4 */
-function pads(p){
- const [w,h]=dims(p);
- if(p.kind==="SOIC"||p.kind==="DIP"){
-  const out=[];for(let k=0;k<8;k++){const left=k<4;const i=left?k:7-k;out.push({net:netAlias(p.nets[k]),x:left?p.x+0.3:p.x+w-0.3,y:p.y+0.9+i*(h-1.8)/3,pin:k+1});}
-  return out.filter((q)=>q.net);
- }
- return p.rot?[{net:netAlias(p.nets[0]),x:p.x+w/2,y:p.y+0.25,pin:1},{net:netAlias(p.nets[1]),x:p.x+w/2,y:p.y+h-0.25,pin:2}]
-  :[{net:netAlias(p.nets[0]),x:p.x+0.25,y:p.y+h/2,pin:1},{net:netAlias(p.nets[1]),x:p.x+w-0.25,y:p.y+h/2,pin:2}];
-}
-function connPads(c){const out=[];for(let i=0;i<c.pins;i++){out.push({net:netAlias(c.nets[i]),x:c.horiz?c.x+1.3+i*2.54:c.x+c.w/2,y:c.horiz?c.y+c.h/2:c.y+1.3+i*2.54,ref:c.ref,pin:i+1});}return out;}
-function allPads(){const out=[];S.fixed.conn.forEach((c)=>connPads(c).forEach((q)=>out.push(Object.assign({part:null,ref:c.ref},q))));S.parts.forEach((p)=>pads(p).forEach((q)=>out.push(Object.assign({part:p,ref:p.ref},q))));return out;}
-function netsPresent(){const s=new Set();allPads().forEach((q)=>s.add(q.net));return [...s].sort();}
-/* a net is active when every placed part on it is correct and it connects ≥2 pads */
-function netActive(n){const ps=allPads().filter((q)=>q.net===n);if(ps.length<2)return false;return ps.every((q)=>!q.part||partOk(q.part));}
-/* ---------- requirements ---------- */
+const netOf=(key)=>NET.byKey[key]?NET.byKey[key].name:null;
+function netComplete(name){const want=NET.exp[name];if(!want||want.length<2)return false;return want.every((k)=>NET.pinOk[k]);}
+function partWired(p){for(let i=1;i<=npins(p);i++){if(!NET.pinOk[p.ref+":"+i])return false;}return true;}
+function onBoard(p){if(p.x==null)return false;const V=VAR[S.v];const [w,h]=dims(p);return p.x>=0.5&&p.y>=0.5&&p.x+w<=V.w-0.5&&p.y+h<=V.h-0.5;}
+function fpOk(p){return p.fp===p.fpOk;}
+function partOk(p){return p.ok&&partWired(p)&&fpOk(p)&&onBoard(p)&&!(VAR[S.v].topOnly&&!p.top);}
+/* ================= requirements ================= */
 function reqStatus(r){
  const b=BLOCK_OF[r];const ps=S.parts.filter((p)=>p.block===b);
  if(r==="NOTERM") return {ok:ps.length===0,why:ps.length?"Ai pus o terminație: un nod de la mijlocul bus-ului nu termină bus-ul.":""};
- if(!ps.length) return {ok:false,why:"Lipsește blocul „"+LIB[b].name+"”."};
- if(!ps.every(partOk)) return {ok:false,why:"Blocul e pe placă, dar nu funcționează (componentă, footprint sau față greșite)."};
+ if(!ps.length) return {ok:false,why:"Lipsește blocul „"+LIB[b].name+"” din schemă."};
  if(r==="SPLIT"&&LIB.TERM.opts.find((o)=>o.id===ps[0].opt).kind!=="split") return {ok:false,why:"Cerința cere terminație split."};
- if(r==="DEC"){const u=S.parts.find((p)=>p.block==="XCVR");const c=ps[0];if(u){const [uw,uh]=dims(u);const d=Math.hypot(c.x-(u.x+uw/2),c.y-(u.y+uh/2));if(d>10)return {ok:false,why:"Condensatorul de decuplare e la "+d.toFixed(0)+" mm de transceiver: pune-l la cel mult 10 mm."};}}
+ if(!ps.every((p)=>p.ok)) return {ok:false,why:"Componenta aleasă nu îndeplinește cerința (valoare, tip sau tensiune)."};
+ const nw=ps.filter((p)=>!partWired(p));if(nw.length) return {ok:false,why:"Schema nu e completă la "+nw.map((p)=>p.ref).join(", ")+" (vezi ERC)."};
+ const nf=ps.filter((p)=>!fpOk(p));if(nf.length) return {ok:false,why:"Footprint greșit la "+nf.map((p)=>p.ref).join(", ")+"."};
+ const np=ps.filter((p)=>!onBoard(p));if(np.length) return {ok:false,why:"Nu e pe placă: "+np.map((p)=>p.ref).join(", ")+"."};
+ if(VAR[S.v].topOnly&&ps.some((p)=>!p.top)) return {ok:false,why:"Varianta cere componente doar pe TOP."};
+ if(r==="DEC"){const u=S.parts.find((p)=>p.block==="XCVR");const c=ps[0];if(u&&onBoard(u)){const [uw,uh]=dims(u);const d=Math.hypot(c.x-(u.x+uw/2),c.y-(u.y+uh/2));if(d>10)return {ok:false,why:"Condensatorul de decuplare e la "+d.toFixed(0)+" mm de transceiver: pune-l la cel mult 10 mm."};}}
  return {ok:true,why:""};
 }
-/* ---------- checks: overlap, outside, reserved zone, TP rules ---------- */
-function rectOf(p){const [w,h]=dims(p);return [p.x,p.y,w,h];}
-function overl(a,b){return a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];}
-function distRectPt(r,x,y){const dx=Math.max(r[0]-x,0,x-(r[0]+r[2]));const dy=Math.max(r[1]-y,0,y-(r[1]+r[3]));return Math.hypot(dx,dy);}
-function checks(){
- const V=VAR[S.v],out=[];const res=V.res;
- S.parts.forEach((p,i)=>{const r=rectOf(p);
-  if(r[0]<0.5||r[1]<0.5||r[0]+r[2]>V.w-0.5||r[1]+r[3]>V.h-0.5) out.push(["err",p.ref+" iese din conturul plăcii."]);
-  if(overl(r,res)) out.push(["warn",p.ref+" e în zona rezervată pentru alte variante de produs."]);
-  S.fixed.conn.forEach((c)=>{if(overl(r,[c.x-0.5,c.y-0.5,c.w+1,c.h+1]))out.push(["err",p.ref+" se suprapune cu "+c.ref+"."]);});
-  S.parts.slice(i+1).forEach((q)=>{if(p.top===q.top&&overl(r,rectOf(q)))out.push(["err",p.ref+" se suprapune cu "+q.ref+"."]);});
-  if(V.topOnly&&!p.top) out.push(["err",p.ref+" e pe BOTTOM, dar varianta cere componente doar pe TOP."]);
+/* ================= schematic ================= */
+function nextRef(prefix){let i=1;while(S.parts.some((p)=>p.ref===prefix+i))i++;return prefix+i;}
+function addBlock(block,opt,x,y){
+ const old=S.parts.filter((p)=>p.block===block);
+ /* same shape as before: swap values and keep the wiring and the placement */
+ if(old.length===opt.parts.length&&old.every((p,i)=>p.kind===opt.parts[i][1]||(npins(p)===8&&(opt.parts[i][1]==="SOIC"||opt.parts[i][1]==="DIP")))){
+  old.forEach((p,i)=>{const d=opt.parts[i];p.kind=d[1];p.val=d[2];p.fpOk=d[3];if(!FP_FOR[p.kind].includes(p.fp))p.fp=d[3];p.cost=d[4];p.exp=d[5].slice();p.opt=opt.id;p.ok=opt.ok;});
+  return;
+ }
+ removeBlock(block);
+ opt.parts.forEach((d,i)=>{
+  const [pre,kind,val,fp,cost,nets,role]=d;
+  S.parts.push({ref:nextRef(pre),kind:kind,val:val,fp:fp,fpOk:fp,cost:cost,exp:nets.slice(),role:role,block:block,opt:opt.id,ok:opt.ok,
+   sx:snap(x+i*(kind==="SOIC"||kind==="DIP"?0:20),2.5),sy:snap(y,2.5),srot:0,x:null,y:null,rot:0,top:true});
  });
- S.tps.forEach((t)=>{t.errs=tpErrors(t);t.errs.forEach((e)=>out.push([e[0],t.id+": "+e[1]]));});
- const cost=bomCost();if(cost>V.budget) out.push(["warn","Costul BOM-ului ("+fmt(cost)+" €) depășește bugetul de "+fmt(V.budget)+" €."]);
- return out;
 }
-function tpErrors(t){
- const e=[];if(t.d<0.9)e.push(["err","diametru "+t.d+" mm < 0,9 mm."]);else if(t.d<1.0)e.push(["warn","diametru "+t.d+" mm: e permis, dar recomandat 1,0 mm."]);
- S.tps.forEach((u)=>{if(u!==t&&u.side===t.side){const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<2.54)e.push(["err","prea aproape de "+u.id+" ("+d.toFixed(2).replace(".",",")+" mm < 2,54 mm)."]);}});
- S.parts.forEach((p)=>{if(p.top===(t.side==="T")||p.kind==="DIP"){const d=distRectPt(rectOf(p),t.x,t.y)-t.d/2;if(d<1)e.push(["err","prea aproape de corpul lui "+p.ref+" ("+Math.max(0,d).toFixed(2).replace(".",",")+" mm < 1 mm)."]);}});
- if(VAR[S.v].ictBottom&&t.side==="T")e.push(["warn","pe TOP: fixture-ul ICT al acestei variante are sonde doar pe BOTTOM."]);
- if(!netsPresent().includes(t.net))e.push(["err","netul "+t.net+" nu există pe placă."]);
- return e;
+function removeBlock(block){const refs=S.parts.filter((p)=>p.block===block).map((p)=>p.ref);removeParts(refs);}
+function removeParts(refs){S.parts=S.parts.filter((p)=>!refs.includes(p.ref));S.wires=S.wires.filter((w)=>!refs.includes(w.a.split(":")[0])&&!refs.includes(w.b.split(":")[0]));S.tps=S.tps;}
+/* pin positions in the schematic */
+function schPins(ref){
+ if(CONN_DEF[ref]){const c=CONN_DEF[ref];return c.nets.map((n,i)=>({key:ref+":"+(i+1),x:c.side==="R"?c.sx+11:c.sx-11,y:c.sy-(c.nets.length-1)*2.5+i*5}));}
+ const p=S.parts.find((q)=>q.ref===ref);
+ if(npins(p)===8){const out=[];for(let i=1;i<=8;i++){const left=i<=4;const k=left?i-1:8-i;out.push({key:ref+":"+i,x:p.sx+(left?-15:15),y:p.sy-7.5+k*5});}return out;}
+ return p.srot?[{key:ref+":1",x:p.sx,y:p.sy-7.5},{key:ref+":2",x:p.sx,y:p.sy+7.5}]:[{key:ref+":1",x:p.sx-7.5,y:p.sy},{key:ref+":2",x:p.sx+7.5,y:p.sy}];
 }
-function tpValid(t){return !(t.errs||tpErrors(t)).some((e)=>e[0]==="err")&&!(VAR[S.v].ictBottom&&t.side==="T");}
-function netHasTP(n){return S.tps.some((t)=>t.net===n&&tpValid(t));}
-/* ---------- cost, area ---------- */
-function bomCost(){return S.parts.reduce((a,p)=>a+p.cost,0)+S.tps.length*0.01;}
-function usedArea(){return S.parts.reduce((a,p)=>{const [w,h]=dims(p);return a+w*h;},0)+S.fixed.conn.reduce((a,c)=>a+c.w*c.h,0);}
-/* ---------- failure modes and detection ---------- */
-function modes(){
- const out=[];
- S.parts.forEach((p)=>{
-  const cat=p.kind==="DIP"?"DIP":p.kind;const rules=RULES[cat];
-  Object.keys(rules).forEach((m)=>{
-   const r=rules[m];const tht=p.kind==="DIP";
-   let aoi=r[S.aoiB?1:0];if(!p.top&&!S.aoiB&&!tht)aoi=10;
-   const nets=[...new Set(pads(p).map((q)=>q.net))].filter((n)=>n!=="GND");
-   const direct=nets.length>0&&nets.every(netHasTP);
-   const ict=direct?r[3]:r[4];
-   const key=p.ref+"|"+m;const ft=S.ft[key]||10;
-   const s=sevOf(p.role,m),o=tht?4:2;const d=Math.min(aoi,r[2],ict,ft);
-   out.push({key:key,ref:p.ref,mode:m,s:s,o:o,aoi:aoi,axi:r[2],ict:ict,direct:direct,ft:ft,d:d,ap:apOf(s,o,d)});
-  });
+function pinXY(key){const ref=key.split(":")[0];return schPins(ref).find((q)=>q.key===key);}
+function drawSch(){
+ const svg=$("sch");let g='<rect x="0" y="0" width="240" height="150" fill="#fbfaf5"/>';
+ for(let x=0;x<=240;x+=10)g+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="150" stroke="#eee" stroke-width="0.2"/>';
+ for(let y=0;y<=150;y+=10)g+='<line x1="0" y1="'+y+'" x2="240" y2="'+y+'" stroke="#eee" stroke-width="0.2"/>';
+ /* wires (L-shaped) */
+ S.wires.forEach((w,i)=>{const a=pinXY(w.a),b=pinXY(w.b);if(!a||!b)return;const info=NET.byKey[w.a];
+  const col=info.short?"#c62828":(info.name&&netComplete(info.name)?"#1D7F54":"#37474f");
+  const d="M"+a.x+" "+a.y+" H"+b.x+" V"+b.y;
+  g+='<path d="'+d+'" fill="none" stroke="transparent" stroke-width="2.4" data-wire="'+i+'" style="cursor:pointer"/><path d="'+d+'" fill="none" stroke="'+(sel==="w"+i?"#2443C4":col)+'" stroke-width="'+(sel==="w"+i?0.8:0.45)+'" pointer-events="none"/>';});
+ /* connectors */
+ Object.keys(CONN_DEF).forEach((r)=>{const c=CONN_DEF[r];const h=c.nets.length*5+4;const x0=c.side==="R"?c.sx-6:c.sx-6;
+  g+='<rect x="'+(c.sx-7)+'" y="'+(c.sy-h/2)+'" width="14" height="'+h+'" fill="#fff" stroke="#333" stroke-width="0.4"/><text x="'+(c.sx-7)+'" y="'+(c.sy-h/2-1.5)+'" font-size="3" font-weight="700">'+r+' · '+c.label+'</text>';
+  schPins(r).forEach((q,i)=>{g+='<line x1="'+(c.side==="R"?c.sx+7:c.sx-7)+'" y1="'+q.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#333" stroke-width="0.4"/><text x="'+(c.side==="R"?c.sx-5.5:c.sx-5.5)+'" y="'+(q.y+1)+'" font-size="2.5">'+c.names[i]+'</text>';});});
+ /* parts */
+ S.parts.forEach((p)=>{const hl=sel===p.ref;const st=hl?"#2443C4":(partWired(p)?"#333":"#333");
+  if(npins(p)===8){
+   g+='<g data-part="'+p.ref+'" style="cursor:move"><rect x="'+(p.sx-10)+'" y="'+(p.sy-11)+'" width="20" height="22" fill="'+(hl?"#E6EBFB":"#fff")+'" stroke="'+st+'" stroke-width="0.5"/><text x="'+(p.sx-10)+'" y="'+(p.sy-12.5)+'" font-size="3" font-weight="700">'+p.ref+'</text><text x="'+(p.sx-10)+'" y="'+(p.sy+15)+'" font-size="2.4">'+esc(p.val)+'</text>';
+   for(let i=1;i<=8;i++){const left=i<=4;const k=left?i-1:8-i;const y=p.sy-7.5+k*5;g+='<line x1="'+(p.sx+(left?-10:10))+'" y1="'+y+'" x2="'+(p.sx+(left?-15:15))+'" y2="'+y+'" stroke="#333" stroke-width="0.4"/><text x="'+(left?p.sx-9:p.sx+9)+'" y="'+(y+0.9)+'" font-size="2.2" text-anchor="'+(left?"start":"end")+'">'+IC_PINS[i-1]+'</text><text x="'+(p.sx+(left?-14.5:11))+'" y="'+(y-0.6)+'" font-size="1.7" fill="#777">'+i+'</text>';}
+   g+='</g>';
+  }else{
+   const v=p.srot;const tr=v?'rotate(90 '+p.sx+' '+p.sy+')':'';
+   let body='<line x1="'+(p.sx-7.5)+'" y1="'+p.sy+'" x2="'+(p.sx+7.5)+'" y2="'+p.sy+'" stroke="#333" stroke-width="0.4"/>';
+   if(p.kind==="R") body+='<rect x="'+(p.sx-4)+'" y="'+(p.sy-1.5)+'" width="8" height="3" fill="'+(hl?"#E6EBFB":"#fff")+'" stroke="'+st+'" stroke-width="0.45"/>';
+   else if(p.kind==="C") body+='<rect x="'+(p.sx-1.6)+'" y="'+(p.sy-3)+'" width="3.2" height="6" fill="'+(hl?"#E6EBFB":"#fbfaf5")+'" stroke="none"/><line x1="'+(p.sx-0.8)+'" y1="'+(p.sy-3)+'" x2="'+(p.sx-0.8)+'" y2="'+(p.sy+3)+'" stroke="'+st+'" stroke-width="0.55"/><line x1="'+(p.sx+0.8)+'" y1="'+(p.sy-3)+'" x2="'+(p.sx+0.8)+'" y2="'+(p.sy+3)+'" stroke="'+st+'" stroke-width="0.55"/>';
+   else body+='<polygon points="'+(p.sx-2.5)+','+(p.sy-2.5)+' '+(p.sx-2.5)+','+(p.sy+2.5)+' '+(p.sx+2)+','+p.sy+'" fill="'+(hl?"#E6EBFB":"#fff")+'" stroke="'+st+'" stroke-width="0.45"/><line x1="'+(p.sx+2)+'" y1="'+(p.sy-2.5)+'" x2="'+(p.sx+2)+'" y2="'+(p.sy+2.5)+'" stroke="'+st+'" stroke-width="0.5"/>';
+   body+='<rect x="'+(p.sx-5)+'" y="'+(p.sy-3.5)+'" width="10" height="7" fill="transparent"/>';
+   g+='<g data-part="'+p.ref+'" style="cursor:move"><g transform="'+tr+'">'+body+'</g><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?-1:-3.8))+'" font-size="2.6" font-weight="700">'+p.ref+'</text><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?2.5:5.8))+'" font-size="2.2">'+esc(p.val)+'</text>'+(p.kind==="LED"?'<text x="'+(v?p.sx-3:p.sx-7.5)+'" y="'+(v?p.sy-5:p.sy-1)+'" font-size="1.8" fill="#777">A</text>':'')+'</g>';
+  }
  });
- return out;
-}
-/* ---------- rendering: board ---------- */
-const NETC={VDD:"#ff6b5a",GND:"#9aa5b1",TXD:"#ffd23f",RXD:"#3ec1d3",TXD_MCU:"#e8c547",RXD_MCU:"#58d6e6",CANH:"#f15bb5",CANL:"#4d96ff",RS:"#ff9f1c",SPLIT:"#b983ff",LEDA:"#ffe66d"};
-function drawBoard(){
- const V=VAR[S.v];const svg=$("pcb");svg.setAttribute("viewBox","-2 -2 "+(V.w+4)+" "+(V.h+4));
- const mir=(x)=>viewTop?x:V.w-x;const mx=(x,w)=>viewTop?x:V.w-x-w;
- let g='<defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#d29922" stroke-width="0.4"/></pattern></defs>';
- g+='<rect x="0" y="0" width="'+V.w+'" height="'+V.h+'" rx="1.5" fill="#145a32" stroke="#e6edf3" stroke-width="0.3"/>';
- const r=V.res;g+='<rect x="'+mx(r[0],r[2])+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="url(#hatch)" opacity="0.7"/><text x="'+(mx(r[0],r[2])+1)+'" y="'+(r[1]+3)+'" font-size="2" fill="#d29922">rezervat</text>';
- S.fixed.holes.forEach((h)=>{g+='<circle cx="'+mir(h[0])+'" cy="'+h[1]+'" r="1.6" fill="#0b2a1a" stroke="#c0c0c0" stroke-width="0.4"/>';});
- /* nets: copper when active, dashed ratsnest otherwise */
- const P=allPads();netsPresent().forEach((n)=>{
-  const ps=P.filter((q)=>q.net===n);if(ps.length<2)return;const act=netActive(n);
-  const ord=[ps[0]];const rest=ps.slice(1);while(rest.length){const l=ord[ord.length-1];let bi=0,bd=1e9;rest.forEach((q,i)=>{const d=Math.hypot(q.x-l.x,q.y-l.y);if(d<bd){bd=d;bi=i;}});ord.push(rest.splice(bi,1)[0]);}
-  const pts=ord.map((q)=>mir(q.x).toFixed(2)+","+q.y.toFixed(2)).join(" ");
-  g+=act?'<polyline points="'+pts+'" fill="none" stroke="'+(NETC[n]||"#e0a050")+'" stroke-width="'+(n==="VDD"||n==="GND"?0.6:0.35)+'" opacity="0.85"/>'
-        :'<polyline points="'+pts+'" fill="none" stroke="#c0c0c0" stroke-width="0.15" stroke-dasharray="0.6 0.6"/>';
- });
- S.fixed.conn.forEach((c)=>{g+='<rect x="'+mx(c.x,c.w)+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" fill="#222" stroke="#ddd" stroke-width="0.2"/>';connPads(c).forEach((q)=>{g+='<circle cx="'+mir(q.x)+'" cy="'+q.y+'" r="0.8" fill="#d4a017"/>';});g+='<text x="'+(mx(c.x,c.w))+'" y="'+(c.y-0.6)+'" font-size="2" fill="#fff">'+c.ref+'</text>';});
- S.parts.forEach((p)=>{const [w,h]=dims(p);const vis=p.top===viewTop||p.kind==="DIP";const ok=partOk(p);
-  g+='<g data-ref="'+p.ref+'" style="cursor:move" opacity="'+(vis?1:0.35)+'"><rect x="'+mx(p.x,w)+'" y="'+p.y+'" width="'+w+'" height="'+h+'" fill="'+(p.kind==="SOIC"||p.kind==="DIP"?"#1b1b1b":p.kind==="LED"?"#2e7d32":p.kind==="C"?"#a1887f":"#263238")+'" stroke="'+(sel===p.ref?"#4d96ff":ok?"#ccc":"#f85149")+'" stroke-width="'+(sel===p.ref?0.35:0.15)+'"/>';
-  pads(p).forEach((q)=>{g+='<rect x="'+(mir(q.x)-0.25)+'" y="'+(q.y-0.25)+'" width="0.5" height="0.5" fill="#d4a017"/>';});
-  g+='<text x="'+mx(p.x,w)+'" y="'+(p.y-0.4)+'" font-size="1.6" fill="'+(p.top?"#fff":"#8b98a5")+'">'+p.ref+(p.top?"":" (B)")+'</text></g>';});
- S.tps.forEach((t)=>{const v=tpValid(t);g+='<g data-tp="'+t.id+'"><circle cx="'+mir(t.x)+'" cy="'+t.y+'" r="'+(t.d/2)+'" fill="'+(t.side==="T"?"#ffd700":"#c0c0ff")+'" stroke="'+(v?"#3fb950":"#f85149")+'" stroke-width="0.25" opacity="'+(t.side==="T"===viewTop?1:0.5)+'"/><text x="'+(mir(t.x)+t.d/2+0.3)+'" y="'+(t.y+0.6)+'" font-size="1.4" fill="#ffd700">'+t.id+'</text></g>';});
+ /* pins on top, clickable */
+ const keys=Object.keys(CONN_DEF).concat(S.parts.map((p)=>p.ref));
+ keys.forEach((r)=>schPins(r).forEach((q)=>{const ok=NET.pinOk[q.key];const used=S.wires.some((w)=>w.a===q.key||w.b===q.key);
+  g+='<circle cx="'+q.x+'" cy="'+q.y+'" r="1.3" fill="'+(pending===q.key?"#E0A21B":used?(ok?"#1D7F54":"#37474f"):"#fff")+'" stroke="'+(pending===q.key?"#E0A21B":ok?"#1D7F54":"#c62828")+'" stroke-width="0.35" data-pin="'+q.key+'" style="cursor:crosshair"><title>'+r+"."+pinName(r,+q.key.split(":")[1])+'</title></circle>';}));
  svg.innerHTML=g;
 }
-function svgPt(e){const svg=$("pcb");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const V=VAR[S.v];return [viewTop?p.x:V.w-p.x,p.y];}
-/* ---------- side panels ---------- */
+function schPt(e){const svg=$("sch");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y];}
+function renderERC(){
+ const out=[];const names=Object.keys(NET.exp).filter((n)=>NET.exp[n].length>=2).sort();
+ NET.groups.filter((g)=>g.short).forEach((g)=>out.push('<div class="err">Scurtcircuit: '+g.names.join(" cu ")+' ('+g.pins.map((p)=>p.ref+"."+pinName(p.ref,p.pin)).join(", ")+').</div>'));
+ names.forEach((n)=>{const want=NET.exp[n];
+  if(netComplete(n)){out.push('<div class="okt pinlist">✓ '+n+' ('+want.length+' pini)</div>');return;}
+  const miss=want.filter((k)=>!NET.pinOk[k]).map((k)=>{const [r,i]=k.split(":");return r+"."+pinName(r,+i);});
+  out.push('<div class="warn pinlist">• '+n+': de verificat '+miss.join(", ")+'</div>');});
+ NET.pins.filter((p)=>!p.exp&&!NET.pinOk[p.key]).forEach((p)=>out.push('<div class="err">'+p.ref+"."+pinName(p.ref,p.pin)+' trebuie să rămână neconectat.</div>'));
+ $("erc").innerHTML=(out.length?out.join(""):'<div class="mut">Pune piese pe schemă.</div>')+'<p class="mut" style="margin-top:8px">Un net e corect când leagă exact pinii care trebuie să fie împreună. Verde: complet; galben: incomplet sau legat greșit; roșu: scurtcircuit.</p>';
+}
+function renderSchSel(){
+ const box=$("schSel");
+ if(sel&&sel[0]==="w"){const w=S.wires[+sel.slice(1)];if(w){const [a,i]=w.a.split(":"),[b,j]=w.b.split(":");box.innerHTML='Fir '+a+"."+pinName(a,+i)+' — '+b+"."+pinName(b,+j)+' · net '+(netOf(w.a)||"–")+' <button class="btn" id="wDel">Șterge firul</button>';$("wDel").onclick=delSel;return;}}
+ const p=S.parts.find((q)=>q.ref===sel);
+ if(!p){box.innerHTML='<span class="mut">Nimic selectat.</span>';return;}
+ box.innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+esc(LIB[p.block].name)+'<br><span class="mut">Pini: '+p.exp.map((n,i)=>pinName(p.ref,i+1)+" → "+(netOf(p.ref+":"+(i+1))||"neconectat")).join(" · ")+'</span><br><button class="btn" id="pRot">Rotește</button> <button class="btn" id="pDel">Scoate blocul</button>';
+ $("pRot").onclick=()=>{if(npins(p)===2){p.srot=p.srot?0:1;all();}};$("pDel").onclick=()=>{removeBlock(p.block);sel=null;all();};
+}
+function delSel(){
+ if(!sel)return;
+ if(sel[0]==="w"){S.wires.splice(+sel.slice(1),1);sel=null;all();return;}
+ const t=S.tps.find((x)=>x.id===sel);if(t){S.tps=S.tps.filter((x)=>x!==t);sel=null;all();return;}
+ const p=S.parts.find((q)=>q.ref===sel);if(p){removeBlock(p.block);sel=null;all();}
+}
+/* ================= library ================= */
+function renderLib(){
+ $("lib").innerHTML='<div class="libtabs">'+Object.keys(LIB).map((b)=>'<button type="button" class="btn'+(b===libTab?" on":"")+'" data-tab="'+b+'">'+LIB[b].short+(hasBlock(b)?" ✓":"")+'</button>').join("")+'</div>'+
+  '<div class="blk"><b>'+esc(LIB[libTab].name)+'</b>'+LIB[libTab].opts.slice(0,5).map((o)=>{const c=o.parts.reduce((a,p)=>a+p[4],0);const on=schArmed&&schArmed.opt.id===o.id;const placed=S.parts.some((p)=>p.opt===o.id);
+  return '<button type="button" class="btn opt'+(on?" on":"")+'" data-o="'+o.id+'">'+esc(o.label)+(placed?" ✓":"")+'<br><small>'+o.parts.map((p)=>p[0]+" "+p[3]).join(", ")+' · '+fmt(c)+' €</small></button>';}).join("")+
+  (hasBlock(libTab)?'<button type="button" class="btn opt" data-rm="'+libTab+'">Scoate blocul din schemă</button>':"")+'</div><p class="mut">Dacă alegi altă opțiune pentru un bloc deja pus, piesele își păstrează firele și poziția.</p>';
+}
 function renderReqs(){
  const V=VAR[S.v];$("vname").textContent=S.v;
  $("reqs").innerHTML='<div class="mut" style="margin-bottom:6px">'+esc(V.notes)+'</div>'+V.req.map((r)=>{const st=reqStatus(r);return '<div class="req"><span class="dot '+(st.ok?"ok":"no")+'"></span><div>'+esc(REQ_TXT[r])+(st.why?'<div class="mut">'+esc(st.why)+'</div>':"")+'</div></div>';}).join("");
+ $("reqs2").innerHTML=$("reqs").innerHTML;
 }
-let libTab="XCVR";
-const LIB_SHORT={XCVR:"Transceiver",DEC:"Decuplare",TERM:"Terminație",RXF:"Filtru RXD",TXF:"Filtru TXD",LED:"LED",RS:"RS"};
-function renderLib(){
- /* every block is offered (also those the variant does not need): choosing what to add is part of the task */
- $("lib").innerHTML='<div class="libtabs">'+Object.keys(LIB).map((b)=>'<button type="button" class="btn'+(b===libTab?" on":"")+'" data-tab="'+b+'">'+LIB_SHORT[b]+(hasBlock(b)?" ✓":"")+'</button>').join("")+'</div>'+[libTab].map((b)=>'<div class="blk"><b>'+esc(LIB[b].name)+'</b>'+LIB[b].opts.slice(0,5).map((o)=>{
-  const c=o.parts.reduce((a,p)=>a+p[4],0);const on=armed&&armed.opt.id===o.id;const placed=S.parts.some((p)=>p.opt===o.id);
-  return '<button class="btn opt'+(on?" on":"")+'" data-b="'+b+'" data-o="'+o.id+'">'+esc(o.label)+(placed?" ✓":"")+'<br><small>'+o.parts.map((p)=>p[3]).join(", ")+' · '+fmt(c)+' €</small></button>';}).join("")+(hasBlock(b)?'<button class="btn opt" data-rm="'+b+'">Scoate blocul de pe placă</button>':"")+'</div>').join("");
+/* ================= layout ================= */
+function dims(p){const f=FP[p.fp];return p.rot?[f[1],f[0]]:[f[0],f[1]];}
+function pads(p){
+ const [w,h]=dims(p);
+ if(npins(p)===8){const out=[];const dip=p.fp==="DIP-8";for(let k=1;k<=8;k++){const left=k<=4;const i=left?k-1:8-k;
+   if(!p.rot) out.push({key:p.ref+":"+k,x:left?p.x+(dip?0.9:0.35):p.x+w-(dip?0.9:0.35),y:p.y+(h-3*(dip?2.54:1.27))/2+i*(dip?2.54:1.27),pw:dip?1.6:0.7,ph:dip?1.6:0.6});
+   else out.push({key:p.ref+":"+k,x:p.x+(w-3*(dip?2.54:1.27))/2+i*(dip?2.54:1.27),y:left?p.y+(dip?0.9:0.35):p.y+h-(dip?0.9:0.35),pw:dip?1.6:0.6,ph:dip?1.6:0.7});}
+  return out;}
+ const pw=Math.min(0.9,w*0.35),ph=h*0.9;
+ return p.rot?[{key:p.ref+":1",x:p.x+w/2,y:p.y+pw/2,pw:ph,ph:pw},{key:p.ref+":2",x:p.x+w/2,y:p.y+h-pw/2,pw:ph,ph:pw}]
+  :[{key:p.ref+":1",x:p.x+pw/2,y:p.y+h/2,pw:pw,ph:ph},{key:p.ref+":2",x:p.x+w-pw/2,y:p.y+h/2,pw:pw,ph:ph}];
+}
+function connPads(ref){const c=boardConn(VAR[S.v])[ref];const out=[];for(let i=0;i<c.n;i++)out.push({key:ref+":"+(i+1),x:c.horiz?c.x+1.3+i*2.54:c.x+c.w/2,y:c.horiz?c.y+c.h/2:c.y+1.3+i*2.54,pw:1.6,ph:1.6});return out;}
+function boardPads(){const out=[];["J1","J2"].forEach((r)=>connPads(r).forEach((q)=>out.push(Object.assign({ref:r,part:null},q))));S.parts.filter((p)=>p.x!=null).forEach((p)=>pads(p).forEach((q)=>out.push(Object.assign({ref:p.ref,part:p},q))));return out;}
+function studentNets(){return [...new Set(NET.groups.filter((g)=>g.name&&g.pins.length>1).map((g)=>g.name))].sort();}
+const NETC={VDD:"#e05545",GND:"#8d99a6",TXD:"#d9a400",RXD:"#1f9fb3",TXD_MCU:"#c79a00",RXD_MCU:"#3fb5c8",CANH:"#d6409f",CANL:"#3a6fd8",RS:"#e8871e",SPLIT:"#9b6ef3",LEDA:"#c9b300"};
+function drawBoard(){
+ const V=VAR[S.v];const svg=$("pcb");svg.setAttribute("viewBox","-2 -2 "+(V.w+4)+" "+(V.h+4));
+ const mir=(x)=>viewTop?x:V.w-x;const mx=(x,w)=>viewTop?x:V.w-x-w;
+ let g='<defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#E0A21B" stroke-width="0.4"/></pattern><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="0.15"/></pattern></defs>';
+ g+='<rect x="0" y="0" width="'+V.w+'" height="'+V.h+'" rx="1.5" fill="var(--pcb)" stroke="#e6edf3" stroke-width="0.3"/><rect x="0" y="0" width="'+V.w+'" height="'+V.h+'" fill="url(#grid)"/>';
+ const r=V.res;g+='<rect x="'+mx(r[0],r[2])+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="url(#hatch)" opacity="0.8"/><text x="'+(mx(r[0],r[2])+1)+'" y="'+(r[1]+3)+'" font-size="2.2" fill="#E0A21B">rezervat</text>';
+ holes(V).forEach((h)=>{g+='<circle cx="'+mir(h[0])+'" cy="'+h[1]+'" r="1.6" fill="var(--pcb-edge)" stroke="#c0c0c0" stroke-width="0.5"/>';});
+ /* connections: copper (orthogonal) when the net is complete and every part on it works; ratsnest otherwise */
+ const P=boardPads();studentNets().forEach((n)=>{
+  const ps=P.filter((q)=>netOf(q.key)===n);if(ps.length<2)return;
+  const cu=netComplete(n)&&ps.every((q)=>!q.part||partOk(q.part))&&NET.exp[n].every((k)=>P.some((q)=>q.key===k));
+  const ord=[ps[0]];const rest=ps.slice(1);while(rest.length){let bi=0,bd=1e9,bj=0;ord.forEach((a,j)=>rest.forEach((q,i)=>{const d=Math.abs(q.x-a.x)+Math.abs(q.y-a.y);if(d<bd){bd=d;bi=i;bj=j;}}));const q=rest.splice(bi,1)[0];q._from=ord[bj];ord.push(q);}
+  ord.slice(1).forEach((q)=>{const a=q._from;
+   g+=cu?'<path d="M'+mir(a.x).toFixed(2)+" "+a.y.toFixed(2)+" H"+mir(q.x).toFixed(2)+" V"+q.y.toFixed(2)+'" fill="none" stroke="'+(NETC[n]||"#C9A44C")+'" stroke-width="'+(n==="VDD"||n==="GND"?0.6:0.35)+'" stroke-linejoin="round" opacity="0.9"/>'
+        :'<line x1="'+mir(a.x)+'" y1="'+a.y+'" x2="'+mir(q.x)+'" y2="'+q.y+'" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.12" stroke-dasharray="0.6 0.5"/>';});
+ });
+ const bc=boardConn(V);["J1","J2"].forEach((ref)=>{const c=bc[ref];g+='<rect x="'+mx(c.x,c.w)+'" y="'+c.y+'" width="'+c.w+'" height="'+c.h+'" fill="#1E2630" stroke="#F4F7F2" stroke-width="0.2"/>';connPads(ref).forEach((q)=>{g+='<circle cx="'+mir(q.x)+'" cy="'+q.y+'" r="0.8" fill="var(--pad)"/>';});g+='<text x="'+mx(c.x,c.w)+'" y="'+(c.y-0.7)+'" font-size="2" fill="#F4F7F2">'+ref+'</text>';});
+ S.parts.filter((p)=>p.x!=null).forEach((p)=>{const [w,h]=dims(p);const vis=p.top===viewTop||p.kind==="DIP";const ok=partOk(p);
+  g+='<g data-ref="'+p.ref+'" style="cursor:move" opacity="'+(vis?1:0.35)+'">';
+  if(npins(p)===8) g+='<rect x="'+(mx(p.x,w)+(p.rot?0:0.8))+'" y="'+(p.y+(p.rot?0.8:0))+'" width="'+(w-(p.rot?0:1.6))+'" height="'+(h-(p.rot?1.6:0))+'" fill="#1E2630" stroke="'+(sel===p.ref?"#8197FF":ok?"#F4F7F2":"#F07474")+'" stroke-width="'+(sel===p.ref?0.35:0.15)+'"/>';
+  else g+='<rect x="'+mx(p.x,w)+'" y="'+p.y+'" width="'+w+'" height="'+h+'" fill="'+(p.kind==="LED"?"#2e7d32":p.kind==="C"?"#a1887f":"#263238")+'" stroke="'+(sel===p.ref?"#8197FF":ok?"#F4F7F2":"#F07474")+'" stroke-width="'+(sel===p.ref?0.3:0.12)+'"/>';
+  pads(p).forEach((q)=>{g+='<rect x="'+(mir(q.x)-q.pw/2)+'" y="'+(q.y-q.ph/2)+'" width="'+q.pw+'" height="'+q.ph+'" fill="var(--pad)" rx="'+(p.fp==="DIP-8"?0.8:0.05)+'"/>';});
+  g+='<text x="'+mx(p.x,w)+'" y="'+(p.y-0.5)+'" font-size="1.7" fill="'+(p.top?"#F4F7F2":"#98A2B4")+'">'+p.ref+(p.top?"":" (B)")+'</text></g>';});
+ S.tps.forEach((t)=>{const v=tpValid(t);g+='<g data-tp="'+t.id+'" style="cursor:pointer"><circle cx="'+mir(t.x)+'" cy="'+t.y+'" r="'+(t.d/2)+'" fill="'+(t.side==="T"?"#E0A21B":"#c0c0ff")+'" stroke="'+(sel===t.id?"#8197FF":v?"#4BC287":"#F07474")+'" stroke-width="'+(sel===t.id?0.4:0.25)+'" opacity="'+((t.side==="T")===viewTop?1:0.5)+'"/><text x="'+(mir(t.x)+t.d/2+0.3)+'" y="'+(t.y+0.6)+'" font-size="1.5" fill="#E0A21B">'+t.id+'</text></g>';});
+ svg.innerHTML=g;
+}
+function svgPt(e){const svg=$("pcb");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());const V=VAR[S.v];return [viewTop?p.x:V.w-p.x,p.y];}
+function rectOf(p){const [w,h]=dims(p);return [p.x,p.y,w,h];}
+function overl(a,b){return a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];}
+function distRectPt(r,x,y){const dx=Math.max(r[0]-x,0,x-(r[0]+r[2]));const dy=Math.max(r[1]-y,0,y-(r[1]+r[3]));return Math.hypot(dx,dy);}
+function tpErrors(t){
+ const e=[];if(t.d<0.9)e.push(["err","diametru "+t.d+" mm < 0,9 mm."]);else if(t.d<1.0)e.push(["warn","diametru "+t.d+" mm: permis, dar recomandat 1,0 mm."]);
+ S.tps.forEach((u)=>{if(u!==t&&u.side===t.side){const d=Math.hypot(u.x-t.x,u.y-t.y);if(d<2.54)e.push(["err","prea aproape de "+u.id+" ("+fmt(d)+" mm < 2,54 mm)."]);}});
+ S.parts.filter((p)=>p.x!=null).forEach((p)=>{if(p.top===(t.side==="T")||p.kind==="DIP"){const d=distRectPt(rectOf(p),t.x,t.y)-t.d/2;if(d<1)e.push(["err","prea aproape de corpul lui "+p.ref+" ("+fmt(Math.max(0,d))+" mm < 1 mm)."]);}});
+ if(VAR[S.v].ictBottom&&t.side==="T")e.push(["warn","pe TOP: fixture-ul ICT al acestei variante are sonde doar pe BOTTOM."]);
+ if(!studentNets().includes(t.net)&&t.net!=="GND")e.push(["err","netul "+t.net+" nu mai există în schemă."]);
+ return e;
+}
+function tpValid(t){return !tpErrors(t).some((e)=>e[0]==="err")&&!(VAR[S.v].ictBottom&&t.side==="T");}
+function netHasTP(n){return S.tps.some((t)=>t.net===n&&tpValid(t));}
+function layoutChecks(){
+ const V=VAR[S.v],out=[];const res=V.res;const bc=boardConn(V);
+ const placed=S.parts.filter((p)=>p.x!=null);
+ S.parts.filter((p)=>p.x==null).forEach((p)=>out.push(["warn",p.ref+" nu e încă pe placă."]));
+ placed.forEach((p,i)=>{const r=rectOf(p);
+  if(!onBoard(p)) out.push(["err",p.ref+" iese din conturul plăcii."]);
+  if(overl(r,res)) out.push(["warn",p.ref+" e în zona rezervată pentru alte variante de produs."]);
+  ["J1","J2"].forEach((c)=>{const k=bc[c];if(overl(r,[k.x-0.5,k.y-0.5,k.w+1,k.h+1]))out.push(["err",p.ref+" se suprapune cu "+c+"."]);});
+  placed.slice(i+1).forEach((q)=>{if((p.top===q.top||p.kind==="DIP"||q.kind==="DIP")&&overl(r,rectOf(q)))out.push(["err",p.ref+" se suprapune cu "+q.ref+"."]);});
+  if(V.topOnly&&!p.top) out.push(["err",p.ref+" e pe BOTTOM, dar varianta cere componente doar pe TOP."]);
+  if(!fpOk(p)) out.push(["err",p.ref+": footprint-ul "+p.fp+" nu se potrivește cu piesa aleasă."]);
+ });
+ S.tps.forEach((t)=>tpErrors(t).forEach((e)=>out.push([e[0],t.id+": "+e[1]])));
+ const cost=bomCost();if(cost>V.budget) out.push(["warn","Costul BOM-ului ("+fmt(cost)+" €) depășește bugetul de "+fmt(V.budget)+" €."]);
+ return out;
+}
+function bomCost(){return S.parts.reduce((a,p)=>a+p.cost,0)+S.tps.length*0.01;}
+function usedArea(){const V=VAR[S.v];const bc=boardConn(V);return S.parts.filter((p)=>p.x!=null).reduce((a,p)=>{const [w,h]=dims(p);return a+w*h;},0)+bc.J1.w*bc.J1.h+bc.J2.w*bc.J2.h;}
+function renderToPlace(){
+ const un=S.parts.filter((p)=>p.x==null);
+ $("toplace").innerHTML=un.length?un.map((p)=>'<button type="button" class="btn'+(placeArm===p.ref?" on":"")+'" data-place="'+p.ref+'">'+p.ref+' · '+esc(p.val)+'</button>').join(""):'<p class="okt">Toate piesele din schemă sunt pe placă.</p>'+(S.parts.length?"":'<p class="mut">Pune întâi piesele pe schemă.</p>');
 }
 function renderMeters(){
  const V=VAR[S.v];const cost=bomCost(),area=usedArea(),tot=V.w*V.h-V.res[2]*V.res[3];
  const cp=Math.min(100,cost/V.budget*100),ap=Math.min(100,area/tot*100);
- $("meters").innerHTML='Cost BOM: <b>'+fmt(cost)+' €</b> din '+fmt(V.budget)+' €<div class="meter"><i style="width:'+cp+'%;background:'+(cost>V.budget?"var(--er)":"var(--ok)")+'"></i></div>Arie ocupată: <b>'+area.toFixed(0)+' mm²</b> ('+ap.toFixed(0)+'% din aria utilă)<div class="meter"><i style="width:'+ap+'%;background:var(--ac)"></i></div><div class="mut">Aria utilă nu include zona rezervată.</div>';
+ $("meters").innerHTML='Cost BOM: <b>'+fmt(cost)+' €</b> din '+fmt(V.budget)+' €<div class="meter"><i style="width:'+cp+'%;background:'+(cost>V.budget?"var(--bad)":"var(--ok)")+'"></i></div>Arie ocupată: <b>'+area.toFixed(0)+' mm²</b> ('+ap.toFixed(0)+'% din aria utilă)<div class="meter"><i style="width:'+ap+'%;background:var(--accent)"></i></div><div class="mut">Aria utilă nu include zona rezervată.</div>';
 }
-function renderChecks(){const c=checks();$("checks").innerHTML=c.length?c.map((x)=>'<div class="'+(x[0]==="err"?"err":"warn")+'">• '+esc(x[1])+'</div>').join(""):'<div class="okt">Nicio problemă.</div>';}
+function renderChecks(){const c=layoutChecks();$("checks").innerHTML=c.length?c.map((x)=>'<div class="'+(x[0]==="err"?"err":"warn")+'">• '+esc(x[1])+'</div>').join(""):'<div class="okt">Nicio problemă.</div>';}
 function renderICT(){
- const ns=netsPresent().filter((n)=>n!=="GND");const cov=ns.filter(netHasTP);
- $("ictcov").innerHTML='<b>'+cov.length+' din '+ns.length+'</b> nete au TP valid'+(VAR[S.v].ictBottom?" pe BOTTOM":"")+'.<div style="margin-top:6px">'+ns.map((n)=>'<span class="pill" style="border:1px solid '+(netHasTP(n)?"var(--ok)":"var(--line)")+'">'+n+(netActive(n)?"":" ⚠")+'</span>').join("")+'</div><div class="mut" style="margin-top:6px">GND e accesibil prin găurile de montaj. ⚠ = net inactiv.</div>';
+ const ns=studentNets().filter((n)=>n!=="GND");const cov=ns.filter(netHasTP);
+ $("ictcov").innerHTML='<b>'+cov.length+' din '+ns.length+'</b> nete au TP valid'+(VAR[S.v].ictBottom?" pe BOTTOM":"")+'.<div style="margin-top:6px">'+ns.map((n)=>'<span class="pill" style="border:1px solid '+(netHasTP(n)?"var(--ok)":"var(--line)")+'">'+n+(netComplete(n)?"":" ⚠")+'</span>').join("")+'</div><div class="mut" style="margin-top:6px">GND e accesibil prin găurile de montaj. ⚠ = net incomplet în schemă.</div>';
  const cur=$("tpNet").value;$("tpNet").innerHTML=ns.concat(["GND"]).map((n)=>'<option'+(n===cur?" selected":"")+'>'+n+'</option>').join("");
 }
 function renderSel(){
+ const t=S.tps.find((x)=>x.id===sel);
+ if(t){$("selbox").innerHTML='<b>'+t.id+'</b> · net '+t.net+' · Ø '+t.d+' mm · '+(t.side==="T"?"TOP":"BOTTOM")+'<br>'+tpErrors(t).map((e)=>'<div class="'+(e[0]==="err"?"err":"warn")+'">'+esc(e[1])+'</div>').join("")+'<button class="btn" id="delTP">Șterge TP</button>';$("delTP").onclick=delSel;return;}
  const p=S.parts.find((x)=>x.ref===sel);
- if(!p){const t=S.tps.find((x)=>x.id===sel);if(t){$("selbox").innerHTML='<b>'+t.id+'</b> · net '+t.net+' · Ø '+t.d+' mm · '+(t.side==="T"?"TOP":"BOTTOM")+'<br>'+(t.errs||[]).map((e)=>'<div class="'+(e[0]==="err"?"err":"warn")+'">'+esc(e[1])+'</div>').join("")+'<button class="btn" id="delTP">Șterge TP</button>';$("delTP").onclick=()=>{S.tps=S.tps.filter((x)=>x!==t);sel=null;all();};return;}
-  $("selbox").innerHTML='<span class="mut">Nicio piesă selectată.</span>';return;}
- $("selbox").innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+(p.top?"TOP":"BOTTOM")+' · '+fmt(p.cost)+' €<br>Nete: '+[...new Set(pads(p).map((q)=>q.net))].join(", ")+'<br>Footprint: <select id="selFp">'+FP_FOR[p.kind].map((f)=>'<option'+(f===p.fp?" selected":"")+'>'+f+'</option>').join("")+'</select> <button class="btn" id="rot">Rotește</button> <button class="btn" id="flip">Schimbă fața</button>'+(partOk(p)?'':'<div class="err">Piesa nu funcționează aici (netul rămâne inactiv).</div>');
- $("selFp").onchange=(e)=>{p.fp=e.target.value;all();};$("rot").onclick=()=>{p.rot=p.rot?0:1;all();};$("flip").onclick=()=>{p.top=!p.top;all();};
+ if(!p){$("selbox").innerHTML='<span class="mut">Nicio piesă selectată.</span>';return;}
+ $("selbox").innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+(p.x==null?"neplasată":(p.top?"TOP":"BOTTOM"))+' · '+fmt(p.cost)+' €<br><span class="mut">Nete: '+[...new Set(p.exp.map((n,i)=>netOf(p.ref+":"+(i+1))||"–"))].join(", ")+'</span><br>Footprint: <select id="selFp">'+FP_FOR[p.kind].map((f)=>'<option'+(f===p.fp?" selected":"")+'>'+f+'</option>').join("")+'</select><div class="row" style="margin-top:6px"><button class="btn" id="rot">Rotește</button><button class="btn" id="flip">Schimbă fața</button><button class="btn" id="unpl">Scoate de pe placă</button></div>'+(partOk(p)?'<div class="okt">Piesa funcționează.</div>':'<div class="err">Piesa nu funcționează încă (vezi cerințele și verificările).</div>');
+ $("selFp").onchange=(e)=>{p.fp=e.target.value;all();};$("rot").onclick=()=>{p.rot=p.rot?0:1;all();};$("flip").onclick=()=>{p.top=!p.top;all();};$("unpl").onclick=()=>{p.x=null;p.y=null;all();};
 }
-/* ---------- schematic (generated) ---------- */
-function drawSch(){
- const svg=$("sch");let g='';
- const box=(x,y,w,h,ref,txt,hl)=>'<g data-ref="'+ref+'" style="cursor:pointer"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(hl?"#dbe8ff":"#fff")+'" stroke="#333" stroke-width="0.4"/><text x="'+(x+1)+'" y="'+(y+4)+'" font-size="3.2" font-weight="700">'+ref+'</text><text x="'+(x+1)+'" y="'+(y+8)+'" font-size="2.6">'+esc(txt)+'</text></g>';
- const lbl=(x,y,n)=>'<text x="'+x+'" y="'+y+'" font-size="2.6" fill="'+(netActive(n)?"#0a6":"#c00")+'">'+n+(netHasTP(n)?" ◉TP":"")+'</text>';
- g+=box(4,40,26,34,"J1","Conector MCU",sel==="J1");["VDD","TXD*","RXD*","GND"].forEach((n,i)=>{g+=lbl(31,46+i*7,netAlias(n));});
- g+=box(190,44,26,26,"J2","Bus CAN",sel==="J2");["CANH","CANL","GND"].forEach((n,i)=>{g+=lbl(172,50+i*7,n);});
- const u=S.parts.find((p)=>p.block==="XCVR");
- if(u){g+=box(90,38,34,40,u.ref,u.val,sel===u.ref);pads(u).forEach((q,i)=>{const left=q.pin<=4;g+=lbl(left?74:125,44+((left?q.pin-1:8-q.pin))*9,q.net);});}
- else g+='<text x="90" y="58" font-size="3.4" fill="#c00">Lipsește transceiverul</text>';
- /* other parts as two-terminal symbols, grouped by block */
- let x=6,y=86;S.parts.filter((p)=>p.block!=="XCVR").forEach((p)=>{
-  const ns=[...new Set(pads(p).map((q)=>q.net))];const hl=sel===p.ref;
-  g+='<g data-ref="'+p.ref+'" style="cursor:pointer"><rect x="'+x+'" y="'+y+'" width="30" height="14" fill="'+(hl?"#dbe8ff":"#fff")+'" stroke="'+(partOk(p)?"#333":"#c00")+'" stroke-width="0.4"/><text x="'+(x+1)+'" y="'+(y+4)+'" font-size="3" font-weight="700">'+p.ref+'</text><text x="'+(x+9)+'" y="'+(y+4)+'" font-size="2.5">'+esc(p.val)+'</text>'+
-   '<text x="'+(x+1)+'" y="'+(y+8.5)+'" font-size="2.3">1: '+ns[0]+'</text><text x="'+(x+1)+'" y="'+(y+12)+'" font-size="2.3">2: '+(ns[1]||ns[0])+'</text></g>';
-  x+=33;if(x>190){x=6;y+=17;}});
- svg.setAttribute("viewBox","0 0 220 "+Math.max(120,y+20));
- g+='<text x="4" y="10" font-size="3.4" font-weight="700">Schema nodului CAN · varianta '+S.v+'</text><text x="4" y="15" font-size="2.6" fill="#555">Verde: net activ · roșu: net inactiv · ◉TP: net cu punct de test valid</text>';
- svg.innerHTML=g;
+/* ================= detection ================= */
+function modes(){
+ const out=[];
+ S.parts.filter((p)=>p.x!=null).forEach((p)=>{
+  const cat=p.fp==="DIP-8"?"DIP":p.kind;const rules=RULES[cat]||RULES[p.kind];const tht=p.fp==="DIP-8";
+  const nets=[...new Set(p.exp.map((n,i)=>netOf(p.ref+":"+(i+1))))].filter((n)=>n!=="GND");
+  const direct=nets.length>0&&nets.every((n)=>n&&netHasTP(n));
+  Object.keys(rules).forEach((m)=>{const r=rules[m];
+   let aoi=r[S.aoiB?1:0];if(!p.top&&!S.aoiB&&!tht)aoi=10;
+   const ict=direct?r[3]:r[4];const key=p.ref+"|"+m;const ft=S.ft[key]||10;
+   const s=sevOf(p.role,m),o=tht?4:2;const d=Math.min(aoi,r[2],ict,ft);
+   out.push({key:key,ref:p.ref,mode:m,s:s,o:o,aoi:aoi,axi:r[2],ict:ict,direct:direct,ft:ft,d:d,ap:apOf(s,o,d)});});
+ });
+ return out;
 }
-/* ---------- BOM ---------- */
+function renderDet(){
+ const M=modes();
+ $("det").innerHTML=M.length?'<table><tr><th>Piesă</th><th>Mod</th><th>S</th><th>O</th><th>AOI</th><th>AXI</th><th>ICT</th><th>FT</th><th>D min</th><th>AP</th></tr>'+M.map((m)=>'<tr class="'+(m.ref===sel?"hl":"")+'"><td>'+m.ref+'</td><td>'+(MODE_RO[m.mode]||m.mode)+'</td><td>'+m.s+'</td><td>'+m.o+'</td><td>'+m.aoi+'</td><td>'+m.axi+'</td><td>'+m.ict+(m.direct?' <span class="mut">(TP)</span>':'')+'</td><td><select data-ft="'+m.key+'">'+[10,5,1].map((v)=>'<option'+(v===m.ft?" selected":"")+'>'+v+'</option>').join("")+'</select></td><td><b>'+m.d+'</b></td><td><span class="ap '+m.ap+'">'+m.ap+'</span></td></tr>').join("")+'</table><p class="mut">H: '+M.filter((m)=>m.ap==="H").length+' · M: '+M.filter((m)=>m.ap==="M").length+' · L: '+M.filter((m)=>m.ap==="L").length+'</p>':'<p class="mut">Pune piesele pe placă ca să apară modurile de defectare.</p>';
+ document.querySelectorAll("[data-ft]").forEach((s)=>s.onchange=(e)=>{S.ft[e.target.dataset.ft]=+e.target.value;all();});
+}
+/* ================= BOM and netlist ================= */
 function bomRows(){
- const groups={};S.parts.forEach((p)=>{const k=p.val+"|"+p.fp+"|"+(p.top?"T":"B");(groups[k]=groups[k]||{val:p.val,fp:p.fp,side:p.top?"TOP":"BOTTOM",refs:[],cost:p.cost}).refs.push(p.ref);});
- const rows=Object.values(groups);if(S.tps.length)rows.push({val:"Punct de test",fp:"pad Ø (vezi TP)",side:"—",refs:S.tps.map((t)=>t.id),cost:0.01});return rows;
+ const groups={};S.parts.forEach((p)=>{const k=p.val+"|"+p.fp+"|"+(p.x==null?"-":p.top?"T":"B");(groups[k]=groups[k]||{val:p.val,fp:p.fp,side:p.x==null?"neplasată":p.top?"TOP":"BOTTOM",refs:[],cost:p.cost}).refs.push(p.ref);});
+ const rows=Object.values(groups);if(S.tps.length)rows.push({val:"Punct de test",fp:"pad",side:"—",refs:S.tps.map((t)=>t.id),cost:0.01});return rows;
 }
 function renderBOM(){
  const rows=bomRows();let tot=0;
  $("bom").innerHTML='<table><tr><th>#</th><th>Referințe</th><th>Cant.</th><th>Valoare</th><th>Footprint</th><th>Față</th><th>Preț unitar €</th><th>Total €</th></tr>'+rows.map((r,i)=>{const t=r.cost*r.refs.length;tot+=t;return '<tr class="'+(r.refs.includes(sel)?"hl":"")+'"><td>'+(i+1)+'</td><td>'+r.refs.join(", ")+'</td><td>'+r.refs.length+'</td><td>'+esc(r.val)+'</td><td>'+r.fp+'</td><td>'+r.side+'</td><td>'+fmt(r.cost)+'</td><td>'+fmt(t)+'</td></tr>';}).join("")+'<tr><td colspan="7"><b>Total</b></td><td><b>'+fmt(tot)+'</b></td></tr></table><p class="mut">J1, J2 și găurile de montaj fac parte din placa de bază și nu sunt în acest BOM.</p>';
+ $("netlist").innerHTML='<table><tr><th>Net</th><th>Pini</th><th>Stare</th><th>TP</th></tr>'+NET.groups.filter((g)=>g.pins.length>1).map((g)=>'<tr><td>'+(g.name||"–")+'</td><td>'+g.pins.map((p)=>p.ref+"."+pinName(p.ref,p.pin)).join(", ")+'</td><td>'+(g.short?'<span class="err">scurtcircuit</span>':netComplete(g.name)?'<span class="okt">complet</span>':'<span class="warn">incomplet</span>')+'</td><td>'+S.tps.filter((t)=>t.net===g.name).map((t)=>t.id).join(", ")+'</td></tr>').join("")+'</table>';
 }
-/* ---------- detection ---------- */
-function renderDet(){
- const M=modes();
- $("det").innerHTML=M.length?'<table><tr><th>Piesă</th><th>Mod</th><th>S</th><th>O</th><th>AOI</th><th>AXI</th><th>ICT</th><th>FT</th><th>D min</th><th>AP</th></tr>'+M.map((m)=>'<tr class="'+(m.ref===sel?"hl":"")+'"><td>'+m.ref+'</td><td>'+(MODE_RO[m.mode]||m.mode)+'</td><td>'+m.s+'</td><td>'+m.o+'</td><td>'+m.aoi+'</td><td>'+m.axi+'</td><td>'+m.ict+(m.direct?' <span class="mut">(TP)</span>':'')+'</td><td><select data-ft="'+m.key+'">'+[10,5,1].map((v)=>'<option'+(v===m.ft?" selected":"")+'>'+v+'</option>').join("")+'</select></td><td><b>'+m.d+'</b></td><td><span class="ap '+m.ap+'">'+m.ap+'</span></td></tr>').join("")+'</table><p class="mut">H: '+M.filter((m)=>m.ap==="H").length+' · M: '+M.filter((m)=>m.ap==="M").length+' · L: '+M.filter((m)=>m.ap==="L").length+'</p>':'<p class="mut">Pune piese pe placă ca să apară modurile de defectare.</p>';
- document.querySelectorAll("[data-ft]").forEach((s)=>s.onchange=(e)=>{S.ft[e.target.dataset.ft]=+e.target.value;all();});
-}
-/* ---------- report ---------- */
-function mountSend(){
- if(!window.LabReport) return;
- window.LabReport.mount($("sendBox"),{lab:"PCB-DFT",lang:"ro",demo:!!VAR[S.v].demo,getPayload:()=>{const M=modes();const rq=VAR[S.v].req.filter((r)=>reqStatus(r).ok).length;
-  return {name:$("name").value,group:$("grp").value,variant:S.v,summary:"cerinte "+rq+"/"+VAR[S.v].req.length+"; cost "+bomCost().toFixed(2)+"; TP valide "+S.tps.filter(tpValid).length+"; H "+M.filter((m)=>m.ap==="H").length+", M "+M.filter((m)=>m.ap==="M").length,html:reportHTML(),text:JSON.stringify(S)};}});
-}
+/* ================= report ================= */
 function renderRep(){
- const V=VAR[S.v];const M=modes();const rq=V.req.map((r)=>[r,reqStatus(r)]);const ck=checks();
- $("repsum").innerHTML='<p>Cerințe îndeplinite: <b>'+rq.filter((x)=>x[1].ok).length+' din '+rq.length+'</b> · cost '+fmt(bomCost())+' € · TP-uri valide '+S.tps.filter(tpValid).length+' din '+S.tps.length+' · erori '+ck.filter((c)=>c[0]==="err").length+' · avertismente '+ck.filter((c)=>c[0]==="warn").length+'</p>';
+ const V=VAR[S.v];const rq=V.req.map((r)=>reqStatus(r));const ck=layoutChecks();const M=modes();
+ $("repsum").innerHTML='<p>Cerințe îndeplinite: <b>'+rq.filter((x)=>x.ok).length+' din '+rq.length+'</b> · cost '+fmt(bomCost())+' € · TP-uri valide '+S.tps.filter(tpValid).length+' din '+S.tps.length+' · erori '+ck.filter((c)=>c[0]==="err").length+' · avertismente '+ck.filter((c)=>c[0]==="warn").length+'</p>';
  const hm=M.filter((m)=>m.ap!=="L");
  $("resid").innerHTML=hm.length?hm.map((m)=>'<div style="margin:4px 0"><span class="ap '+m.ap+'">'+m.ap+'</span> '+m.ref+' · '+(MODE_RO[m.mode]||m.mode)+' (D '+m.d+')<br><input data-res="'+m.key+'" style="width:100%" value="'+esc(S.resid[m.key]||"")+'" placeholder="De ce rămâne riscul sau ce acțiune propui"></div>').join(""):'<p class="okt">Toate modurile sunt L.</p>';
  document.querySelectorAll("[data-res]").forEach((i)=>i.oninput=(e)=>{S.resid[e.target.dataset.res]=e.target.value;save();});
- $("just").value=S.just;
+ if(document.activeElement!==$("just"))$("just").value=S.just;
 }
 function reportHTML(){
- const V=VAR[S.v];const M=modes();drawSch();
- const css='body{font:13px Arial;margin:20px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3px 6px}.H{background:#f88}.M{background:#fd6}.L{background:#8d8}';
- const board=$("pcb").outerHTML,sch=$("sch").outerHTML;
+ const V=VAR[S.v];const M=modes();
+ const css='body{font:13px Arial;margin:20px;color:#111}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #999;padding:3px 6px;text-align:left;vertical-align:top}.H{background:#f88}.M{background:#fd6}.L{background:#8d8}svg{max-width:900px;width:100%;height:auto}';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Raport PCB DFT '+esc(S.v)+'</title><style>'+css+'</style></head><body><h1>Raport: design PCB și testabilitate</h1><p>'+esc($("name").value)+' · '+esc($("grp").value)+' · varianta '+S.v+' · '+new Date().toLocaleString("ro-RO")+'</p>'+
  '<h2>Cerințe</h2><ul>'+V.req.map((r)=>{const s=reqStatus(r);return '<li>'+(s.ok?"✔ ":"✘ ")+esc(REQ_TXT[r])+(s.why?" — "+esc(s.why):"")+'</li>';}).join("")+'</ul>'+
- '<h2>Placa</h2><div style="max-width:700px">'+board+'</div><h2>Schema</h2><div style="max-width:900px">'+sch+'</div><h2>BOM</h2>'+$("bom").innerHTML+
- '<h2>Puncte de test</h2><table><tr><th>TP</th><th>Net</th><th>Ø mm</th><th>Față</th><th>Probleme</th></tr>'+S.tps.map((t)=>'<tr><td>'+t.id+'</td><td>'+t.net+'</td><td>'+t.d+'</td><td>'+t.side+'</td><td>'+(t.errs||[]).map((e)=>esc(e[1])).join("; ")+'</td></tr>').join("")+'</table>'+
+ '<h2>Schema</h2>'+$("sch").outerHTML.replace(/var\(--[a-z-]+\)/g,"#2F6B4F")+'<h2>Netlist</h2>'+$("netlist").innerHTML+'<h2>Placa</h2>'+$("pcb").outerHTML.replace(/var\(--pcb-edge\)/g,"#24533D").replace(/var\(--pcb\)/g,"#2F6B4F").replace(/var\(--pad\)/g,"#C9A44C")+
+ '<h2>BOM</h2>'+$("bom").innerHTML+
+ '<h2>Puncte de test</h2><table><tr><th>TP</th><th>Net</th><th>Ø mm</th><th>Față</th><th>Probleme</th></tr>'+S.tps.map((t)=>'<tr><td>'+t.id+'</td><td>'+t.net+'</td><td>'+t.d+'</td><td>'+t.side+'</td><td>'+tpErrors(t).map((e)=>esc(e[1])).join("; ")+'</td></tr>').join("")+'</table>'+
  '<h2>Detecție</h2><table><tr><th>Piesă</th><th>Mod</th><th>S</th><th>O</th><th>AOI</th><th>AXI</th><th>ICT</th><th>FT</th><th>D</th><th>AP</th><th>Risc rezidual</th></tr>'+M.map((m)=>'<tr><td>'+m.ref+'</td><td>'+(MODE_RO[m.mode]||m.mode)+'</td><td>'+m.s+'</td><td>'+m.o+'</td><td>'+m.aoi+'</td><td>'+m.axi+'</td><td>'+m.ict+'</td><td>'+m.ft+'</td><td>'+m.d+'</td><td class="'+m.ap+'">'+m.ap+'</td><td>'+esc(S.resid[m.key]||"")+'</td></tr>').join("")+'</table>'+
- '<h2>Verificări</h2><ul>'+checks().map((c)=>'<li>'+esc(c[1])+'</li>').join("")+'</ul><h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p>'+
+ '<h2>Verificări layout</h2><ul>'+layoutChecks().map((c)=>'<li>'+esc(c[1])+'</li>').join("")+'</ul><h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p>'+
  '<script type="application/json" id="data">'+JSON.stringify(S).replace(/</g,"\\u003c")+'<\/script></body></html>';
 }
-/* ---------- persistence ---------- */
-function save(){try{localStorage.setItem("pcbdft_who",JSON.stringify([$("name").value,$("grp").value]));localStorage.setItem("pcbdft_"+S.v,JSON.stringify(S));localStorage.setItem("pcbdft_last",S.v);}catch(e){}}
-function load(v){try{const x=JSON.parse(localStorage.getItem("pcbdft_"+v));if(x&&x.v===v)return x;}catch(e){}return newState(v);}
-/* ---------- wiring ---------- */
-function all(){drawBoard();renderReqs();renderLib();renderMeters();renderChecks();renderICT();renderSel();drawSch();renderBOM();renderDet();renderRep();save();}
-const TABS=[["start","Start"],["board","Placă"],["sch","Schemă"],["bom","BOM"],["det","Detecție"],["rep","Raport"]];
+/* ================= persistence and wiring ================= */
+function save(){try{localStorage.setItem("pcbdft2_"+S.v,JSON.stringify(S));localStorage.setItem("pcbdft2_last",S.v);localStorage.setItem("pcbdft_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
+function load(v){try{const x=JSON.parse(localStorage.getItem("pcbdft2_"+v));if(x&&x.v===v&&x.wires)return x;}catch(e){}return newState(v);}
+function all(){computeNets();drawSch();renderERC();renderSchSel();renderLib();renderReqs();drawBoard();renderToPlace();renderMeters();renderChecks();renderICT();renderSel();renderDet();renderBOM();renderRep();save();}
+const TABS=[["start","Start"],["sch","1 · Schemă"],["board","2 · Layout și TP"],["det","3 · Detecție"],["bom","4 · BOM și netlist"],["rep","5 · Raport"]];
 $("tabs").innerHTML=TABS.map((t,i)=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("");
 document.querySelectorAll("#tabs button").forEach((b)=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach((x)=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll("section").forEach((s)=>s.classList.toggle("on",s.id==="t-"+b.dataset.t));
  if(b.dataset.t==="rep"&&window.LabReport&&!VAR[S.v].demo) window.LabReport.snapshot("PCB-DFT",()=>JSON.parse(JSON.stringify(S)));});
 $("t-start").classList.add("on");
 $("variant").innerHTML=Object.keys(VAR).map((v)=>'<option>'+v+'</option>').join("");
-function setVariant(v){S=load(v);$("variant").value=v;sel=null;armed=null;all();mountSend();}
+function mountSend(){
+ if(!window.LabReport) return;
+ window.LabReport.mount($("sendBox"),{lab:"PCB-DFT",lang:"ro",demo:!!VAR[S.v].demo,getPayload:()=>{const M=modes();const rq=VAR[S.v].req.filter((r)=>reqStatus(r).ok).length;
+  return {name:$("name").value,group:$("grp").value,variant:S.v,summary:"cerinte "+rq+"/"+VAR[S.v].req.length+"; cost "+bomCost().toFixed(2)+"; TP valide "+S.tps.filter(tpValid).length+"; H "+M.filter((m)=>m.ap==="H").length+", M "+M.filter((m)=>m.ap==="M").length,html:reportHTML(),text:JSON.stringify(S)};}});
+}
+function setVariant(v){S=load(v);$("variant").value=v;sel=null;schArmed=null;pending=null;placeArm=null;all();mountSend();}
 $("load").onclick=()=>setVariant($("variant").value);
-$("lib").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tab){libTab=b.dataset.tab;renderLib();return;}if(b.dataset.rm){S.parts=S.parts.filter((p)=>p.block!==b.dataset.rm);all();return;}
- const opt=LIB[b.dataset.b].opts.find((o)=>o.id===b.dataset.o);armed={block:b.dataset.b,opt:opt};tool="place";setTool();$("hint").textContent="Clic pe placă ca să pui: "+opt.label;renderLib();};
-function setTool(){$("tSel").classList.toggle("on",tool==="sel");$("tTP").classList.toggle("on",tool==="tp");}
-$("tSel").onclick=()=>{tool="sel";armed=null;setTool();renderLib();$("hint").textContent="Selectare: trage o piesă; dublu-clic schimbă fața.";};
-$("tTP").onclick=()=>{tool="tp";armed=null;setTool();renderLib();$("hint").textContent="Clic pe placă ca să pui un TP pe netul "+$("tpNet").value+".";};
-$("aoiB").onclick=()=>{S.aoiB=!S.aoiB;$("aoiB").textContent="AOI BOTTOM: "+(S.aoiB?"da":"nu");all();};
+/* library */
+$("lib").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){libTab=b.dataset.tab;renderLib();return;}
+ if(b.dataset.rm){removeBlock(b.dataset.rm);all();return;}
+ const opt=LIB[libTab].opts.find((o)=>o.id===b.dataset.o);
+ if(hasBlock(libTab)){addBlock(libTab,opt,0,0);schArmed=null;$("schHint").textContent="Blocul a fost schimbat: "+opt.label+".";all();return;}
+ schArmed={block:libTab,opt:opt};pending=null;$("schHint").textContent="Clic pe schemă ca să pui: "+opt.label;renderLib();};
+/* schematic interaction */
+const sch=$("sch");
+sch.addEventListener("pointerdown",(e)=>{
+ const [x,y]=schPt(e);const pin=e.target.closest("[data-pin]"),part=e.target.closest("[data-part]"),wire=e.target.closest("[data-wire]");
+ if(schArmed){addBlock(schArmed.block,schArmed.opt,x,y);schArmed=null;$("schHint").textContent="Piesa e pe schemă. Leagă pinii: clic pe un pin, apoi pe altul.";all();return;}
+ if(pin){const k=pin.dataset.pin;
+  if(!pending){pending=k;$("schHint").textContent="Acum clic pe al doilea pin (Esc anulează).";drawSch();return;}
+  if(pending!==k&&!S.wires.some((w)=>(w.a===pending&&w.b===k)||(w.a===k&&w.b===pending)))S.wires.push({a:pending,b:k});
+  pending=null;$("schHint").textContent="Clic pe un pin, apoi pe alt pin, ca să-i legi.";all();return;}
+ if(wire){sel="w"+wire.dataset.wire;pending=null;all();return;}
+ if(part){sel=part.dataset.part;const p=S.parts.find((q)=>q.ref===sel);drag={sch:true,p:p,dx:x-p.sx,dy:y-p.sy};pending=null;all();return;}
+ sel=null;pending=null;all();
+});
+sch.addEventListener("pointermove",(e)=>{if(!drag||!drag.sch)return;const [x,y]=schPt(e);drag.p.sx=Math.max(16,Math.min(224,snap(x-drag.dx,2.5)));drag.p.sy=Math.max(14,Math.min(136,snap(y-drag.dy,2.5)));drawSch();});
+$("schDel").onclick=delSel;$("schRot").onclick=()=>{const p=S.parts.find((q)=>q.ref===sel);if(p&&npins(p)===2){p.srot=p.srot?0:1;all();}};
+/* board interaction */
+function setTool(t){tool=t;$("tSel").classList.toggle("on",t==="sel");$("tTP").classList.toggle("on",t==="tp");}
+$("tSel").onclick=()=>{setTool("sel");placeArm=null;renderToPlace();$("hint").textContent="Selectare: trage o piesă; dublu-clic schimbă fața; Delete șterge TP-ul selectat.";};
+$("tTP").onclick=()=>{setTool("tp");placeArm=null;renderToPlace();$("hint").textContent="Clic pe placă ca să pui un TP pe netul "+$("tpNet").value+".";};
+$("aoiB").onclick=()=>{S.aoiB=!S.aoiB;all();$("aoiB").textContent="AOI BOTTOM: "+(S.aoiB?"da":"nu");};
 $("view").onclick=()=>{viewTop=!viewTop;$("view").textContent="Vedere: "+(viewTop?"TOP":"BOTTOM");drawBoard();};
+$("toplace").onclick=(e)=>{const b=e.target.closest("[data-place]");if(!b)return;placeArm=b.dataset.place;setTool("sel");$("hint").textContent="Clic pe placă ca să pui "+placeArm+".";renderToPlace();};
 const pcb=$("pcb");
+pcb.addEventListener("contextmenu",(e)=>{const g=e.target.closest("[data-tp]");if(g){e.preventDefault();S.tps=S.tps.filter((t)=>t.id!==g.dataset.tp);if(sel===g.dataset.tp)sel=null;all();}});
 pcb.addEventListener("pointerdown",(e)=>{
+ if(e.button===2)return;
  const [x,y]=svgPt(e);
- if(tool==="place"&&armed){placeBlock(armed.block,armed.opt,x,y);tool="sel";armed=null;setTool();$("hint").textContent="Piesa a fost pusă. Trage-o unde vrei.";all();return;}
- if(tool==="tp"){const n=S.tps.length?Math.max(...S.tps.map((t)=>+t.id.slice(2)))+1:1;S.tps.push({id:"TP"+n,net:$("tpNet").value,d:+$("tpDia").value,side:$("tpSide").value,x:x,y:y});all();return;}
+ if(placeArm){const p=S.parts.find((q)=>q.ref===placeArm);if(p){const [w,h]=dims(p);p.x=snap(x-w/2,0.5);p.y=snap(y-h/2,0.5);if(VAR[S.v].topOnly)p.top=true;sel=p.ref;}placeArm=null;$("hint").textContent="Piesa e pe placă. Trage-o unde vrei.";all();return;}
+ if(tool==="tp"){const n=S.tps.length?Math.max(...S.tps.map((t)=>+t.id.slice(2)))+1:1;S.tps.push({id:"TP"+n,net:$("tpNet").value,d:+$("tpDia").value,side:$("tpSide").value,x:snap(x,0.25),y:snap(y,0.25)});all();return;}
  const g=e.target.closest("[data-ref],[data-tp]");if(!g){sel=null;all();return;}
  sel=g.dataset.ref||g.dataset.tp;const p=S.parts.find((q)=>q.ref===sel)||S.tps.find((q)=>q.id===sel);
- if(p)drag={p:p,dx:x-p.x,dy:y-p.y};all();
+ if(p)drag={sch:false,p:p,dx:x-p.x,dy:y-p.y,g:p.ref?0.5:0.25};all();
 });
-pcb.addEventListener("pointermove",(e)=>{if(!drag)return;const [x,y]=svgPt(e);drag.p.x=Math.round((x-drag.dx)*4)/4;drag.p.y=Math.round((y-drag.dy)*4)/4;drawBoard();});
+pcb.addEventListener("pointermove",(e)=>{if(!drag||drag.sch)return;const [x,y]=svgPt(e);drag.p.x=snap(x-drag.dx,drag.g);drag.p.y=snap(y-drag.dy,drag.g);drawBoard();});
 window.addEventListener("pointerup",()=>{if(drag){drag=null;all();}});
 pcb.addEventListener("dblclick",(e)=>{const g=e.target.closest("[data-ref]");if(!g)return;const p=S.parts.find((q)=>q.ref===g.dataset.ref);if(p){p.top=!p.top;all();}});
-$("sch").addEventListener("click",(e)=>{const g=e.target.closest("[data-ref]");if(g){sel=g.dataset.ref;all();}});
+document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea"||tag==="select")return;
+ if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();delSel();}}
+ else if(e.key==="Escape"){pending=null;schArmed=null;placeArm=null;all();}
+ else if(e.key==="r"||e.key==="R"){const p=S.parts.find((q)=>q.ref===sel);if(!p)return;const onSch=$("t-sch").classList.contains("on");if(onSch){if(npins(p)===2)p.srot=p.srot?0:1;}else p.rot=p.rot?0:1;all();}
+});
 $("just").oninput=(e)=>{S.just=e.target.value;save();};
 $("csv").onclick=()=>{const rows=bomRows();const t="Referinte;Cantitate;Valoare;Footprint;Fata;Pret unitar;Total\n"+rows.map((r)=>[r.refs.join(" "),r.refs.length,r.val,r.fp,r.side,r.cost,(r.cost*r.refs.length).toFixed(2)].join(";")).join("\n");dl("BOM_"+S.v+".csv",t,"text/csv");};
 $("dl").onclick=()=>dl("Raport_PCB_"+S.v+".html",reportHTML(),"text/html");
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 try{const w=JSON.parse(localStorage.getItem("pcbdft_who")||"[]");$("name").value=w[0]||"";$("grp").value=w[1]||"";}catch(e){}
 $("name").oninput=$("grp").oninput=()=>save();
-let last="P0";try{last=localStorage.getItem("pcbdft_last")||"P0";}catch(e){}
+let last="P0";try{last=localStorage.getItem("pcbdft2_last")||"P0";}catch(e){}
 setVariant(VAR[last]?last:"P0");
+$("aoiB").textContent="AOI BOTTOM: "+(S.aoiB?"da":"nu");
 if(window.LabReport) window.LabReport.track("PCB-DFT");
 </script>
 </body>
