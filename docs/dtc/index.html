@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DTC Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --ink: #17202D; --muted: #5B6578; --line: #D9DEE7;
+  --accent: #2443C4; --accent-ink: #FFFFFF; --accent-soft: #E6EBFB; --code-bg: #F9FAFC;
+  --ok: #1D7F54; --ok-bg: #DFF2E8; --bad: #B83434; --bad-bg: #FBE6E6; --warn: #9A6514; --warn-bg: #FAEFD8; --glitch: #C98A12;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 6px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E131B; --surface: #151C27; --ink: #E5E9F1; --muted: #98A2B4; --line: #2A3343;
+    --accent: #8197FF; --accent-ink: #0E131B; --accent-soft: #1D2747; --code-bg: #111823;
+    --ok: #4BC287; --ok-bg: #12301F; --bad: #F07474; --bad-bg: #3A1B1D; --warn: #E2B15C; --warn-bg: #35290F; --glitch: #E2B15C; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E131B; --surface: #151C27; --ink: #E5E9F1; --muted: #98A2B4; --line: #2A3343;
+  --accent: #8197FF; --accent-ink: #0E131B; --accent-soft: #1D2747; --code-bg: #111823;
+  --ok: #4BC287; --ok-bg: #12301F; --bad: #F07474; --bad-bg: #3A1B1D; --warn: #E2B15C; --warn-bg: #35290F; --glitch: #E2B15C; color-scheme: dark;
+}
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 14px; }
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand .sub { font-size: 0.85rem; color: var(--muted); }
+.student { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-left: auto; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field input, .field select { height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); min-width: 0; }
+.field input.w-name { width: 190px; } .field input.w-small { width: 92px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+.wrap{max-width:1600px;margin:0 auto;padding-left:16px;padding-right:16px}
+main{padding:14px 0}section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:12px}
+@media(max-width:1200px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px;min-width:0}
+.card h3{margin:0 0 8px;font-size:14px}
+.mut{color:var(--muted);font-size:12.5px}
+select,input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+textarea{width:100%;min-height:80px}
+.btn.on{border-color:var(--accent);background:var(--accent-soft)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tag{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;font-weight:600;background:var(--bg);border:1px solid var(--line);margin-right:4px}
+.tag.hw{background:#E8EEF9;color:#1F3F8F;border-color:#C9D5F0}.tag.sw{background:#EEE8F7;color:#5A2E8F;border-color:#D9CCEC}
+:root[data-theme="dark"] .tag.hw{background:#1A2643;color:#AFC3FF;border-color:#2A3A63}:root[data-theme="dark"] .tag.sw{background:#2A1E3D;color:#D2B8FF;border-color:#41305E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag.hw{background:#1A2643;color:#AFC3FF;border-color:#2A3A63}:root:not([data-theme="light"]) .tag.sw{background:#2A1E3D;color:#D2B8FF;border-color:#41305E}}
+.flist button{display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 9px;font-size:13px;border-radius:8px}
+.flist button small{display:block;color:var(--muted);font-size:11.5px}
+.fld{margin:0 0 10px}.fld label{display:block;font-weight:600;font-size:13px;margin-bottom:2px}.fld label span{font-weight:400;color:var(--muted)}
+.fld select{width:100%;font-size:13px}
+.fld .chosen{font-size:12px;color:var(--muted);margin-top:2px}
+.g-ok{color:var(--ok)}.g-acc{color:var(--warn)}.g-bad{color:var(--bad)}.g-na{color:var(--muted)}
+.pill{display:inline-block;min-width:22px;text-align:center;border-radius:4px;padding:0 5px;font-weight:700;font-size:12px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.acc{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.na{background:var(--bg);color:var(--muted)}
+.mini{border-left:3px solid var(--line);padding:3px 0 3px 8px;margin:0 0 6px;font-size:12.5px}.mini b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.code{font-family:var(--font-mono);font-size:12.5px}
+.big{font-family:var(--font-mono);font-size:18px;font-weight:600}
+svg.dg{display:block;width:100%;height:auto;user-select:none}
+svg.dg text{font:11px var(--font-body);fill:var(--ink)}
+svg.dg .grp{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
+svg.dg .grpt{font:600 13px var(--font-display);fill:var(--muted)}
+svg.dg .bx{fill:var(--surface);stroke:var(--muted);stroke-width:1}
+svg.dg .bx.f{stroke:var(--bad);stroke-width:2.5;fill:var(--bad-bg)}
+svg.dg .ln{stroke:var(--muted);stroke-width:1;fill:none;opacity:.55}
+svg.dg .ml{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+svg.dg .mon{fill:var(--accent)}svg.dg .mon.ok{fill:var(--ok)}svg.dg .mon.acc{fill:var(--warn)}svg.dg .mon.bad{fill:var(--bad)}
+svg.dg .mont{font:700 10px var(--font-body);fill:#fff}
+svg.dg .ftag{font:700 11px var(--font-body);fill:var(--bad)}
+svg.dg .row{font:600 12px var(--font-display);fill:var(--muted)}
+svg.ch text{font:11px var(--font-body);fill:var(--ink)}
+svg.ch .cb{fill:var(--surface);stroke:var(--muted);stroke-width:1}
+svg.ch .cb.ok{stroke:var(--ok);stroke-width:2;fill:var(--ok-bg)}svg.ch .cb.acc{stroke:var(--warn);stroke-width:2;fill:var(--warn-bg)}svg.ch .cb.bad{stroke:var(--bad);stroke-width:2;fill:var(--bad-bg)}
+svg.ch .cb.empty{stroke-dasharray:5 4}
+svg.ch .ct{font:700 12px var(--font-display)}
+svg.ch .ar{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg.ch .arh{fill:var(--muted)}
+svg.tl text{font:11px var(--font-body);fill:var(--ink)}
+svg.tl .lbl{font:600 11.5px var(--font-body)}
+svg.tl .base{stroke:var(--muted);stroke-width:1.2}
+svg.tl .hi{fill:var(--accent);opacity:.85}
+svg.tl .hi.flt{fill:var(--bad)}svg.tl .hi.gl{fill:var(--glitch)}svg.tl .hi.ne{fill:url(#hatch);opacity:1}
+svg.tl .hi.al{fill:var(--bad)}svg.tl .hi.re{fill:var(--ok)}svg.tl .hi.rebad{fill:var(--bad)}
+svg.tl .mk{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+svg.tl .mkt{font:10.5px var(--font-body);fill:var(--muted)}
+svg.tl .dl{stroke:var(--bad);stroke-width:1.5;stroke-dasharray:4 2}
+.cov{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline}
+.cov div b{display:block;font:700 26px var(--font-display)}
+.notes li{margin:2px 0}
+.stale{background:var(--warn-bg);color:var(--warn);padding:6px 10px;border-radius:6px;margin:0 0 10px;font-size:13px}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.chains .cw{margin:0 0 14px}
+details summary{cursor:pointer;font-weight:600}
+</style>
+<link rel="stylesheet" href="../shared/skin.css">
+<script src="../shared/theme.js"></script>
+</head>
+<body>
+<style>
+.grid3{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
+@media(max-width:1200px){.grid3,.grid2{grid-template-columns:1fr}}
+svg.bd{display:block;width:100%;height:auto;user-select:none}
+svg.bd text{font:12px var(--font-body);fill:var(--ink)}
+svg.bd .bt{font:600 14px var(--font-display)}
+svg.bd .bs{font-size:11.5px;fill:var(--muted)}
+svg.bd .blk{fill:var(--surface);stroke:var(--muted);stroke-width:1}
+svg.bd .blk.var{stroke:var(--accent);stroke-width:2.5;cursor:pointer}
+svg.bd .blk.var.cur{fill:var(--accent-soft)}
+svg.bd .blk.off{fill:var(--bg);stroke:var(--line);stroke-dasharray:5 4}
+svg.bd .blk.fix{fill:var(--bg)}
+svg.bd .wire{stroke:var(--muted);stroke-width:1.4;fill:none}
+svg.bd .ah{fill:var(--muted)}
+svg.bd .badge{fill:var(--accent)}svg.bd .badge.ok{fill:var(--ok)}svg.bd .badge.acc{fill:var(--warn)}svg.bd .badge.bad{fill:var(--bad)}
+svg.bd .badget{font:700 11px var(--font-body);fill:#fff}
+svg.bd .frame{fill:none;stroke:var(--line);stroke-dasharray:6 4;stroke-width:1.5}
+.cat label{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:8px;margin:0 0 6px;cursor:pointer;font-size:13.5px}
+.cat label.on{border-color:var(--accent);background:var(--accent-soft)}
+.cat input{margin-top:3px}
+.cat small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:11.5px}
+.dl button{display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 9px;font-size:13px;border-radius:8px}
+.dl button small{display:block;color:var(--muted);font-size:11.5px}
+svg.ch2{display:block;width:100%;height:auto}
+svg.ch2 text{font:11.5px var(--font-body);fill:var(--ink)}
+svg.ch2 .cb{fill:var(--surface);stroke:var(--muted);stroke-width:1}
+svg.ch2 .cb.ok{stroke:var(--ok);stroke-width:2;fill:var(--ok-bg)}svg.ch2 .cb.acc{stroke:var(--warn);stroke-width:2;fill:var(--warn-bg)}svg.ch2 .cb.bad{stroke:var(--bad);stroke-width:2;fill:var(--bad-bg)}
+svg.ch2 .cb.empty{stroke-dasharray:5 4}svg.ch2 .cb.info{stroke-dasharray:3 3;fill:var(--bg)}
+svg.ch2 .ct{font:700 12.5px var(--font-display)}
+svg.ch2 .ar{stroke:var(--muted);stroke-width:1.5;fill:none}svg.ch2 .arh{fill:var(--muted)}
+svg.pl{display:block;width:100%;height:auto}
+svg.pl text{font:11px var(--font-body);fill:var(--ink)}
+svg.pl .ax{stroke:var(--muted);stroke-width:1}
+svg.pl .spec{fill:var(--ok);opacity:.12}
+svg.pl .sig{fill:none;stroke:var(--ink);stroke-width:1.6}
+svg.pl .thr{stroke:var(--bad);stroke-width:1.6;stroke-dasharray:6 3}
+svg.pl .mk{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+svg.pl .dlm{stroke:var(--bad);stroke-width:1.4;stroke-dasharray:4 2}
+svg.pl .hi{fill:var(--accent)}svg.pl .hi.tf{fill:var(--bad)}svg.pl .hi.re{fill:var(--ok)}svg.pl .hi.late{fill:var(--warn)}
+svg.pl .fb{fill:var(--warn);opacity:.35}
+svg.pl .lbl{font:600 11px var(--font-body)}
+svg.pl .mut{fill:var(--muted)}
+.ctl{display:grid;grid-template-columns:230px minmax(0,1fr) 110px;gap:8px 10px;align-items:center;margin:10px 0}
+.ctl input[type=range]{width:100%}
+.ctl .v{font:600 14px var(--font-mono);text-align:right}
+.bits{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 8px}
+.bits button{width:26px;height:28px;padding:0;font:600 12px var(--font-mono);border-radius:4px}
+.bits button.err{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.bits .sep{width:8px}
+.sigrow{font:13px var(--font-mono);margin:3px 0}
+.verdict{padding:8px 10px;border-radius:6px;margin:8px 0;font-size:13.5px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.bad{background:var(--bad-bg);color:var(--bad)}.verdict.acc{background:var(--warn-bg);color:var(--warn)}
+.chk{margin:0 0 8px;font-size:13px}.chk b{display:inline-block;min-width:130px}
+.chk div{color:var(--muted);font-size:12.5px;margin:2px 0 0 0}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>DTC Lab</h1>
+      <span class="sub">Coduri de diagnoză pe schema bloc a unui produs de telecomunicații: actuatorul RET al unei antene de stație de bază</span>
+    </div>
+    <form class="student" id="studentForm" autocomplete="off" onsubmit="return false">
+      <div class="field"><label class="label" for="name">Nume și prenume</label><input id="name" class="w-name"></div>
+      <div class="field"><label class="label" for="grp">Grupa</label><input id="grp" class="w-small"></div>
+      <div class="field"><label class="label" for="variant">Varianta</label><select id="variant"></select></div>
+      <button class="btn primary" id="load" type="button">Încarcă varianta</button>
+      <button class="btn" id="resetAll" type="button" title="Șterge alegerile și raportul variantei curente">Începe de la zero</button>
+      <div class="lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">RO</button><button type="button" aria-pressed="false" disabled title="EN în curând">EN</button></div>
+    </form>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secțiuni"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main><div class="wrap">
+
+<section id="t-start">
+  <div class="card" style="max-width:1050px">
+    <h3>Ce faci în acest laborator</h3>
+    <p>Produsul e real: actuatorul RET al unei antene de stație de bază. Un motor mișcă defazorul și schimbă tilt-ul antenei, iar stația de bază îl comandă pe magistrala AISG. Valorile vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s. Schema e simplificată la blocurile unui sistem de achiziție și comandă: alimentare, senzori, µC, memorie, element de execuție, comunicație.</p>
+    <p>Un <b>DTC</b> (Diagnostic Trouble Code) e rezultatul unui lanț pe care îl construiești în produs:</p>
+    <p class="code" style="background:var(--code-bg);padding:8px 10px;border-radius:6px">Semnal → Monitor (comparator cu prag sau analizor de semnătură) → Filtru → DTC → Reacție → Ștergere</p>
+    <ol>
+      <li><b>Schema bloc.</b> Varianta ta are două blocuri marcate. Dai clic pe un bloc și bifezi defectele pe care le diagnostichează. Nu toate defectele din listă aparțin blocului.</li>
+      <li><b>Configurare DTC.</b> Pentru fiecare DTC vezi lanțul ca schemă bloc și semnalul:
+        <ul style="margin:4px 0 0 18px;padding:0">
+          <li>pe blocurile analogice (alimentare, senzori, driver) alegi <b>pragul</b> și <b>durata filtrului</b> direct pe grafic: vezi domeniul permis de specificație, perturbația normală și defectul;</li>
+          <li>pe blocurile digitale (memorie, comunicație) monitorul e un <b>analizor de semnătură</b>, ca în cursul TETc10: alegi lungimea semnăturii (CRC), momentul verificării și filtrarea; poți injecta erori pe biți și vezi dacă semnătura se schimbă.</li>
+        </ul>
+        Apoi alegi reacția și ștergerea și testezi DTC-ul.</li>
+      <li><b>Campania de test.</b> Rulezi testul pe toate DTC-urile și vezi acoperirea fiecărui bloc: câte dintre defectele reale sunt diagnosticate corect.</li>
+      <li><b>Lista DTC</b>, exportabilă în CSV, și <b>raportul</b>.</li>
+    </ol>
+    <p class="mut">Un DTC e diagnosticat corect când: defectul e detectat, perturbațiile normale nu dau DTC fals, detecția vine în limita de timp și reacția duce produsul într-o stare sigură.</p>
+  </div>
+  <div class="card" style="max-width:1050px">
+    <h3>DTC în automotive, alarmă în telecomunicații</h3>
+    <table class="cmp">
+      <tr><th></th><th>Automotive (DTC)</th><th>Telecomunicații (alarmă)</th></tr>
+      <tr><td>Codul</td><td>3 octeți: codul DTC după SAE J2012 (litera P, C, B, U) și tipul defectului (FTB). Exemplu real: <span class="code">0xF00316 = U3003-16</span>, tensiune sub prag</td><td>Codul alarmei: din 3GPP TS 37.466 / AISG pentru RET (de exemplu 0x02 MotorJam) sau din lista producătorului</td></tr>
+      <tr><td>Starea</td><td>Octetul de stare ISO 14229-1: testFailed, pending, confirmed, istoric</td><td>Activă sau ștearsă, plus severitatea X.733 (Critical, Major, Minor, Warning)</td></tr>
+      <tr><td>Istoricul</td><td>În ECU, până la ștergere (UDS 0x14) sau îmbătrânire</td><td>În sistemul de management (OSS)</td></tr>
+      <tr><td>Citirea</td><td>Testerul cere lista (UDS 0x19)</td><td>Echipamentul trimite singur notificarea</td></tr>
+    </table>
+    <p class="mut">În aplicație construiești DTC-uri în stil automotive pentru produsul telecom; lângă fiecare apare, informativ, alarma AISG echivalentă. Codurile DTC ale RET-ului sunt inventate în stilul SAE J2012 (cifra a doua 1 = cod definit de producător).</p>
+  </div>
+</section>
+
+<section id="t-bd">
+  <div class="grid2">
+    <div class="card"><div class="toolbar"><h3 style="margin:0">Schema bloc a produsului</h3><span class="mut">Blocurile cu contur albastru sunt ale variantei tale. Dă clic pe unul.</span></div><div id="bd"></div></div>
+    <div>
+      <div class="card"><h3 id="catT">DTC-uri posibile</h3><div id="cat" class="cat"></div></div>
+      <div class="card"><h3>DTC-urile tale</h3><div id="mine"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="t-cfg">
+  <div class="grid3">
+    <div><div class="card"><h3>DTC-uri de configurat</h3><div id="dlist" class="dl"></div><div id="demoBox"></div></div></div>
+    <div><div class="card" id="cfg"></div></div>
+    <div><div class="card"><h3>Test</h3><button class="btn primary" id="testOne" style="width:100%">Testează DTC-ul (injectează defectul)</button><div id="verd"></div></div></div>
+  </div>
+</section>
+
+<section id="t-camp">
+  <div class="card"><div class="toolbar"><button class="btn primary" id="run">Rulează campania de test</button><span class="mut" id="runInfo"></span></div><div id="stale"></div><div id="cov"></div></div>
+  <div class="card"><h3>Acoperirea pe schema bloc</h3><div id="bd2" style="max-width:900px"></div></div>
+  <div class="card"><h3>Rezultatele pe DTC</h3><div id="restab"></div></div>
+</section>
+
+<section id="t-list">
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Lista DTC a produsului</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="dtclist"></div></div>
+</section>
+
+<section id="t-rep">
+  <div class="card" style="max-width:1050px">
+    <h3>Raport</h3>
+    <div id="repsum"></div>
+    <p><b>Justificarea alegerilor</b> (praguri, filtre, lungimi de semnătură, reacții; ce ai făcut cu defectele care nu aparțineau blocului):</p>
+    <textarea id="just"></textarea>
+    <p><b>Automotive și telecom.</b> Ce ai câștiga și ce ai pierde dacă RET-ul ar raporta DTC-uri cu octet de stare, ca un ECU, în locul alarmelor AISG?</p>
+    <textarea id="q2"></textarea>
+    <p><b>Riscul rezidual</b> pentru defectele reale care nu sunt diagnosticate corect:</p>
+    <div id="resid"></div>
+    <p><button class="btn" id="dl">Descarcă raportul (HTML)</button></p>
+    <div id="sendBox" style="margin-top:10px"></div>
+  </div>
+</section>
+</div></main>
+<script src="faults.js"></script>
+<script src="../report-config.js"></script>
+<script src="../report-send.js"></script>
+<script>
+"use strict";
+const LAB="DTC",KEY="dtc2_";
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null;
+/* ================= helpers ================= */
+function rng(seed){let h=2166136261;for(const ch of seed){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return ()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function shuffled(a,seed){const r=rng(seed),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+const worst=(...g)=>g.includes("bad")?"bad":g.includes("acc")?"acc":"ok";
+const fmtMs=(ms)=>ms>=1000?(+(ms/1000).toFixed(ms%1000?1:0))+" s":ms+" ms";
+const fmtV=(F,v)=>String(F.st<0.1?(+v).toFixed(2):F.st<1?(+v).toFixed(1):Math.round(v)).replace(".",",")+" "+F.u;
+const fmtP=(p)=>{const e=Math.floor(Math.log10(p));const m=p/Math.pow(10,e);return (m.toFixed(1).replace(".",","))+"·10"+String(e).replace("-","⁻").replace(/\d/g,(d)=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);};
+function dtcHex(base,ftb){const L={P:0,C:1,B:2,U:3}[base[0]],d1=+base[1],d2=parseInt(base[2],16);return "0x"+((L<<6)|(d1<<4)|d2).toString(16).toUpperCase().padStart(2,"0")+base.slice(3)+ftb;}
+const dtcName=(F)=>F.base+"-"+F.ftb;
+const realFaults=(b)=>Object.keys(FAULTS).filter((k)=>FAULTS[k].b===b&&FAULTS[k].kind!=="x");
+const catalog=(b)=>shuffled(Object.keys(FAULTS).filter((k)=>FAULTS[k].b===b),"cat/"+b);
+const VB=()=>VAR[S.v].b;
+const selected=()=>VB().flatMap((b)=>catalog(b)).filter((k)=>S.sel[k]);
+function reactOpts(fid){return shuffled(FAULTS[fid].react.map((r,i)=>({id:"a"+i,t:r[0],g:r[1],w:r[2]})),"re/"+fid);}
+/* ================= configuration and evaluation ================= */
+function defCfg(fid){const F=FAULTS[fid];if(F.kind==="an")return {thr:+((F.ax[0]+F.ax[1])/2).toFixed(3),fi:0,react:"",clr:""};return {n:"",mom:"",fil:"",react:"",clr:""};}
+const cfgOf=(fid,src)=>((src||S).cfg[fid])||defCfg(fid);
+function configured(fid,c){const F=FAULTS[fid];c=c||cfgOf(fid);if(F.kind==="x")return true;if(!c.react||!c.clr)return false;return F.kind==="an"||(c.n&&c.mom!==""&&c.fil!=="");}
+function evalDTC(fid,c){const F=FAULTS[fid];
+ if(F.kind==="x")return {x:true,diagOK:false,checks:[],pts:0};
+ if(!configured(fid,c))return {done:false};
+ const ro=reactOpts(fid).find((o)=>o.id===c.react),cl=F.clr[c.clr];
+ let checks;
+ if(F.kind==="an"){const below=F.dir==="below",thr=+c.thr,fil=FILT[c.fi];
+  const trips=(v)=>below?v<thr:v>thr;
+  const det=F.ramp?thr<F.ax[1]:trips(F.f);
+  const normTrip=below?F.norm[0]<thr:F.norm[1]>thr;
+  const lim=below?F.spec[0]:F.spec[1];const specTrip=lim!=null&&(below?thr>lim:thr<lim);
+  const glDur=F.gl?(F.ramp?Math.max(0,F.gl.v-thr):(trips(F.gl.v)?F.gl.d:0)):0;
+  const glFalse=glDur>0&&fil<=glDur;
+  const lat=(F.ramp?thr:0)+fil;
+  let fa="ok",faw="Nici funcționarea normală, nici perturbația nu trec de prag suficient de mult timp.";
+  if(normTrip){fa="bad";faw="Pragul e în interiorul semnalului normal: DTC-ul ar fi activ și fără defect.";}
+  else if(specTrip){fa="bad";faw="Pragul e în interiorul domeniului permis de specificație ("+(below?"minim ":"maxim ")+fmtV(F,lim)+"): o instalație care respectă specificația ar primi DTC.";}
+  else if(glFalse){fa="bad";faw="Perturbația normală trece de prag timp de "+fmtMs(Math.round(glDur))+", iar filtrul de "+fmtMs(fil)+" nu e mai lung: DTC fals.";}
+  checks=[["Detectat",det?"ok":"bad",det?"Defectul ("+(F.ramp?"timpul crește fără limită":fmtV(F,F.f))+") trece de prag.":"Pragul e dincolo de valoarea defectului ("+fmtV(F,F.f)+"): comparatorul nu basculează niciodată."],
+   ["Fără DTC fals",fa,faw],
+   ["La timp",!det?"na":lat<=F.dl?"ok":"bad",!det?"—":(lat<=F.dl?"Detecție după "+fmtMs(lat)+", în limita de "+fmtMs(F.dl)+".":"Detecție după "+fmtMs(lat)+", peste limita de "+fmtMs(F.dl)+(F.ramp?" (timpul până la prag plus filtrul).":"."))],
+   ["Reacție",ro.g,ro.w],["Ștergere",cl[0],cl[1]]];}
+ else{const ng=F.n[c.n],mo=F.mom[+c.mom],fl=F.fil[+c.fil];
+  const det=ng[0]!=="bad"&&mo[2]!=="miss";
+  checks=[["Detectat",det?worst(ng[0],mo[2]==="ok"?mo[1]:"ok",fl[2]==="ok"?fl[1]:"ok"):"bad",[CRC[c.n].name+": "+ng[1],mo[2]==="miss"||mo[1]!=="ok"?mo[3]:"",fl[2]==="ok"&&fl[1]!=="ok"?fl[3]:""].filter(Boolean).join(" ")],
+   ["Fără DTC fals",fl[2]==="false"?"bad":"ok",fl[2]==="false"?fl[3]:"Filtrarea nu dă DTC la erorile normale."],
+   ["La timp",!det?"na":(mo[2]==="late"||fl[2]==="late")?"bad":"ok",!det?"—":mo[2]==="late"?mo[3]:fl[2]==="late"?fl[3]:"Verificarea are loc înainte ca datele să fie folosite."],
+   ["Reacție",ro.g,ro.w],["Ștergere",cl[0],cl[1]]];}
+ const g=(i)=>checks[i][1];
+ const diagOK=g(0)!=="bad"&&g(1)!=="bad"&&g(2)==="ok"&&g(3)!=="bad";
+ const pts=checks.reduce((s,c)=>s+(c[1]==="ok"?2:c[1]==="acc"?1:0),0);
+ return {done:true,checks:checks,diagOK:diagOK,pts:pts};}
+/* ================= CRC (signature analyzer) ================= */
+const DATA=[1,0,1,0,0,1,0,1, 1,1,0,0,0,0,1,1, 0,0,0,1,1,1,1,0, 0,1,1,1,1,0,1,1];
+function crc(bits,n){const p=CRC[n].p>>>0,top=n===32?0x80000000:(1<<(n-1)),mask=n===32?0xFFFFFFFF:((1<<n)-1);let r=0;
+ for(const b of bits){const fb=((r&top)?1:0)^b;r=(r<<1)&mask;if(fb)r=(r^p)&mask;r>>>=0;}return r>>>0;}
+const sigStr=(v,n)=>n<=8?v.toString(2).padStart(n,"0"):"0x"+v.toString(16).toUpperCase().padStart(n/4,"0");
+/* ================= block diagram ================= */
+const WIRES=["M115 110 V140 H270 V166","M315 110 V166","M515 110 V166","M600 200 H715 V114","M200 200 H226","M465 230 V286","M600 320 H626"];
+function blockDiagram(mode){const W=830,H=370;let g='<svg class="bd" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Schema bloc a produsului"><rect class="frame" x="12" y="22" width="806" height="230" rx="10"/><text class="bs" x="22" y="40">RET (în antenă)</text>';
+ WIRES.forEach((d)=>{g+='<path class="wire" d="'+d+'"/>';const m=d.match(/([HV])(-?\d+)$/),pts=d.match(/-?\d+/g).map(Number);
+  let x=null,y=null;const segs=d.replace(/^M/,"").split(/(?=[HV])/);let cx=0,cy=0,px=0,py=0;segs.forEach((s,i)=>{px=cx;py=cy;if(i===0){const q=s.trim().split(/\s+/).map(Number);cx=q[0];cy=q[1];}else if(s[0]==="H")cx=+s.slice(1);else cy=+s.slice(1);});
+  const dx=Math.sign(cx-px),dy=Math.sign(cy-py);g+='<path class="ah" d="M'+cx+' '+cy+' l'+(-dx*7+dy*4)+' '+(-dy*7+dx*4)+' l'+(-dy*8)+' '+(-dx*8)+'z"/>';});
+ const C=mode==="cov"&&S.runCfg?campaign():null;
+ Object.entries(BLOCKS).forEach(([id,b])=>{const inV=VB().includes(id);const cls=b.fixed?"fix":inV?("var"+(S.curB===id&&mode!=="cov"?" cur":"")):"off";
+  g+='<g data-b="'+id+'"><title>'+esc(b.t+": "+b.s)+'</title><rect class="blk '+cls+'" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="6"/><text class="bt" x="'+(b.x+b.w/2)+'" y="'+(b.y+26)+'" text-anchor="middle">'+esc(b.t)+'</text><text class="bs" x="'+(b.x+b.w/2)+'" y="'+(b.y+45)+'" text-anchor="middle">'+esc(b.s)+'</text>';
+  if(inV){let lab,cl="";if(C){const r=C.blocks[id];lab=r.ok+"/"+r.n;cl=r.ok===r.n?"ok":r.ok?"acc":"bad";}else{const n=catalog(id).filter((k)=>S.sel[k]).length;lab=n+" DTC";}
+   const bw=lab.length*7+14;g+='<rect class="badge '+cl+'" x="'+(b.x+b.w-bw-6)+'" y="'+(b.y-10)+'" width="'+bw+'" height="20" rx="10"/><text class="badget" x="'+(b.x+b.w-6-bw/2)+'" y="'+(b.y+4)+'" text-anchor="middle">'+lab+'</text>';}
+  g+='</g>';});
+ return g+'</svg>';}
+/* ================= chain diagram of one DTC ================= */
+function chainSVG(fid,c,res){const F=FAULTS[fid];const an=F.kind==="an";const g0=res&&res.done?res.checks:null;
+ const ro=c.react?reactOpts(fid).find((o)=>o.id===c.react):null;
+ const boxes=an?[["Semnal",F.u==="impulsuri"?"impulsuri fără schimbare de poziție":F.ramp?"timp de la ultimul răspuns":"măsurat de ADC ("+F.u+")",null],
+   ["Comparator",(F.dir==="below"?"semnal < ":"semnal > ")+fmtV(F,c.thr),g0?worst(g0[0][1],g0[1][1]==="bad"?"bad":"ok"):null],
+   ["Filtru",FILT[c.fi]?"defect prezent "+fmtMs(FILT[c.fi]):"fără filtru",g0?worst(g0[1][1],g0[2][1]==="na"?"ok":g0[2][1]):null]]
+  :[["Date",F.data,null],["Analizor de semnătură",c.n?CRC[c.n].name:"",g0?g0[0][1]:null],["Comparator","semnătura ≠ cea de referință; "+(c.mom!==""?F.mom[+c.mom][0].toLowerCase():""),g0?(F.mom[+c.mom]&&F.mom[+c.mom][2]==="ok"?F.mom[+c.mom][1]:"bad"):null],["Filtru",c.fil!==""?F.fil[+c.fil][0]:"",g0?worst(g0[1][1],g0[2][1]==="na"?"ok":g0[2][1]):null]];
+ boxes.push(["DTC",dtcName(F)+" = "+dtcHex(F.base,F.ftb)+" · "+FTB[F.ftb],null],["Reacție",ro?ro.t:"",g0?g0[3][1]:null],["Ștergere",c.clr?CLR[c.clr].split(":")[0]:"",g0?g0[4][1]:null]);
+ const n=boxes.length,BW=n===7?128:150,GX=18,X0=2,Y0=6,BH=104,W=X0+n*BW+(n-1)*GX+4,H=Y0+BH+70;
+ let g='<svg class="ch2" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Lanțul DTC">';
+ boxes.forEach(([t,v,gr],i)=>{const x=X0+i*(BW+GX),y=Y0;const empty=!v;const L=wrapT(v||"(neales)",Math.floor(BW/6.3)).slice(0,6);
+  g+='<rect class="cb '+(empty?"empty":gr&&gr!=="na"?gr:"")+'" x="'+x+'" y="'+y+'" width="'+BW+'" height="'+BH+'" rx="7"/><text class="ct" x="'+(x+8)+'" y="'+(y+17)+'">'+t+'</text><text>'+L.map((l,j)=>'<tspan x="'+(x+8)+'" y="'+(y+34+j*13)+'">'+esc(l)+'</tspan>').join("")+'</text>';
+  if(i<n-1){const ax=x+BW,ay=y+BH/2;g+='<line class="ar" x1="'+ax+'" y1="'+ay+'" x2="'+(ax+GX-6)+'" y2="'+ay+'"/><path class="arh" d="M'+(ax+GX)+' '+ay+' l-7 -4 v8z"/>';}
+  if(t==="DTC"){const yy=Y0+BH+18;g+='<line class="ar" x1="'+(x+BW/2)+'" y1="'+(Y0+BH)+'" x2="'+(x+BW/2)+'" y2="'+(yy-4)+'" style="stroke-dasharray:3 3"/>';
+   const IW=Math.min(W-x-4,2*BW+GX);const LL=wrapT("Alarmă AISG echivalentă (informativ): "+F.alm,Math.floor(IW/6.3)).slice(0,3);
+   g+='<rect class="cb info" x="'+x+'" y="'+yy+'" width="'+IW+'" height="'+(12+LL.length*13)+'" rx="6"/><text>'+LL.map((l,j)=>'<tspan x="'+(x+8)+'" y="'+(yy+16+j*13)+'">'+esc(l)+'</tspan>').join("")+'</text>';}});
+ return g+'</svg>';}
+function wrapT(t,max){const w=String(t).split(/\s+/),L=[];let cur="";for(const x of w){if((cur+" "+x).trim().length>max&&cur){L.push(cur);cur=x;}else cur=(cur+" "+x).trim();}if(cur)L.push(cur);return L;}
+/* ================= signal plots (analog DTC) ================= */
+function noise(i){const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)-0.5;}
+function normalAt(F,t,W,i){const [lo,hi]=F.norm;if(F.ramp)return t%1000;if(F.ramp2)return lo+(hi-lo)*(t/W);const mid=(lo+hi)/2,a=(hi-lo)/2;return mid+a*0.75*Math.sin(2*Math.PI*t/W*1.3)+a*0.25*noise(i);}
+function series(F,scn,W){const N=500,out=[];
+ for(let i=0;i<=N;i++){const t=W*i/N;let v;
+  if(scn==="A"){if(F.ramp){v=t<2000?t%1000:t<4000?t-2000:(t-4000)%1000;}
+   else{v=normalAt(F,t,W,i);if(F.gl&&t>=W*3/8&&t<W*3/8+F.gl.d)v=F.gl.v;}}
+  else{const on=W*0.15;if(t<on)v=normalAt(F,t,W,i);else v=F.ramp?Math.min(F.ax[1],t-on+(F.ramp?0:0)):F.f+(F.ax[1]-F.ax[0])*0.004*noise(i);}
+  out.push([t,v]);}
+ return out;}
+function plotSVG(F,c,scn){const W=scn==="A"?(F.ramp?6000:F.gl?F.gl.d*8:Math.max(F.dl,1000)):(F.ramp?F.dl*1.4:Math.max(F.dl*2,F.gl?F.gl.d*3:0));
+ const X0=130,PW=600,Y0=12,PH=130,RH=20,rows=scn==="A"?2:3;const H=Y0+PH+24+rows*RH+22;
+ const xs=(t)=>X0+PW*t/W,ys=(v)=>Y0+PH*(F.ax[1]-Math.max(F.ax[0],Math.min(F.ax[1],v)))/(F.ax[1]-F.ax[0]);
+ const below=F.dir==="below",thr=+c.thr,fil=FILT[c.fi];const trips=(v)=>below?v<thr:v>thr;
+ const ser=series(F,scn,W);
+ let g='<svg class="pl" viewBox="0 0 '+(X0+PW+12)+' '+H+'" role="img" aria-label="Semnalul">';
+ const lo=F.spec[0]==null?F.ax[0]:F.spec[0],hi=F.spec[1]==null?F.ax[1]:F.spec[1];
+ g+='<rect class="spec" x="'+X0+'" y="'+ys(hi)+'" width="'+PW+'" height="'+(ys(lo)-ys(hi))+'"/><text class="mut" x="'+(X0+4)+'" y="'+(ys(hi)+12)+'">permis de specificație</text>';
+ g+='<line class="ax" x1="'+X0+'" y1="'+Y0+'" x2="'+X0+'" y2="'+(Y0+PH)+'"/><line class="ax" x1="'+X0+'" y1="'+(Y0+PH)+'" x2="'+(X0+PW)+'" y2="'+(Y0+PH)+'"/>';
+ [F.ax[0],(F.ax[0]+F.ax[1])/2,F.ax[1]].forEach((v)=>{g+='<text x="'+(X0-4)+'" y="'+(ys(v)+4)+'" text-anchor="end">'+(F.st<0.1?(+v).toFixed(1):Math.round(v))+'</text>';});
+ g+='<text x="4" y="'+(Y0+8)+'" class="mut">'+F.u+'</text>';
+ g+='<polyline class="sig" points="'+ser.map(([t,v])=>xs(t).toFixed(1)+","+ys(v).toFixed(1)).join(" ")+'"/>';
+ g+='<line class="thr" x1="'+X0+'" y1="'+ys(thr)+'" x2="'+(X0+PW)+'" y2="'+ys(thr)+'"/><text x="'+(X0+PW-4)+'" y="'+(ys(thr)+(below?14:-5))+'" text-anchor="end" style="fill:var(--bad)">prag '+fmtV(F,thr)+'</text>';
+ /* comparator and filter */
+ const cmp=ser.map(([t,v])=>trips(v)?1:0);const tf=[];let run=0;
+ ser.forEach(([t],i)=>{if(cmp[i]){if(i>0&&cmp[i-1])run+=t-ser[i-1][0];else run=0;}else run=-1;tf.push(cmp[i]&&run>=fil-1e-9?1:0);});
+ const ry=(k)=>Y0+PH+24+k*RH;
+ const lane=(arr,k,cls,label)=>{let s='<text class="lbl" x="'+(X0-4)+'" y="'+(ry(k)+13)+'" text-anchor="end">'+label+'</text><line class="ax" x1="'+X0+'" y1="'+(ry(k)+16)+'" x2="'+(X0+PW)+'" y2="'+(ry(k)+16)+'" style="opacity:.5"/>';
+  let i=0;while(i<arr.length){if(arr[i]){let j=i;while(j<arr.length&&arr[j])j++;s+='<rect class="hi '+cls+'" x="'+xs(ser[i][0])+'" y="'+(ry(k)+3)+'" width="'+Math.max(2,xs(ser[Math.min(j,arr.length-1)][0])-xs(ser[i][0]))+'" height="13"/>';i=j;}else i++;}return s;};
+ g+=lane(cmp,0,"","comparator");g+=lane(tf,1,"tf","DTC (testFailed)");
+ if(scn==="A"&&F.gl){const t0=F.ramp?2000:W*3/8;const fx=xs(t0),fw=Math.min(xs(t0+fil)-fx,X0+PW-fx);if(fil>0)g+='<rect class="fb" x="'+fx+'" y="'+(ry(0)+1)+'" width="'+Math.max(1,fw)+'" height="'+(RH*2-4)+'"/><text x="'+(fx+3)+'" y="'+(ry(2)+12)+'" class="mut">filtru '+fmtMs(fil)+'</text>';
+  g+='<line class="mk" x1="'+fx+'" y1="'+Y0+'" x2="'+fx+'" y2="'+(Y0+PH)+'"/><text x="'+(fx+3)+'" y="'+(Y0+PH+16)+'" class="mut">perturbație normală ('+(F.ramp?"un cadru pierdut":fmtMs(F.gl.d))+')</text>';}
+ if(scn==="B"){const on=W*0.15,dlx=xs(on+F.dl);g+='<line class="mk" x1="'+xs(on)+'" y1="'+Y0+'" x2="'+xs(on)+'" y2="'+(ry(2)+18)+'"/><text x="'+(xs(on)+3)+'" y="'+(Y0+PH+16)+'" class="mut">defect injectat</text>';
+  g+='<line class="dlm" x1="'+dlx+'" y1="'+Y0+'" x2="'+dlx+'" y2="'+(ry(2)+18)+'"/><text x="'+(dlx+3)+'" y="'+(Y0+10)+'" style="fill:var(--bad)">limită '+fmtMs(F.dl)+'</text>';
+  const idx=tf.findIndex((v,i)=>v&&ser[i][0]>=on);const re=tf.map((v,i)=>idx>=0&&i>=idx?1:0);const late=idx>=0&&ser[idx][0]>on+F.dl+1e-6;
+  g+=lane(re,2,late?"late":"re","reacție");}
+ [0,W/2,W].forEach((t)=>{g+='<text x="'+xs(t)+'" y="'+(H-4)+'" text-anchor="'+(t===0?"start":t===W?"end":"middle")+'" class="mut">'+fmtMs(Math.round(t))+'</text>';});
+ return g+'</svg>';}
+/* ================= campaign ================= */
+function campaign(src){src=src||{sel:S.runCfg.sel,cfg:S.runCfg.cfg};const blocks={};let ok=0,n=0,pts=0,x=[];
+ VB().forEach((b)=>{const real=realFaults(b);let bo=0;real.forEach((k)=>{if(src.sel[k]){const r=evalDTC(k,src.cfg[k]||defCfg(k));if(r.done){pts+=r.pts;if(r.diagOK)bo++;}}});
+  blocks[b]={ok:bo,n:real.length};ok+=bo;n+=real.length;catalog(b).forEach((k)=>{if(FAULTS[k].kind==="x"&&src.sel[k])x.push(k);});});
+ return {blocks:blocks,ok:ok,n:n,pct:Math.max(0,Math.round(100*(pts-10*x.length)/(n*10))),x:x};}
+const staleRun=()=>!!S.runCfg&&JSON.stringify(S.runCfg)!==JSON.stringify({sel:S.sel,cfg:S.cfg});
+/* ================= renderers ================= */
+const pill=(g)=>'<span class="pill '+g+'">'+(g==="ok"?"✓":g==="acc"?"~":g==="bad"?"✗":"—")+'</span>';
+function renderBD(){$("bd").innerHTML=blockDiagram("sel");const b=S.curB;
+ if(!b||!VB().includes(b)){$("catT").textContent="DTC-uri posibile";$("cat").innerHTML='<p class="mut">Dă clic pe un bloc albastru din schemă.</p>';}
+ else{$("catT").textContent="DTC-uri posibile pentru blocul „"+BLOCKS[b].t+"”";
+  $("cat").innerHTML='<p class="mut" style="margin:0 0 8px">Bifează defectele pe care le diagnostichează acest bloc. Nu toate aparțin blocului.</p>'+catalog(b).map((k)=>{const F=FAULTS[k];return '<label class="'+(S.sel[k]?"on":"")+'"><input type="checkbox" data-k="'+k+'"'+(S.sel[k]?" checked":"")+'><span>'+esc(F.t)+'<small>'+dtcName(F)+' · '+esc(FTB[F.ftb])+'</small></span></label>';}).join("");}
+ const sel=selected();$("mine").innerHTML=sel.length?'<table><tr><th>Bloc</th><th>DTC</th><th>Defect</th></tr>'+sel.map((k)=>{const F=FAULTS[k];return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td class="code">'+dtcName(F)+'</td><td>'+esc(F.t)+'</td></tr>';}).join("")+'</table><p class="mut">Configurează-le în tabul 2.</p>':'<p class="mut">Niciun DTC ales încă.</p>';}
+function renderCfgList(){const sel=selected();if(sel.length&&!sel.includes(S.cur))S.cur=sel[0];
+ $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];const c=cfgOf(k);const t=S.tested[k];const r=t&&JSON.stringify(t)===JSON.stringify(c)?evalDTC(k,c):null;
+  const st=F.kind==="x"?"bifat":!configured(k)?"neconfigurat":r?(r.diagOK?"testat: corect":"testat: incorect"):"configurat, netestat";
+  return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+dtcName(F)+' · '+st+'</small></button>';}).join(""):'<p class="mut">Alege întâi DTC-uri pe schema bloc (tabul 1).</p>';
+ $("demoBox").innerHTML=VAR[S.v].demo?'<button class="btn" id="demoSol" style="width:100%">Completează soluția (doar demo)</button>':'';}
+function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Niciun DTC selectat.</p>';$("verd").innerHTML="";return;}
+ const F=FAULTS[k],c=cfgOf(k);
+ let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+' = '+dtcHex(F.base,F.ftb)+'</span></h3>';
+ if(F.kind==="x"){h+='<p>Ai ales acest DTC pentru blocul „'+esc(BLOCKS[F.b].t)+'”. Gândește-te unde apare de fapt defectul: în ce bloc e semnalul care se modifică? Campania de test îți spune dacă alegerea e corectă.</p>';$("cfg").innerHTML=h;renderVerd();return;}
+ h+='<p style="margin:4px 0 8px">'+esc(F.d)+'</p>';
+ if(F.kind==="an")h+='<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea DTC: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>';
+ else h+='<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li></ul>';
+ h+=chainSVG(k,c,null);
+ if(F.kind==="an"){h+='<div class="ctl"><label for="thr">Prag comparator</label><input type="range" id="thr" min="'+F.ax[0]+'" max="'+F.ax[1]+'" step="'+F.st+'" value="'+c.thr+'"><span class="v" id="thrV">'+fmtV(F,c.thr)+'</span>'+
+   '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
+   '<p class="mut" style="margin:0">DTC-ul se setează când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. Banda verde e domeniul permis de specificație.</p>'+
+   '<h3 style="margin:12px 0 4px">Funcționare normală, cu perturbație</h3><div id="plA">'+plotSVG(F,c,"A")+'</div><h3 style="margin:12px 0 4px">Defect injectat</h3><div id="plB">'+plotSVG(F,c,"B")+'</div>';}
+ else{const nOpts=[4,8,16,32];
+  h+='<div class="fld" style="margin-top:10px"><label for="sn">Lungimea semnăturii (registrul analizorului)</label><select id="sn" data-f="n"><option value="">— alege —</option>'+nOpts.map((n)=>'<option value="'+n+'"'+(String(c.n)===String(n)?" selected":"")+'>'+CRC[n].name+' · aliasing ≈ '+fmtP(Math.pow(2,-n))+'</option>').join("")+'</select></div>'+
+   '<div class="fld"><label for="sm">Momentul verificării</label><select id="sm" data-f="mom"><option value="">— alege —</option>'+F.mom.map((m,i)=>'<option value="'+i+'"'+(String(c.mom)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div>'+
+   '<div class="fld"><label for="sf">Filtrare (când devine DTC)</label><select id="sf" data-f="fil"><option value="">— alege —</option>'+F.fil.map((m,i)=>'<option value="'+i+'"'+(String(c.fil)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div>'+
+   '<div id="sigw"></div>';}
+ const ro=reactOpts(k);
+ h+='<div class="fld" style="margin-top:12px"><label for="sr">Reacție</label><select id="sr" data-f="react"><option value="">— alege —</option>'+ro.map((o)=>'<option value="'+o.id+'"'+(c.react===o.id?" selected":"")+'>'+esc(o.t)+'</option>').join("")+'</select></div>'+
+  '<div class="fld"><label for="sc">Ștergere</label><select id="sc" data-f="clr"><option value="">— alege —</option>'+Object.keys(CLR).map((o)=>'<option value="'+o+'"'+(c.clr===o?" selected":"")+'>'+esc(CLR[o])+'</option>').join("")+'</select></div>';
+ $("cfg").innerHTML=h;
+ const upd=()=>{S.cfg[k]=c;save();$("cfg").querySelector("svg.ch2").outerHTML=chainSVG(k,c,null);renderCfgList();renderVerd();};
+ if(F.kind==="an"){$("thr").oninput=(e)=>{c.thr=+e.target.value;$("thrV").textContent=fmtV(F,c.thr);$("plA").innerHTML=plotSVG(F,c,"A");$("plB").innerHTML=plotSVG(F,c,"B");upd();};
+  $("fil").oninput=(e)=>{c.fi=+e.target.value;$("filV").textContent=FILT[c.fi]?fmtMs(FILT[c.fi]):"fără";$("plA").innerHTML=plotSVG(F,c,"A");$("plB").innerHTML=plotSVG(F,c,"B");upd();};}
+ else renderSig(k,c);
+ $("cfg").querySelectorAll("select[data-f]").forEach((s)=>s.onchange=()=>{c[s.dataset.f]=s.value;upd();if(s.dataset.f==="n")renderSig(k,c);});
+ renderVerd();}
+function renderSig(k,c){const F=FAULTS[k],box=$("sigw");if(!box)return;const n=+c.n||16;const e=S.err[k]||[];
+ const bits=DATA.map((b,i)=>e.includes(i)?1-b:b);const ref=crc(DATA,n),cur=crc(bits,n);
+ let h='<h3 style="margin:12px 0 4px">Analizorul de semnătură'+(c.n?"":" (previzualizare cu CRC-16; alege lungimea mai sus)")+'</h3><p class="mut" style="margin:0 0 6px">Datele: primii 32 de biți din '+esc(F.data)+'. Clic pe un bit ca să injectezi o eroare.</p><div class="bits">'+
+  bits.map((b,i)=>(i&&i%8===0?'<span class="sep"></span>':'')+'<button class="btn'+(e.includes(i)?" err":"")+'" data-bit="'+i+'" title="bitul '+i+'">'+b+'</button>').join("")+'</div>'+
+  '<div class="toolbar"><button class="btn" id="e1">Injectează 1 bit greșit (aleator)</button><button class="btn" id="e2">2 biți greșiți la distanța de 15</button><button class="btn" id="e0">Șterge erorile</button></div>'+
+  '<div class="sigrow">Semnătura de referință: <b>'+sigStr(ref,n)+'</b></div><div class="sigrow">Semnătura calculată:   <b>'+sigStr(cur,n)+'</b></div>';
+ h+=!e.length?'<div class="verdict ok">Nicio eroare: semnăturile sunt egale, testul trece.</div>':ref!==cur?'<div class="verdict ok">Semnăturile diferă: testul pică, defectul e detectat ('+e.length+' bit'+(e.length>1?"i":"")+' greșit'+(e.length>1?"i":"")+').</div>':'<div class="verdict bad">Semnăturile sunt egale deși datele sunt greșite: aliasing, eroarea trece nedetectată. Probabilitatea pentru o eroare oarecare e ≈ 2⁻ⁿ = '+fmtP(Math.pow(2,-n))+'.</div>';
+ h+='<p class="mut">Cu '+CRC[n].name+' o eroare oarecare trece nedetectată cu probabilitatea ≈ '+fmtP(Math.pow(2,-n))+'. Cerința: '+esc(F.rtxt)+'.</p>';
+ box.innerHTML=h;
+ const set=(a)=>{S.err[k]=a;save();renderSig(k,c);};
+ box.querySelectorAll("[data-bit]").forEach((b)=>b.onclick=()=>{const i=+b.dataset.bit;set(e.includes(i)?e.filter((x)=>x!==i):e.concat([i]));});
+ $("e1").onclick=()=>set([Math.floor(Math.random()*32)]);$("e2").onclick=()=>{const a=Math.floor(Math.random()*17);set([a,a+15]);};$("e0").onclick=()=>set([]);}
+function renderVerd(){const k=S.cur;if(!k||!S.sel[k]){$("verd").innerHTML="";return;}const F=FAULTS[k],c=cfgOf(k),t=S.tested[k];
+ if(!t){$("verd").innerHTML='<p class="mut">Configurează lanțul, apoi apasă butonul: defectul e injectat, împreună cu perturbația normală.</p>';return;}
+ const fresh=JSON.stringify(t)===JSON.stringify(c);const r=evalDTC(k,t);
+ let h=fresh?'':'<div class="stale">Ai modificat configurarea după ultimul test. Rezultatul de mai jos e al testului anterior.</div>';
+ if(r.x){h+='<div class="verdict bad">Defectul nu aparține blocului „'+esc(BLOCKS[F.b].t)+'”: semnalul care se modifică e în blocul „'+esc(BLOCKS[F.x].t)+'”. Debifează-l pe schema bloc.</div>';$("verd").innerHTML=h;return;}
+ if(!r.done){h+='<p class="g-acc">Lanțul nu e complet: alege reacția și ștergerea'+(F.kind==="sig"?", lungimea semnăturii, momentul și filtrarea":"")+'.</p>';$("verd").innerHTML=h;return;}
+ h+='<div class="verdict '+(r.diagOK?"ok":"bad")+'">'+(r.diagOK?"DTC diagnosticat corect.":"DTC-ul nu diagnostichează corect defectul.")+'</div>'+r.checks.map((c)=>'<div class="chk">'+pill(c[1])+' <b>'+c[0]+'</b><div>'+esc(c[2])+'</div></div>').join("")+'<p class="mut">Teste rulate pe acest DTC: '+(S.ntest[k]||0)+'</p>';
+ $("verd").innerHTML=h;}
+function renderCamp(){$("runInfo").textContent=S.runs?("Rulări: "+S.runs+" · ultima: "+S.runAt):"Campania nu a fost rulată încă.";
+ $("stale").innerHTML=staleRun()?'<div class="stale">Ai modificat DTC-urile după ultima rulare. Rezultatele sunt ale rulării anterioare.</div>':'';
+ if(!S.runCfg){$("cov").innerHTML='<p class="mut">Campania injectează, pe rând, fiecare defect real al blocurilor tale și perturbațiile normale, și verifică DTC-urile configurate.</p>';$("bd2").innerHTML=blockDiagram("cov");$("restab").innerHTML="";return;}
+ const C=campaign();
+ $("cov").innerHTML='<div class="cov"><div><b>'+C.ok+' / '+C.n+'</b><span class="mut">defecte reale diagnosticate corect</span></div>'+VB().map((b)=>'<div><b>'+C.blocks[b].ok+' / '+C.blocks[b].n+'</b><span class="mut">acoperire „'+esc(BLOCKS[b].t)+'”</span></div>').join("")+'<div><b>'+C.pct+'%</b><span class="mut">scor</span></div><div><b>'+C.x.length+'</b><span class="mut">DTC-uri puse pe blocul greșit</span></div></div>';
+ $("bd2").innerHTML=blockDiagram("cov");
+ const rows=[];VB().forEach((b)=>catalog(b).forEach((k)=>{const F=FAULTS[k];const on=S.runCfg.sel[k];
+  if(F.kind==="x"){if(on)rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="5" class="g-bad">nu aparține blocului; semnalul e în „'+esc(BLOCKS[F.x].t)+'”</td><td class="g-bad">greșit</td></tr>');return;}
+  if(!on){rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+'</span></td><td colspan="5" class="mut">nu ai definit un DTC pentru acest defect</td><td class="g-bad">nediagnosticat</td></tr>');return;}
+  const r=evalDTC(k,S.runCfg.cfg[k]||defCfg(k));
+  if(!r.done){rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="5" class="g-acc">lanț incomplet</td><td class="g-bad">netestat</td></tr>');return;}
+  rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+'</span></td>'+r.checks.map((c)=>'<td title="'+esc(c[2])+'">'+pill(c[1])+'</td>').join("")+'<td>'+(r.diagOK?'<span class="g-ok">corect</span>':'<span class="g-bad">incorect</span>')+'</td></tr>');}));
+ $("restab").innerHTML='<table><tr><th>Bloc</th><th>Defect</th><th>Detectat</th><th>Fără DTC fals</th><th>La timp</th><th>Reacție</th><th>Ștergere</th><th>Diagnoză</th></tr>'+rows.join("")+'</table><p class="mut">Ține mouse-ul pe un simbol ca să vezi explicația; detaliile complete sunt în tabul 2, la „Testează DTC-ul”.</p>';}
+function listRows(){return selected().filter((k)=>FAULTS[k].kind!=="x").map((k)=>{const F=FAULTS[k],c=cfgOf(k);const ro=c.react?reactOpts(k).find((o)=>o.id===c.react):null;
+ const mon=F.kind==="an"?("comparator: semnal "+(F.dir==="below"?"< ":"> ")+fmtV(F,c.thr)):("analizor de semnătură "+(c.n?CRC[c.n].name:"?")+(c.mom!==""?"; "+F.mom[+c.mom][0]:""));
+ const fil=F.kind==="an"?(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără"):(c.fil!==""?F.fil[+c.fil][0]:"");
+ return {k:k,b:BLOCKS[F.b].t,t:F.t,dtc:dtcName(F),hex:dtcHex(F.base,F.ftb),ftb:FTB[F.ftb],mon:mon,fil:fil,react:ro?ro.t:"",clr:c.clr?CLR[c.clr].split(":")[0]:"",alm:F.alm};});}
+function renderList(){const R=listRows();$("dtclist").innerHTML=R.length?'<div style="overflow-x:auto"><table><tr><th>Bloc</th><th>DTC</th><th>Defect</th><th>Monitor</th><th>Filtru</th><th>Reacție</th><th>Ștergere</th><th>Alarmă AISG (informativ)</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td class="code">'+r.dtc+'<br>'+r.hex+'<div class="mut" style="font-family:var(--font-body)">'+esc(r.ftb)+'</div></td><td>'+esc(r.t)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td><td class="mut">'+esc(r.alm)+'</td></tr>').join("")+'</table></div>':'<p class="mut">Nu ai încă DTC-uri.</p>';}
+function renderRep(){const C=S.runCfg?campaign():null;
+ $("repsum").innerHTML=C?'<p>Ultima rulare ('+esc(S.runAt)+', '+S.runs+' rulări): <b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor <b>'+C.pct+'%</b>.'+(staleRun()?' <span class="g-acc">Ai modificat DTC-urile după ultima rulare; rulează din nou înainte de trimitere.</span>':'')+'</p>':'<p class="g-acc">Rulează campania de test înainte de trimitere.</p>';
+ $("just").value=S.just;$("q2").value=S.q2;
+ const bad=VB().flatMap(realFaults).filter((k)=>!(C&&S.runCfg.sel[k]&&(evalDTC(k,S.runCfg.cfg[k]||defCfg(k)).diagOK)));
+ $("resid").innerHTML=bad.length?bad.map((k)=>'<div class="fld"><label for="r_'+k+'">'+esc(BLOCKS[FAULTS[k].b].t)+' · '+esc(FAULTS[k].t)+'</label><textarea id="r_'+k+'" data-r="'+k+'" style="min-height:50px">'+esc(S.resid[k]||"")+'</textarea></div>').join(""):'<p class="mut">Toate defectele reale sunt diagnosticate corect în ultima rulare.</p>';
+ $("resid").querySelectorAll("textarea[data-r]").forEach((t)=>t.oninput=()=>{S.resid[t.dataset.r]=t.value;save();});}
+function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}};const R=listRows();
+ const rows=VB().flatMap((b)=>catalog(b)).filter((k)=>FAULTS[k].kind!=="x"||(S.runCfg&&S.runCfg.sel[k])).map((k)=>{const F=FAULTS[k];if(F.kind==="x")return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="5" class="bad">pe blocul greșit</td></tr>';
+  if(!S.runCfg||!S.runCfg.sel[k])return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="5" class="bad">fără DTC</td></tr>';const r=evalDTC(k,S.runCfg.cfg[k]||defCfg(k));
+  return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td>'+(r.done?r.checks.map((c)=>'<td class="'+c[1]+'">'+({ok:"corect",acc:"acceptabil",bad:"greșit",na:"—"})[c[1]]+'</td>').join(""):'<td colspan="5">incomplet</td>')+'</tr>';}).join("");
+ return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Raport DTC '+esc(S.v)+'</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1D7F54}.acc{color:#9A6514}.bad{color:#B83434}</style></head><body>'+
+ '<h1>Raport DTC Lab · varianta '+esc(S.v)+'</h1><p>Grupa: '+esc($("grp").value)+' · blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
+ '<p><b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor '+C.pct+'%; DTC-uri pe blocul greșit: '+C.x.length+'.'+(staleRun()?' (DTC-urile au fost modificate după ultima rulare.)':'')+'</p>'+
+ '<h2>Campania de test</h2><table><tr><th>Bloc</th><th>Defect</th><th>Detectat</th><th>Fără DTC fals</th><th>La timp</th><th>Reacție</th><th>Ștergere</th></tr>'+rows+'</table>'+
+ '<h2>Lista DTC</h2><table><tr><th>Bloc</th><th>DTC</th><th>Defect</th><th>Monitor</th><th>Filtru</th><th>Reacție</th><th>Ștergere</th><th>Alarmă AISG</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td>'+r.dtc+' = '+r.hex+'<br>'+esc(r.ftb)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td><td>'+esc(r.alm)+'</td></tr>').join("")+'</table>'+
+ '<h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p><h2>Automotive și telecom</h2><p>'+esc(S.q2).replace(/\n/g,"<br>")+'</p>'+
+ '<h2>Risc rezidual</h2>'+(Object.keys(S.resid).filter((k)=>S.resid[k]&&FAULTS[k]&&VB().includes(FAULTS[k].b)).map((k)=>'<p><b>'+esc(FAULTS[k].t)+':</b> '+esc(S.resid[k])+'</p>').join("")||'<p>—</p>')+
+ '<script type="application/json" id="data">'+JSON.stringify(S).replace(/</g,"\\u003c")+'<\/script></body></html>';}
+/* ================= state ================= */
+function newState(v){return {v:v,sel:{},cfg:{},err:{},tested:{},ntest:{},curB:VAR[v].b[0],cur:null,just:"",q2:"",resid:{},runs:0,runCfg:null,runAt:""};}
+function save(){try{localStorage.setItem(KEY+S.v,JSON.stringify(S));localStorage.setItem(KEY+"last",S.v);localStorage.setItem("dtc_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
+function load(v){try{const x=JSON.parse(localStorage.getItem(KEY+v));if(x&&x.v===v&&x.sel)return x;}catch(e){}return newState(v);}
+function all(){renderBD();renderCfgList();renderCfg();renderCamp();renderList();renderRep();save();}
+/* ================= wiring ================= */
+const TABS=[["start","Start"],["bd","1 · Schema bloc"],["cfg","2 · Configurare DTC"],["camp","3 · Campania de test"],["list","4 · Lista DTC"],["rep","5 · Raport"]];
+$("tabs").innerHTML=TABS.map((t,i)=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("");
+function showTab(t){document.querySelectorAll("#tabs button").forEach((x)=>x.setAttribute("aria-selected",String(x.dataset.t===t)));document.querySelectorAll("section").forEach((s)=>s.classList.toggle("on",s.id==="t-"+t));
+ if(t==="rep"&&window.LabReport&&!VAR[S.v].demo)window.LabReport.snapshot(LAB,()=>JSON.parse(JSON.stringify(S)));window.scrollTo(0,0);}
+document.querySelectorAll("#tabs button").forEach((b)=>b.onclick=()=>showTab(b.dataset.t));
+$("t-start").classList.add("on");
+$("variant").innerHTML=Object.keys(VAR).map((v)=>'<option value="'+v+'">'+v+(VAR[v].demo?" (demo)":"")+' · '+VAR[v].b.map((b)=>BLOCKS[b].t).join(" + ")+'</option>').join("");
+$("bd").onclick=(e)=>{const g=e.target.closest("[data-b]");if(!g)return;const b=g.dataset.b;if(!VB().includes(b)){$("catT").textContent=BLOCKS[b].t;$("cat").innerHTML='<p class="mut">'+(BLOCKS[b].fixed?"Blocul nu are DTC-uri de ales în acest laborator.":"Blocul nu e în varianta ta.")+'</p>';return;}S.curB=b;renderBD();save();};
+$("cat").onchange=(e)=>{const i=e.target.closest("input[data-k]");if(!i)return;const k=i.dataset.k;if(i.checked){S.sel[k]=true;if(!S.cfg[k])S.cfg[k]=defCfg(k);S.cur=k;}else delete S.sel[k];all();};
+$("dlist").onclick=(e)=>{const b=e.target.closest("[data-k]");if(!b)return;S.cur=b.dataset.k;renderCfgList();renderCfg();save();};
+$("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;
+ VB().forEach((b)=>catalog(b).forEach((k)=>{const F=FAULTS[k];if(F.kind==="x"){delete S.sel[k];return;}S.sel[k]=true;const c=defCfg(k);
+  c.react=reactOpts(k).find((o)=>o.g==="ok").id;c.clr=Object.keys(F.clr).find((x)=>F.clr[x][0]==="ok");
+  if(F.kind==="an"){const below=F.dir==="below";const lim=below?F.spec[0]:F.spec[1];
+   c.thr=F.ramp?3000:+(Math.round((lim+(F.f-lim)*0.15)/F.st)*F.st).toFixed(3);
+   const gd=F.gl?(F.ramp?Math.max(0,F.gl.v-c.thr):((below?F.gl.v<c.thr:F.gl.v>c.thr)?F.gl.d:0)):0;c.fi=FILT.findIndex((x)=>x>gd);}
+  else{c.n=Object.keys(F.n).find((x)=>F.n[x][0]==="ok");c.mom=String(F.mom.findIndex((m)=>m[1]==="ok"));c.fil=String(F.fil.findIndex((m)=>m[1]==="ok"));}
+  S.cfg[k]=c;}));all();};
+$("testOne").onclick=()=>{const k=S.cur;if(!k||!S.sel[k])return;S.tested[k]=JSON.parse(JSON.stringify(cfgOf(k)));S.ntest[k]=(S.ntest[k]||0)+1;renderCfgList();renderVerd();save();};
+$("run").onclick=()=>{S.runCfg=JSON.parse(JSON.stringify({sel:S.sel,cfg:S.cfg}));S.runs++;S.runAt=new Date().toLocaleString("ro-RO");all();};
+$("just").oninput=(e)=>{S.just=e.target.value;save();};
+$("q2").oninput=(e)=>{S.q2=e.target.value;save();};
+function mountSend(){if(!window.LabReport)return;
+ window.LabReport.mount($("sendBox"),{lab:LAB,lang:"ro",demo:!!VAR[S.v].demo,getPayload:()=>{const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[]};
+  return {name:$("name").value,group:$("grp").value,variant:S.v,summary:"diagnosticate corect "+C.ok+"/"+C.n+"; scor "+C.pct+"%; bloc gresit "+C.x.length+"; rulari "+S.runs+(staleRun()?"; modificat dupa ultima rulare":""),html:reportHTML(),text:JSON.stringify(S)};}});}
+function setVariant(v){S=load(v);$("variant").value=v;all();mountSend();}
+$("load").onclick=()=>setVariant($("variant").value);
+let resetArm=null;
+$("resetAll").onclick=()=>{const b=$("resetAll");
+ if(!resetArm){b.textContent="Sigur? Apasă din nou";b.classList.add("on");resetArm=setTimeout(()=>{resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");},4000);return;}
+ clearTimeout(resetArm);resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");S=newState(S.v);if(window.LabReport&&window.LabReport.resetWork)window.LabReport.resetWork(LAB);all();};
+$("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+ const t=["Bloc","DTC","DTC UDS (hex)","FTB","Defect","Monitor","Filtru","Reactie","Stergere","Alarma AISG (informativ)"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.hex,r.ftb,r.t,r.mon,r.fil,r.react,r.clr,r.alm].map(q).join(";")).join("\n");
+ dl("Lista_DTC_"+S.v+".csv","\ufeff"+t,"text/csv");};
+$("dl").onclick=()=>dl("Raport_DTC_"+S.v+".html",reportHTML(),"text/html");
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+try{const w=JSON.parse(localStorage.getItem("dtc_who")||"[]");$("name").value=w[0]||"";$("grp").value=w[1]||"";}catch(e){}
+$("name").oninput=$("grp").oninput=()=>save();
+let last="D0";try{last=localStorage.getItem(KEY+"last")||"D0";}catch(e){}
+setVariant(VAR[last]?last:"D0");
+if(window.LabReport)window.LabReport.track(LAB);
+</script>
+</body>
+</html>
