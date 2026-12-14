@@ -6,26 +6,34 @@
 
 /* product blocks; x,y = position in the reference layout (used by the demo); x:true = not part of the product */
 const BLOCKS = {
-  ALIM:{t:"Alimentare",s:"DC 10–30 V → 3,3 V",x:20, y:20, an:true},
+  ALIM:{t:"Alimentare",s:"DC 10–30 V → 3,3 V",x:560,y:120, an:true},
   POS: {t:"Senzor poziție",s:"potențiometru pe defazor",x:200,y:20, an:true},
   TEMP:{t:"Senzor temperatură",s:"NTC lângă driver",x:380,y:20, an:true},
   COND:{t:"Condiționare semnal",s:"filtru RC, divizor → ADC",x:290,y:120,fixed:true},
   MCU: {t:"Microcontroler (µC)",s:"monitoare + manager DTC",x:290,y:220,fixed:true},
-  MEM: {t:"Memorie",s:"Flash, EEPROM, RAM",x:20, y:220,an:false},
-  DRV: {t:"Driver motor + motor",s:"punte H, motor DC",x:560,y:220,an:true},
+  MEM: {t:"Memorie",s:"Flash, EEPROM, RAM",x:20,y:220,an:false},
+  DRV: {t:"Driver motor + motor",s:"punte H, motor DC",x:560,y:20,an:true},
   COM: {t:"Comunicație AISG",s:"RS-485, cadre HDLC",x:290,y:330,an:false},
   BS:  {t:"Stația de bază → OSS",s:"citește DTC-urile, alarme",x:560,y:330,fixed:true},
   ACU: {t:"Acumulator",s:"baterie de rezervă",no:true,why:"RET-ul nu are baterie: se alimentează pe cablul AISG."},
   LCD: {t:"Afișaj LCD",s:"starea dispozitivului",no:true,why:"Un dispozitiv montat pe stâlp nu are afișaj; starea se citește de la distanță."}
 };
 /* product description given to the student, and the reference links: [from, to, undirected, message when missing] */
-const PROD_TXT = "Schema pe care o construiești este actuatorul RET: toate blocurile, în afară de stația de bază, sunt părți ale lui, deci actuatorul nu e un bloc separat. Mecanica (motorul, defazorul) e inclusă în blocurile care o comandă și o măsoară. Actuatorul RET primește alimentarea (10–30 V) și comenzile pe cablul AISG. Blocul de comunicație AISG (RS-485, cadre HDLC) duce comenzile la microcontroler și răspunsurile înapoi la stația de bază, care le trimite mai departe la OSS. Microcontrolerul comandă driverul motorului; motorul mișcă defazorul, iar poziția defazorului e măsurată de un potențiometru. Un NTC montat lângă driver măsoară temperatura. Semnalele analogice ale celor doi senzori trec printr-un bloc de condiționare (filtru RC, divizor, protecție) înainte de ADC-ul microcontrolerului. Programul, tabelul de calibrare și configurarea stau în memorie (Flash, EEPROM), pe care o folosește microcontrolerul. Blocul de alimentare face tensiunea de 3,3 V pentru electronică.";
-const PROD_REQ = [["ALIM","MCU",false,"Electronica de comandă nu e alimentată."],["POS","COND",false,"Semnalul senzorului de poziție nu ajunge la µC pe calea descrisă."],["TEMP","COND",false,"Semnalul senzorului de temperatură nu ajunge la µC pe calea descrisă."],
+/* product description: one line per relation, so every link can be read from the text */
+const PROD_TXT = ["Schema pe care o construiești este actuatorul RET: toate blocurile, în afară de stația de bază, sunt părți ale lui. O săgeată arată sensul în care merg energia, un semnal sau datele de la un bloc la altul.",
+  "Stația de bază alimentează actuatorul pe cablul AISG (10–30 V). Blocul de alimentare face din această tensiune 3,3 V pentru microcontroler.",
+  "Stația de bază și actuatorul schimbă comenzi și răspunsuri prin blocul de comunicație AISG (RS-485, cadre HDLC), care le duce la microcontroler și înapoi.",
+  "Microcontrolerul comandă driverul motorului; motorul mișcă defazorul, iar mecanica e inclusă în blocul driverului.",
+  "Poziția defazorului e măsurată de un potențiometru (senzorul de poziție), iar temperatura driverului de un NTC (senzorul de temperatură).",
+  "Semnalele analogice ale celor doi senzori trec printr-un bloc de condiționare (filtru RC, divizor, protecție) înainte să ajungă la ADC-ul microcontrolerului.",
+  "Microcontrolerul își citește programul, tabelul de calibrare și configurarea din memorie (Flash, EEPROM).",
+  "Stația de bază trimite mai departe alarmele și DTC-urile la OSS."];
+const PROD_REQ = [["BS","ALIM",false,"Blocul de alimentare nu primește energie de nicăieri."],["ALIM","MCU",false,"Electronica de comandă nu e alimentată."],["POS","COND",false,"Semnalul senzorului de poziție nu ajunge la µC pe calea descrisă."],["TEMP","COND",false,"Semnalul senzorului de temperatură nu ajunge la µC pe calea descrisă."],
   ["COND","MCU",false,"Semnalele condiționate nu ajung la blocul care le citește."],["MCU","DRV",false,"Comanda motorului nu pleacă de la blocul care o calculează."],["MEM","MCU",true,"Memoria nu e legată de blocul care o folosește."],
   ["MCU","COM",true,"Comenzile AISG nu ajung la blocul care le execută."],["COM","BS",true,"Comunicația nu are cu cine comunica."]];
 /* links that are accepted but not required (power distribution, the mechanical link motor → defazor → sensor) */
 const PROD_OPT = [["ALIM","COND"],["ALIM","DRV"],["ALIM","POS"],["ALIM","TEMP"],["ALIM","COM"],["ALIM","MEM"],["DRV","POS"]];
-const PROD_WRONG = {"POS>MCU":"Semnalul senzorului de poziție trece întâi prin condiționare.","TEMP>MCU":"Semnalul NTC-ului trece întâi prin condiționare.","MCU>POS":"Sensul e invers: senzorul dă semnal, nu primește.","MCU>TEMP":"Sensul e invers: senzorul dă semnal, nu primește.",
+const PROD_WRONG = {"ALIM>BS":"Sensul e invers: energia vine de la stația de bază.","COM>ALIM":"Comunicația transportă comenzi, nu alimentează actuatorul.","POS>MCU":"Semnalul senzorului de poziție trece întâi prin condiționare.","TEMP>MCU":"Semnalul NTC-ului trece întâi prin condiționare.","MCU>POS":"Sensul e invers: senzorul dă semnal, nu primește.","MCU>TEMP":"Sensul e invers: senzorul dă semnal, nu primește.",
   "COND>POS":"Sensul e invers: semnalul pleacă de la senzor.","COND>TEMP":"Sensul e invers: semnalul pleacă de la senzor.","MCU>COND":"Sensul e invers: condiționarea dă semnalul spre µC.","DRV>MCU":"Sensul e invers: µC-ul comandă driverul.","MCU>ALIM":"Sensul e invers: alimentarea alimentează µC-ul.",
   "COM>DRV":"Comenzile AISG nu merg direct la driver: le interpretează µC-ul.","BS>MCU":"Stația de bază nu e legată direct de µC: între ele e comunicația AISG.","MCU>BS":"Stația de bază nu e legată direct de µC: între ele e comunicația AISG."};
 /* blocks of a diagnostic chain */
