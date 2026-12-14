@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DTC Lab</title>
+<title>Analizator de semnătură</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -199,7 +199,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <h1>DTC Lab</h1>
+      <h1>Analizator de semnătură</h1>
     </div>
     <form class="student" id="studentForm" autocomplete="off" onsubmit="return false">
       <div class="field"><label class="label" for="name">Nume și prenume</label><input id="name" class="w-name"></div>
@@ -218,32 +218,28 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   <div class="card" style="max-width:1050px">
     <h3>Ce faci în acest laborator</h3>
     <p>Produsul e real: actuatorul RET al unei antene de stație de bază. Un motor mișcă defazorul și schimbă tilt-ul antenei; stația de bază îl comandă pe magistrala AISG. Valorile vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s.</p>
-    <p>Un <b>DTC</b> (Diagnostic Trouble Code) e rezultatul unui lanț pe care îl construiești în produs:</p>
-    <p class="code" style="background:var(--code-bg);padding:8px 10px;border-radius:6px">Semnal → (Condiționare + ADC) → Monitor (comparator cu prag sau analizor de semnătură) → Filtru → Manager DTC → Reacție și Raportare</p>
+    <p>Echipamentele de telecomunicații își supraveghează singure funcționarea. Când un monitor găsește un defect, echipamentul ridică o <b>alarmă</b>, cu un cod, o severitate și o cauză probabilă, o raportează stației de bază și o șterge când defectul dispare. Lanțul pe care îl construiești:</p>
+    <p class="code" style="background:var(--code-bg);padding:8px 10px;border-radius:6px">Semnal → (Condiționare + ADC) → Monitor (comparator cu prag sau analizator de semnătură) → Filtru → Manager de alarme → Reacție și Raportare</p>
     <ol>
-      <li><b>Schema produsului.</b> Citești descrierea produsului și construiești schema bloc: tragi blocurile din paletă și le legi cu săgeți. Unele blocuri din paletă nu fac parte din produs. „Verifică schema” îți spune ce nu e în regulă, fără să-ți dea soluția.</li>
-      <li><b>DTC pe blocuri.</b> Pe schema ta, varianta are două blocuri de diagnosticat. Dai clic pe un bloc și bifezi defectele lui. Nu toate defectele din listă aparțin blocului.</li>
-      <li><b>Lanțul DTC.</b> Pentru fiecare DTC construiești lanțul de diagnoză tot ca schemă bloc, apoi îl configurezi:
-        <ul style="margin:4px 0 0 18px;padding:0">
-          <li>pe semnalele analogice alegi <b>pragul</b> și <b>filtrul</b> pe grafic: vezi domeniul permis de specificație, perturbația normală și defectul;</li>
-          <li>pe datele digitale (memorie, comunicație) monitorul e un <b>analizor de semnătură</b>, ca în cursul TETc10: alegi lungimea semnăturii (CRC), momentul verificării și filtrarea, și poți injecta erori pe biți.</li>
-        </ul>
-        „Testează DTC-ul” injectează defectul și îți arată rezultatul.</li>
-      <li><b>Campania de test</b> pe toate DTC-urile: acoperirea fiecărui bloc.</li>
-      <li><b>Lista DTC</b> (export CSV) și <b>raportul</b>.</li>
+      <li><b>Schema produsului.</b> Citești descrierea produsului și construiești schema bloc: pui blocurile din paletă și le legi cu săgeți. Unele blocuri din paletă nu fac parte din produs. „Verifică schema” îți spune ce nu e în regulă, fără să-ți dea soluția.</li>
+      <li><b>Alarme pe blocuri.</b> Pe schema ta, varianta are două blocuri de supravegheat. Dai clic pe un bloc și bifezi defectele lui; fiecare defect bifat devine o alarmă. Nu toate defectele din listă aparțin blocului.</li>
+      <li><b>Lanțul alarmei.</b> Pentru fiecare alarmă: (a) construiești lanțul ca schemă bloc; (b) îl configurezi: pe semnalele analogice pragul și filtrul, pe grafic; pe datele digitale analizatorul de semnătură (lungimea CRC, momentul verificării, filtrarea); apoi severitatea, reacția și ștergerea; (c) îl testezi: defectul e injectat și vezi ce a mers.</li>
+      <li><b>Campania de test</b> pe toate alarmele: cât din fiecare bloc acoperi.</li>
+      <li><b>Lista de alarme</b> (export CSV) și <b>raportul</b>.</li>
     </ol>
-    <p class="mut">Un DTC e diagnosticat corect când lanțul e construit corect, defectul e detectat, perturbațiile normale nu dau DTC fals, detecția vine în limita de timp și reacția duce produsul într-o stare sigură.</p>
+    <p class="mut">Un defect e diagnosticat corect când lanțul e construit corect, defectul e detectat, perturbațiile normale nu dau alarmă falsă, detecția vine în limita de timp și reacția duce produsul într-o stare sigură.</p>
   </div>
   <div class="card" style="max-width:1050px">
-    <h3>DTC în automotive, alarmă în telecomunicații</h3>
+    <h3>Ce conține o alarmă</h3>
     <table class="cmp">
-      <tr><th></th><th>Automotive (DTC)</th><th>Telecomunicații (alarmă)</th></tr>
-      <tr><td>Codul</td><td>3 octeți: codul DTC după SAE J2012 (litera P, C, B, U) și tipul defectului (FTB). Exemplu real: <span class="code">0xF00316 = U3003-16</span>, tensiune sub prag</td><td>Codul alarmei: din 3GPP TS 37.466 / AISG pentru RET (de exemplu 0x02 MotorJam) sau din lista producătorului</td></tr>
-      <tr><td>Starea</td><td>Octetul de stare ISO 14229-1: testFailed, pending, confirmed, istoric</td><td>Activă sau ștearsă, plus severitatea X.733 (Critical, Major, Minor, Warning)</td></tr>
-      <tr><td>Istoricul</td><td>În ECU, până la ștergere (UDS 0x14) sau îmbătrânire</td><td>În sistemul de management (OSS)</td></tr>
-      <tr><td>Citirea</td><td>Testerul cere lista (UDS 0x19)</td><td>Echipamentul trimite singur notificarea</td></tr>
+      <tr><td>ID-ul alarmei</td><td>Numărul alarmei din lista de alarme a produsului (dicționarul de alarme al producătorului), de exemplu 101.</td></tr>
+      <tr><td>Codul AISG</td><td>Codul de alarmă trimis stației de bază, din 3GPP TS 37.466 (AISG): de exemplu 0x02 MotorJam, 0x11 HardwareError. Mai multe alarme ale producătorului pot avea același cod AISG.</td></tr>
+      <tr><td>Cauza probabilă</td><td>Din ITU-T X.733 și X.721: de exemplu powerProblem, equipmentMalfunction, corruptData.</td></tr>
+      <tr><td>Severitatea</td><td>Din ITU-T X.733: Critical, Major, Minor, Warning. O alegi tu, la fiecare alarmă.</td></tr>
+      <tr><td>Starea</td><td>Activă sau ștearsă. Alarma rămâne în jurnalul de alarme și după ștergere.</td></tr>
+      <tr><td>Raportarea și ștergerea</td><td>Dispozitivul trimite alarma stației de bază, care o trimite mai departe la sistemul de management al rețelei (OSS). Alarma se șterge automat când condiția dispare sau la comanda operatorului (Clear Active Alarms).</td></tr>
     </table>
-    <p class="mut">În aplicație construiești DTC-uri în stil automotive pentru produsul telecom; lângă fiecare apare, informativ, alarma AISG echivalentă. Codurile DTC ale RET-ului sunt inventate în stilul SAE J2012 (cifra a doua 1 = cod definit de producător).</p>
+    <p class="mut">Legătura cu cursurile: analizatorul de semnătură (LFSR, CRC) din TETc10 e monitorul pentru memorie și comunicație; rata cadrelor greșite e echivalentul BER-ului din TETc9.</p>
   </div>
 </section>
 
@@ -265,35 +261,35 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 
 <section id="t-bd">
   <div class="grid3b">
-    <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Alegi ce defecte trebuie să detecteze produsul. Fiecare defect bifat devine un DTC.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Pe schema ta, blocurile variantei sunt marcate cu albastru. Dă clic pe unul.</li><li style="margin:0 0 5px">În dreapta apare lista defectelor posibile ale blocului, fiecare cu codul DTC (de exemplu B1A20-16 = blocul + tipul defectului).</li><li style="margin:0 0 5px">Bifează defectele care apar în acest bloc. Unul dintre ele aparține altui bloc: gândește-te unde e semnalul care se modifică.</li><li style="margin:0 0 5px">Fă la fel și pentru al doilea bloc, apoi treci la tabul 3.</li></ul></div></div></div>
+    <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Alegi ce defecte trebuie să detecteze produsul. Fiecare defect bifat devine o alarmă.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Pe schema ta, blocurile variantei sunt marcate cu albastru. Dă clic pe unul.</li><li style="margin:0 0 5px">În dreapta apare lista defectelor posibile ale blocului, fiecare cu ID-ul alarmei și codul AISG (de exemplu alarma 101, cod AISG 0x11 HardwareError).</li><li style="margin:0 0 5px">Bifează defectele care apar în acest bloc. Unul dintre ele aparține altui bloc: gândește-te unde e semnalul care se modifică.</li><li style="margin:0 0 5px">Fă la fel și pentru al doilea bloc, apoi treci la tabul 3.</li></ul></div></div></div>
     <div class="card"><div class="toolbar"><h3 style="margin:0">Schema ta</h3><span class="mut">Blocurile cu contur albastru sunt ale variantei tale. Dă clic pe unul.</span></div><div id="bd"></div></div>
     <div>
-      <div class="card"><h3 id="catT">DTC-uri posibile</h3><div id="cat" class="cat"></div></div>
-      <div class="card"><h3>DTC-urile tale</h3><div id="mine"></div></div>
+      <div class="card"><h3 id="catT">Alarme posibile</h3><div id="cat" class="cat"></div></div>
+      <div class="card"><h3>Alarmele tale</h3><div id="mine"></div></div>
     </div>
   </div>
 </section>
 
 <section id="t-cfg">
   <div class="gridP">
-    <div><div class="card"><h3>DTC-uri</h3><div id="dlist" class="dl"></div><div id="demoBox"></div></div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Pentru fiecare DTC construiești și reglezi lanțul prin care produsul detectează defectul.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Alege un DTC din lista de mai sus.</li><li style="margin:0 0 5px"><b>a · Construiește lanțul</b> ca schemă bloc, din semnalul blocului până la manager DTC, reacție și raportare. „Verifică lanțul” îți arată ce lipsește.</li><li style="margin:0 0 5px"><b>b · Configurează</b>: pe semnale analogice pragul și filtrul, pe grafic; pe date digitale semnătura, momentul verificării și filtrarea; apoi reacția și ștergerea.</li><li style="margin:0 0 5px"><b>c · Testează</b>: defectul e injectat împreună cu perturbația normală; vezi ce a mers și ce nu.</li><li style="margin:0 0 5px">Repetă pentru toate DTC-urile, apoi treci la tabul 4.</li></ul></div></div></div>
+    <div><div class="card"><h3>Alarme</h3><div id="dlist" class="dl"></div><div id="demoBox"></div></div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Pentru fiecare alarmă construiești și reglezi lanțul prin care produsul detectează defectul.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Alege o alarmă din lista de mai sus.</li><li style="margin:0 0 5px"><b>a · Construiește lanțul</b> ca schemă bloc, din semnalul blocului până la managerul de alarme, reacție și raportare. „Verifică lanțul” îți arată ce lipsește.</li><li style="margin:0 0 5px"><b>b · Configurează</b>: pe semnale analogice pragul și filtrul, pe grafic; pe date digitale semnătura, momentul verificării și filtrarea; apoi severitatea, reacția și ștergerea.</li><li style="margin:0 0 5px"><b>c · Testează</b>: defectul e injectat împreună cu perturbația normală; vezi ce a mers și ce nu.</li><li style="margin:0 0 5px">Repetă pentru toate alarmele, apoi treci la tabul 4.</li></ul></div></div></div>
     <div><div class="card" id="cfg"></div></div>
   </div>
 </section>
 
 <section id="t-camp">
  <div class="gridP">
-  <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Verifici cât din produs acoperă DTC-urile tale.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">„Rulează campania de test” injectează, pe rând, toate defectele reale ale blocurilor tale, inclusiv pe cele pentru care nu ai definit DTC.</li><li style="margin:0 0 5px">Acoperirea pe bloc (de exemplu 2/3) arată câte defecte reale sunt diagnosticate corect.</li><li style="margin:0 0 5px">Tabelul arată, pe fiecare defect, ce a mers și ce nu; ține mouse-ul pe un simbol pentru explicație.</li><li style="margin:0 0 5px">Corectează în tabul 2 sau 3 și rulează din nou. Numărul de rulări intră în raport.</li></ul></div></div></div>
+  <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Verifici cât din produs acoperă alarmele tale.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">„Rulează campania de test” injectează, pe rând, toate defectele reale ale blocurilor tale, inclusiv pe cele pentru care nu ai definit o alarmă.</li><li style="margin:0 0 5px">Acoperirea pe bloc (de exemplu 2/3) arată câte defecte reale sunt diagnosticate corect.</li><li style="margin:0 0 5px">Tabelul arată, pe fiecare defect, ce a mers și ce nu; ține mouse-ul pe un simbol pentru explicație.</li><li style="margin:0 0 5px">Corectează în tabul 2 sau 3 și rulează din nou. Numărul de rulări intră în raport.</li></ul></div></div></div>
   <div>
   <div class="card"><div class="toolbar"><button class="btn primary" id="run">Rulează campania de test</button><span class="mut" id="runInfo"></span></div><div id="stale"></div><div id="cov"></div></div>
   <div class="card"><h3>Acoperirea pe schema ta</h3><div id="bd2" style="max-width:900px"></div></div>
-  <div class="card"><h3>Rezultatele pe DTC</h3><div id="restab"></div></div>
+  <div class="card"><h3>Rezultatele pe alarme</h3><div id="restab"></div></div>
   </div>
  </div>
 </section>
 
 <section id="t-list">
-  <div class="card"><div class="toolbar"><h3 style="margin:0">Lista DTC a produsului</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="dtclist"></div></div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Lista de alarme a produsului</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="dtclist"></div></div>
 </section>
 
 <section id="t-rep">
@@ -302,7 +298,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
     <div id="repsum"></div>
     <p><b>Justificarea alegerilor</b> (schema, praguri, filtre, lungimi de semnătură, reacții; ce ai făcut cu blocurile și defectele care nu aparțineau produsului):</p>
     <textarea id="just"></textarea>
-    <p><b>Automotive și telecom.</b> Ce ai câștiga și ce ai pierde dacă RET-ul ar raporta DTC-uri cu octet de stare, ca un ECU, în locul alarmelor AISG?</p>
+    <p><b>Severitatea și operatorul.</b> Ce severitate ai dat fiecărei alarme și ce ar trebui să facă operatorul din OSS când o vede?</p>
     <textarea id="q2"></textarea>
     <p><b>Riscul rezidual</b> pentru defectele reale care nu sunt diagnosticate corect:</p>
     <div id="resid"></div>
@@ -311,7 +307,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215a"></script>
+<script src="faults.js?v=20261215b"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -328,8 +324,7 @@ const worst=(...g)=>g.includes("bad")?"bad":g.includes("acc")?"acc":"ok";
 const fmtMs=(ms)=>ms>=1000?String(+(ms/1000).toFixed(ms%1000?1:0)).replace(".",",")+" s":ms+" ms";
 const fmtV=(F,v)=>String(F.st<0.1?(+v).toFixed(2):F.st<1?(+v).toFixed(1):Math.round(v)).replace(".",",")+" "+F.u;
 const fmtP=(p)=>{const e=Math.floor(Math.log10(p));const m=p/Math.pow(10,e);return (m.toFixed(1).replace(".",","))+"·10"+String(e).replace("-","⁻").replace(/\d/g,(d)=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);};
-function dtcHex(base,ftb){const L={P:0,C:1,B:2,U:3}[base[0]],d1=+base[1],d2=parseInt(base[2],16);return "0x"+((L<<6)|(d1<<4)|d2).toString(16).toUpperCase().padStart(2,"0")+base.slice(3)+ftb;}
-const dtcName=(F)=>F.base+"-"+F.ftb;
+const almName=(F)=>"Alarma "+F.aid;
 const realFaults=(b)=>Object.keys(FAULTS).filter((k)=>FAULTS[k].b===b&&FAULTS[k].kind!=="x");
 const catalog=(b)=>shuffled(Object.keys(FAULTS).filter((k)=>FAULTS[k].b===b),"cat/"+b);
 const VB=()=>VAR[S.v].b;
@@ -398,7 +393,7 @@ function chainReq(F){const tail=[["CMP","FIL"],["FIL","DEM"],["DEM","REA"],["DEM
 function chainCheck(k,m){const F=FAULTS[k];m=m||{nodes:[{id:"SRC"}],edges:[]};const P=new Set(m.nodes.map((n)=>n.id)),E=m.edges.map((e)=>e[0]+">"+e[1]);const errs=[],bad=new Set();
  m.nodes.forEach((n)=>{const d=CHB[n.id];if(d&&d.no){errs.push("„"+d.t+"”: "+d.why);bad.add(n.id);}});
  if(F.kind==="sig"&&P.has("ADC")){errs.push("„Condiționare + ADC”: datele sunt deja digitale; nu e nevoie de conversie.");bad.add("ADC");}
- if(F.kind!=="sig"&&P.has("SIG")){errs.push("„Analizor de semnătură”: compresează un flux de date digitale; aici semnalul "+(F.noadc?"e o mărime numărată în software":"e analogic")+" și se compară cu un prag.");bad.add("SIG");}
+ if(F.kind!=="sig"&&P.has("SIG")){errs.push("„Analizator de semnătură”: compresează un flux de date digitale; aici semnalul "+(F.noadc?"e o mărime numărată în software":"e analogic")+" și se compară cu un prag.");bad.add("SIG");}
  if(F.kind==="an"&&F.noadc&&P.has("ADC")){errs.push("„Condiționare + ADC”: semnalul ("+F.u+") e numărat în software, nu trece prin ADC.");bad.add("ADC");}
  const req=chainReq(F);const need=new Set(req.flat());const miss=[...need].filter((x)=>!P.has(x)).length;
  if(miss)errs.push("Lanțului îi lipsesc "+miss+(miss===1?" bloc.":" blocuri."));
@@ -406,9 +401,9 @@ function chainCheck(k,m){const F=FAULTS[k];m=m||{nodes:[{id:"SRC"}],edges:[]};co
  m.edges.forEach(([a,b])=>{if(bad.has(a)||bad.has(b))return;if(req.some((r)=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a)))return;if(a==="SRC"&&b==="CMP"&&F.kind==="an"&&!F.noadc){errs.push("Semnalul analogic nu ajunge direct la comparator: între ele lipsește un bloc.");return;}if(a==="SRC"&&b==="CMP"&&F.kind==="sig"){errs.push("Datele nu se compară direct: întâi trebuie compresate într-o semnătură.");return;}errs.push("Legătura „"+chLab(k,a)+"” → „"+chLab(k,b)+"” nu face parte din lanț.");});
  return {errs:[...new Set(errs)],ok:!errs.length};}
 /* ================= configuration and evaluation ================= */
-function defCfg(fid){const F=FAULTS[fid];if(F.kind==="an")return {thr:+((F.ax[0]+F.ax[1])/2).toFixed(3),fi:0,react:"",clr:""};return {n:"",mom:"",fil:"",react:"",clr:""};}
+function defCfg(fid){const F=FAULTS[fid];if(F.kind==="an")return {thr:+((F.ax[0]+F.ax[1])/2).toFixed(3),fi:0,sev:"",react:"",clr:""};return {n:"",mom:"",fil:"",sev:"",react:"",clr:""};}
 const cfgOf=(fid)=>S.cfg[fid]||(S.cfg[fid]=defCfg(fid));
-function configured(fid,c){const F=FAULTS[fid];if(F.kind==="x")return true;if(!c.react||!c.clr)return false;return F.kind==="an"||(c.n&&c.mom!==""&&c.fil!=="");}
+function configured(fid,c){const F=FAULTS[fid];if(F.kind==="x")return true;if(!c.react||!c.clr||!c.sev)return false;return F.kind==="an"||(c.n&&c.mom!==""&&c.fil!=="");}
 function evalDTC(fid,c,ch){const F=FAULTS[fid];c=c||defCfg(fid);
  if(F.kind==="x")return {x:true,diagOK:false,checks:[],pts:0};
  if(!configured(fid,c))return {done:false};
@@ -424,25 +419,26 @@ function evalDTC(fid,c,ch){const F=FAULTS[fid];c=c||defCfg(fid);
   const glFalse=glDur>0&&fil<=glDur;
   const lat=(F.ramp?thr:0)+fil;
   let fa="ok",faw="Nici funcționarea normală, nici perturbația nu trec de prag suficient de mult timp.";
-  if(normTrip){fa="bad";faw="Pragul e în interiorul semnalului normal: DTC-ul ar fi activ și fără defect.";}
-  else if(specTrip){fa="bad";faw="Pragul e în interiorul domeniului permis de specificație ("+(below?"minim ":"maxim ")+fmtV(F,lim)+"): o instalație care respectă specificația ar primi DTC.";}
-  else if(glFalse){fa="bad";faw="Perturbația normală trece de prag timp de "+fmtMs(Math.round(glDur))+", iar filtrul de "+fmtMs(fil)+" nu e mai lung: DTC fals.";}
+  if(normTrip){fa="bad";faw="Pragul e în interiorul semnalului normal: alarma ar fi activă și fără defect.";}
+  else if(specTrip){fa="bad";faw="Pragul e în interiorul domeniului permis de specificație ("+(below?"minim ":"maxim ")+fmtV(F,lim)+"): o instalație care respectă specificația ar primi alarmă.";}
+  else if(glFalse){fa="bad";faw="Perturbația normală trece de prag timp de "+fmtMs(Math.round(glDur))+", iar filtrul de "+fmtMs(fil)+" nu e mai lung: alarmă falsă.";}
   checks=[["Detectat",det?"ok":"bad",det?"Defectul ("+(F.ramp?"timpul crește fără limită":fmtV(F,F.f))+") trece de prag.":"Pragul e dincolo de valoarea defectului ("+fmtV(F,F.f)+"): comparatorul nu basculează niciodată."],
-   ["Fără DTC fals",fa,faw],
+   ["Fără alarmă falsă",fa,faw],
    ["La timp",!det?"na":lat<=F.dl?"ok":"bad",!det?"—":(lat<=F.dl?"Detecție după "+fmtMs(lat)+", în limita de "+fmtMs(F.dl)+".":"Detecție după "+fmtMs(lat)+", peste limita de "+fmtMs(F.dl)+(F.ramp?" (timpul până la prag plus filtrul).":"."))],
    ["Reacție",ro.g,ro.w],["Ștergere",cl[0],cl[1]]];}
  else{const ng=F.n[c.n],mo=F.mom[+c.mom],fl=F.fil[+c.fil];
   const det=ng[0]!=="bad"&&mo[2]!=="miss";
   checks=[["Detectat",det?worst(ng[0],mo[2]==="ok"?mo[1]:"ok",fl[2]==="ok"?fl[1]:"ok"):"bad",[CRC[c.n].name+": "+ng[1],mo[2]==="miss"||mo[1]!=="ok"?mo[3]:"",fl[2]==="ok"&&fl[1]!=="ok"?fl[3]:""].filter(Boolean).join(" ")],
-   ["Fără DTC fals",fl[2]==="false"?"bad":"ok",fl[2]==="false"?fl[3]:"Filtrarea nu dă DTC la erorile normale."],
+   ["Fără alarmă falsă",fl[2]==="false"?"bad":"ok",fl[2]==="false"?fl[3]:"Filtrarea nu dă alarmă la erorile normale."],
    ["La timp",!det?"na":(mo[2]==="late"||fl[2]==="late")?"bad":"ok",!det?"—":mo[2]==="late"?mo[3]:fl[2]==="late"?fl[3]:"Verificarea are loc înainte ca datele să fie folosite."],
    ["Reacție",ro.g,ro.w],["Ștergere",cl[0],cl[1]]];}
+ checks.splice(3,0,["Severitate",F.sev[c.sev][0],F.sev[c.sev][1]]);
  checks.unshift(["Schema lanțului",cc.ok?"ok":"bad",cc.ok?"Lanțul de diagnoză e construit corect.":cc.errs.join(" ")]);
  const g=(i)=>checks[i][1];
- const diagOK=g(0)==="ok"&&g(1)!=="bad"&&g(2)!=="bad"&&g(3)==="ok"&&g(4)!=="bad";
+ const diagOK=g(0)==="ok"&&g(1)!=="bad"&&g(2)!=="bad"&&g(3)==="ok"&&g(5)!=="bad";
  const pts=checks.reduce((s,x)=>s+(x[1]==="ok"?2:x[1]==="acc"?1:0),0);
  return {done:true,checks:checks,diagOK:diagOK,pts:pts};}
-const CHECKS=["Schema lanțului","Detectat","Fără DTC fals","La timp","Reacție","Ștergere"];
+const CHECKS=["Schema lanțului","Detectat","Fără alarmă falsă","La timp","Severitate","Reacție","Ștergere"];
 /* ================= CRC (signature analyzer) ================= */
 const DATA=[1,0,1,0,0,1,0,1, 1,1,0,0,0,0,1,1, 0,0,0,1,1,1,1,0, 0,1,1,1,1,0,1,1];
 function crc(bits,n){const p=CRC[n].p>>>0,top=n===32?0x80000000:(1<<(n-1)),mask=n===32?0xFFFFFFFF:((1<<n)-1);let r=0;
@@ -476,7 +472,7 @@ function plotSVG(F,c,scn){const W=scn==="A"?(F.ramp?6000:F.gl?F.gl.d*8:Math.max(
  const ry=(k)=>Y0+PH+24+k*RH;
  const lane=(arr,k,cls,label)=>{let s='<text class="lbl" x="'+(X0-4)+'" y="'+(ry(k)+13)+'" text-anchor="end">'+label+'</text><line class="ax" x1="'+X0+'" y1="'+(ry(k)+16)+'" x2="'+(X0+PW)+'" y2="'+(ry(k)+16)+'" style="opacity:.5"/>';
   let i=0;while(i<arr.length){if(arr[i]){let j=i;while(j<arr.length&&arr[j])j++;s+='<rect class="hi '+cls+'" x="'+xs(ser[i][0])+'" y="'+(ry(k)+3)+'" width="'+Math.max(2,xs(ser[Math.min(j,arr.length-1)][0])-xs(ser[i][0]))+'" height="13"/>';i=j;}else i++;}return s;};
- g+=lane(cmp,0,"","comparator");g+=lane(tf,1,"tf","DTC (testFailed)");
+ g+=lane(cmp,0,"","comparator");g+=lane(tf,1,"tf","alarmă activă");
  if(scn==="A"&&F.gl){const t0=F.ramp?2000:W*3/8;const fx=xs(t0),fw=Math.min(xs(t0+fil)-fx,X0+PW-fx);if(fil>0)g+='<rect class="fb" x="'+fx+'" y="'+(ry(0)+1)+'" width="'+Math.max(1,fw)+'" height="'+(RH*2-4)+'"/>';
   g+='<line class="mk" x1="'+fx+'" y1="'+Y0+'" x2="'+fx+'" y2="'+(Y0+PH)+'"/><text x="'+(fx+3)+'" y="'+(Y0+PH+16)+'" class="mut">perturbație ('+(F.ramp?"un cadru pierdut":fmtMs(F.gl.d))+')</text>';}
  if(scn==="B"){const on=W*0.15,dlx=xs(on+F.dl);g+='<line class="mk" x1="'+xs(on)+'" y1="'+Y0+'" x2="'+xs(on)+'" y2="'+(ry(2)+18)+'"/><text x="'+(xs(on)+3)+'" y="'+(Y0+PH+16)+'" class="mut">defect injectat</text>';
@@ -490,29 +486,29 @@ const snap=()=>({sel:S.sel,cfg:S.cfg,chain:S.chain});
 function campaign(src){src=src||S.runCfg;const blocks={};let ok=0,n=0,pts=0;const x=[];
  VB().forEach((b)=>{const real=realFaults(b);let bo=0;real.forEach((k)=>{if(src.sel[k]){const r=evalDTC(k,src.cfg[k],(src.chain||{})[k]);if(r.done){pts+=r.pts;if(r.diagOK)bo++;}}});
   blocks[b]={ok:bo,n:real.length};ok+=bo;n+=real.length;catalog(b).forEach((k)=>{if(FAULTS[k].kind==="x"&&src.sel[k])x.push(k);});});
- return {blocks:blocks,ok:ok,n:n,pct:Math.max(0,Math.round(100*(pts-12*x.length)/(n*12))),x:x};}
+ return {blocks:blocks,ok:ok,n:n,pct:Math.max(0,Math.round(100*(pts-14*x.length)/(n*14))),x:x};}
 const staleRun=()=>!!S.runCfg&&JSON.stringify(S.runCfg)!==JSON.stringify(snap());
 /* ================= renderers ================= */
 function renderBD(){if(!S.prod.nodes.length){$("bd").innerHTML='<p class="mut">Construiește întâi schema produsului (tabul 1).</p>';}else cvDraw("prodv");
  const b=S.curB;
- if(!b||!VB().includes(b)){$("catT").textContent="DTC-uri posibile";$("cat").innerHTML='<p class="mut">Dă clic pe un bloc albastru din schema ta. Blocurile variantei tale: '+VB().map((x)=>"„"+BLOCKS[x].t+"”").join(" și ")+'.</p>';}
+ if(!b||!VB().includes(b)){$("catT").textContent="Alarme posibile";$("cat").innerHTML='<p class="mut">Dă clic pe un bloc albastru din schema ta. Blocurile variantei tale: '+VB().map((x)=>"„"+BLOCKS[x].t+"”").join(" și ")+'.</p>';}
  else if(!placed(b)){$("catT").textContent=BLOCKS[b].t;$("cat").innerHTML='<p class="mut">Pune întâi blocul „'+esc(BLOCKS[b].t)+'” pe schema produsului (tabul 1).</p>';}
- else{$("catT").textContent="DTC-uri posibile pentru blocul „"+BLOCKS[b].t+"”";
-  $("cat").innerHTML='<p class="mut" style="margin:0 0 8px">Bifează defectele pe care le diagnostichează acest bloc. Nu toate aparțin blocului.</p>'+catalog(b).map((k)=>{const F=FAULTS[k];return '<label class="'+(S.sel[k]?"on":"")+'"><input type="checkbox" data-k="'+k+'"'+(S.sel[k]?" checked":"")+'><span>'+esc(F.t)+'<small>'+dtcName(F)+' · '+esc(FTB[F.ftb])+'</small></span></label>';}).join("");}
- const sel=selected();$("mine").innerHTML=sel.length?'<table><tr><th>Bloc</th><th>DTC</th><th>Defect</th></tr>'+sel.map((k)=>{const F=FAULTS[k];return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td class="code">'+dtcName(F)+'</td><td>'+esc(F.t)+'</td></tr>';}).join("")+'</table><p class="mut">Construiește și configurează lanțurile în tabul 3.</p>':'<p class="mut">Niciun DTC ales încă.</p>';}
+ else{$("catT").textContent="Alarme posibile pentru blocul „"+BLOCKS[b].t+"”";
+  $("cat").innerHTML='<p class="mut" style="margin:0 0 8px">Bifează defectele pe care le diagnostichează acest bloc. Nu toate aparțin blocului.</p>'+catalog(b).map((k)=>{const F=FAULTS[k];return '<label class="'+(S.sel[k]?"on":"")+'"><input type="checkbox" data-k="'+k+'"'+(S.sel[k]?" checked":"")+'><span>'+esc(F.t)+'<small>'+almName(F)+' · cod AISG '+esc(F.aisg)+'</small></span></label>';}).join("");}
+ const sel=selected();$("mine").innerHTML=sel.length?'<table><tr><th>Bloc</th><th>Alarmă</th><th>Defect</th></tr>'+sel.map((k)=>{const F=FAULTS[k];return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td class="code">'+almName(F)+'</td><td>'+esc(F.t)+'</td></tr>';}).join("")+'</table><p class="mut">Construiește și configurează lanțurile în tabul 3.</p>':'<p class="mut">Nicio alarmă aleasă încă.</p>';}
 function dtcStatus(k){const F=FAULTS[k];if(F.kind==="x")return "bifat";const t=S.tested[k];
  if(t&&JSON.stringify(t)===JSON.stringify({c:cfgOf(k),ch:chainOf(k)})){const r=evalDTC(k,t.c,t.ch);return r.done?(r.diagOK?"testat: corect":"testat: incorect"):"incomplet";}
  return configured(k,cfgOf(k))?"configurat, netestat":"neconfigurat";}
 function demoNote(){const n=$("demoNote");if(n)n.style.display=S&&S.demoFilled?"block":"none";}
 function renderCfgList(){demoNote();const sel=selected();if(sel.length&&!sel.includes(S.cur))S.cur=sel[0];
- $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+dtcName(F)+' · '+dtcStatus(k)+'</small></button>';}).join(""):'<p class="mut">Alege întâi DTC-uri pe blocuri (tabul 2).</p>';
+ $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+almName(F)+' · '+dtcStatus(k)+'</small></button>';}).join(""):'<p class="mut">Alege întâi alarme pe blocuri (tabul 2).</p>';
  $("demoBox").innerHTML=VAR[S.v].demo?'<button class="btn" id="demoSol" style="width:100%">Completează soluția (doar demo)</button>':'';}
-function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Niciun DTC selectat.</p>';return;}
+function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Nicio alarmă selectată.</p>';return;}
  const F=FAULTS[k];
- let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+' = '+dtcHex(F.base,F.ftb)+'</span></h3>';
- if(F.kind==="x"){h+='<p>Ai ales acest DTC pentru blocul „'+esc(BLOCKS[F.b].t)+'”. Gândește-te unde apare de fapt defectul: în ce bloc e semnalul care se modifică? Testul îți spune dacă alegerea e corectă.</p>'+TESTBTN+'<div id="verd"></div>';$("cfg").innerHTML=h;$("testOne").onclick=doTest;renderVerd();return;}
+ let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+almName(F)+' · cod AISG '+esc(F.aisg)+'</span></h3>';
+ if(F.kind==="x"){h+='<p>Ai ales această alarmă pentru blocul „'+esc(BLOCKS[F.b].t)+'”. Gândește-te unde apare de fapt defectul: în ce bloc e semnalul care se modifică? Testul îți spune dacă alegerea e corectă.</p>'+TESTBTN+'<div id="verd"></div>';$("cfg").innerHTML=h;$("testOne").onclick=doTest;renderVerd();return;}
  h+='<p style="margin:4px 0 8px">'+esc(F.d)+'</p>';
- h+=F.kind==="an"?'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea DTC: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>':'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li></ul>';
+ h+=F.kind==="an"?'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>':'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li></ul>';
  h+='<div class="subtabs"><button class="btn'+(S.sub!=="cfg"&&S.sub!=="test"?" on":"")+'" data-sub="ch">a · Construiește lanțul</button><button class="btn'+(S.sub==="cfg"?" on":"")+'" data-sub="cfg">b · Configurează monitorul și reacția</button><button class="btn'+(S.sub==="test"?" on":"")+'" data-sub="test">c · Testează</button></div><div id="subBody"></div>';
  $("cfg").innerHTML=h;
  $("cfg").querySelectorAll("[data-sub]").forEach((b)=>b.onclick=()=>{S.sub=b.dataset.sub;save();renderCfg();});
@@ -524,7 +520,7 @@ function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);
  const pal=()=>{$("cpal").innerHTML=shuffled(Object.keys(CHB),"chpal").map((id)=>'<button class="btn" data-add="'+id+'"'+(m.nodes.some((n)=>n.id===id)?" disabled":"")+'>'+esc(CHB[id].t)+'</button>').join("");};
  const res=()=>{const r=S.chainChk[k];if(!r){$("cres").innerHTML="";return;}const fresh=r.at===JSON.stringify(chainOf(k));
   $("cres").innerHTML=(fresh?'':'<div class="stale">Ai modificat lanțul după ultima verificare.</div>')+(r.errs.length?'<div class="verdict bad">Lanțul are '+r.errs.length+' probleme:</div><ul class="errs">'+r.errs.map((x)=>'<li>'+esc(x)+'</li>').join("")+'</ul>':'<div class="verdict ok">Lanțul e construit corect. Treci la pasul b.</div>');};
- CV.ch=Object.assign(CV.ch||{},{box:"ccv",W:900,H:310,label:"Lanțul DTC",get:()=>chainOf(k),set:(x)=>{S.chain[k]=x;},defs:(id)=>id==="SRC"?srcDef(k):CHB[id],lock:["SRC"],cls:(id)=>id==="SRC"?"src":"",
+ CV.ch=Object.assign(CV.ch||{},{box:"ccv",W:900,H:310,label:"Lanțul alarmei",get:()=>chainOf(k),set:(x)=>{S.chain[k]=x;},defs:(id)=>id==="SRC"?srcDef(k):CHB[id],lock:["SRC"],cls:(id)=>id==="SRC"?"src":"",
   hint:(t)=>{$("cHint").textContent=t;},changed:()=>{save();pal();renderCfgList();res();}});
  if(CV.ch.key!==k){CV.ch.key=k;CV.ch.sel=null;CV.ch.from=null;CV.ch.link=false;}
  $("relBox").ontoggle=()=>{S.relClosed=!$("relBox").open;save();};pal();cvDraw("ch");res();hoverInfo(["cpal","ccv"],"cinfo",CHDEF,(id)=>chLab(k,id));
@@ -536,15 +532,15 @@ function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);
 function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
  if(F.kind==="an"){h+='<div class="ctl"><label for="thr">Prag comparator</label><input type="range" id="thr" min="'+F.ax[0]+'" max="'+F.ax[1]+'" step="'+F.st+'" value="'+c.thr+'"><span class="v" id="thrV">'+fmtV(F,c.thr)+'</span>'+
    '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
-   '<p class="mut" style="margin:0">DTC-ul se setează când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. În grafice: banda verde = domeniul permis de specificație, linia roșie punctată = pragul, zona portocalie = durata filtrului.</p>'+
+   '<p class="mut" style="margin:0">Alarma se ridică când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. În grafice: banda verde = domeniul permis de specificație, linia roșie punctată = pragul, zona portocalie = durata filtrului.</p>'+
    '<div class="plots"><div><h3 style="margin:12px 0 4px">Funcționare normală, cu perturbație</h3><div id="plA">'+plotSVG(F,c,"A")+'</div></div><div><h3 style="margin:12px 0 4px">Defect injectat</h3><div id="plB">'+plotSVG(F,c,"B")+'</div></div></div>';}
  else{h+='<div class="fld" style="margin-top:4px"><label for="sn">Lungimea semnăturii (registrul analizorului)</label><select id="sn" data-f="n"><option value="">— alege —</option>'+[4,8,16,32].map((n)=>'<option value="'+n+'"'+(String(c.n)===String(n)?" selected":"")+'>'+CRC[n].name+' · aliasing ≈ '+fmtP(Math.pow(2,-n))+'</option>').join("")+'</select></div>'+
    '<div class="fld"><label for="sm">Momentul verificării</label><select id="sm" data-f="mom"><option value="">— alege —</option>'+F.mom.map((m,i)=>'<option value="'+i+'"'+(String(c.mom)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div>'+
-   '<div class="fld"><label for="sf">Filtrare (când devine DTC)</label><select id="sf" data-f="fil"><option value="">— alege —</option>'+F.fil.map((m,i)=>'<option value="'+i+'"'+(String(c.fil)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div><div id="sigw"></div>';}
+   '<div class="fld"><label for="sf">Filtrare (când devine alarmă)</label><select id="sf" data-f="fil"><option value="">— alege —</option>'+F.fil.map((m,i)=>'<option value="'+i+'"'+(String(c.fil)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div><div id="sigw"></div>';}
  const ro=reactOpts(k);
- h+='<div class="fld" style="margin-top:12px"><label for="sr">Reacție</label><select id="sr" data-f="react"><option value="">— alege —</option>'+ro.map((o)=>'<option value="'+o.id+'"'+(c.react===o.id?" selected":"")+'>'+esc(o.t)+'</option>').join("")+'</select></div>'+
+ h+='<div class="fld" style="margin-top:12px"><label for="sv">Severitate X.733</label><select id="sv" data-f="sev"><option value="">— alege —</option>'+Object.keys(SEV).map((o)=>'<option value="'+o+'"'+(c.sev===o?" selected":"")+'>'+SEV[o]+' · '+SEVDEF[o]+'</option>').join("")+'</select></div><div class="fld"><label for="sr">Reacție</label><select id="sr" data-f="react"><option value="">— alege —</option>'+ro.map((o)=>'<option value="'+o.id+'"'+(c.react===o.id?" selected":"")+'>'+esc(o.t)+'</option>').join("")+'</select></div>'+
   '<div class="fld"><label for="sc">Ștergere</label><select id="sc" data-f="clr"><option value="">— alege —</option>'+Object.keys(CLR).map((o)=>'<option value="'+o+'"'+(c.clr===o?" selected":"")+'>'+esc(CLR[o])+'</option>').join("")+'</select></div>'+
-  '<p class="mut">Alarma AISG echivalentă (informativ): '+esc(F.alm)+'</p>';
+  '';
  $("subBody").innerHTML=h;
  const upd=()=>{save();renderCfgList();renderVerd();};
  if(F.kind==="an"){const re=()=>{$("plA").innerHTML=plotSVG(F,c,"A");$("plB").innerHTML=plotSVG(F,c,"B");};
@@ -554,7 +550,7 @@ function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
  $("subBody").querySelectorAll("select[data-f]").forEach((s)=>s.onchange=()=>{c[s.dataset.f]=s.value;upd();if(s.dataset.f==="n")renderSig(k,c);});}
 function renderSig(k,c){const F=FAULTS[k],box=$("sigw");if(!box)return;const n=+c.n||16;const e=S.err[k]||[];
  const bits=DATA.map((b,i)=>e.includes(i)?1-b:b);const ref=crc(DATA,n),cur=crc(bits,n);
- let h='<h3 style="margin:12px 0 4px">Analizorul de semnătură'+(c.n?"":" (previzualizare cu CRC-16; alege lungimea mai sus)")+'</h3><p class="mut" style="margin:0 0 6px">Datele: primii 32 de biți din '+esc(F.data)+'. Clic pe un bit ca să injectezi o eroare.</p><div class="bits">'+
+ let h='<h3 style="margin:12px 0 4px">Analizatorul de semnătură'+(c.n?"":" (previzualizare cu CRC-16; alege lungimea mai sus)")+'</h3><p class="mut" style="margin:0 0 6px">Datele: primii 32 de biți din '+esc(F.data)+'. Clic pe un bit ca să injectezi o eroare.</p><div class="bits">'+
   bits.map((b,i)=>(i&&i%8===0?'<span class="sep"></span>':'')+'<button class="btn'+(e.includes(i)?" err":"")+'" data-bit="'+i+'" title="bitul '+i+'">'+b+'</button>').join("")+'</div>'+
   '<div class="toolbar"><button class="btn" id="e1">Injectează 1 bit greșit (aleator)</button><button class="btn" id="e2">2 biți greșiți la distanța de 15</button><button class="btn" id="e0">Șterge erorile</button></div>'+
   '<div class="sigrow">Semnătura de referință: <b>'+sigStr(ref,n)+'</b></div><div class="sigrow">Semnătura calculată:   <b>'+sigStr(cur,n)+'</b></div>';
@@ -564,7 +560,7 @@ function renderSig(k,c){const F=FAULTS[k],box=$("sigw");if(!box)return;const n=+
  const set=(a)=>{S.err[k]=a;save();renderSig(k,c);};
  box.querySelectorAll("[data-bit]").forEach((b)=>b.onclick=()=>{const i=+b.dataset.bit;set(e.includes(i)?e.filter((x)=>x!==i):e.concat([i]));});
  $("e1").onclick=()=>set([Math.floor(Math.random()*32)]);$("e2").onclick=()=>{const a=Math.floor(Math.random()*17);set([a,a+15]);};$("e0").onclick=()=>set([]);}
-const TESTBTN='<button class="btn primary" id="testOne">Testează DTC-ul (injectează defectul)</button>';
+const TESTBTN='<button class="btn primary" id="testOne">Testează alarma (injectează defectul)</button>';
 function renderTestBody(){$("subBody").innerHTML=TESTBTN+'<div id="verd"></div>';$("testOne").onclick=doTest;}
 function doTest(){const k=S.cur;if(!k||!S.sel[k])return;S.tested[k]=JSON.parse(JSON.stringify({c:cfgOf(k),ch:chainOf(k)}));S.ntest[k]=(S.ntest[k]||0)+1;renderCfgList();renderVerd();save();}
 function renderVerd(){if(!$("verd"))return;const k=S.cur;if(!k||!S.sel[k]){$("verd").innerHTML="";return;}const F=FAULTS[k],t=S.tested[k];
@@ -572,45 +568,45 @@ function renderVerd(){if(!$("verd"))return;const k=S.cur;if(!k||!S.sel[k]){$("ve
  const fresh=JSON.stringify(t)===JSON.stringify({c:cfgOf(k),ch:chainOf(k)});const r=evalDTC(k,t.c,t.ch);
  let h=fresh?'':'<div class="stale">Ai modificat lanțul sau configurarea după ultimul test. Rezultatul de mai jos e al testului anterior.</div>';
  if(r.x){h+='<div class="verdict bad">Defectul nu aparține blocului „'+esc(BLOCKS[F.b].t)+'”: semnalul care se modifică e în blocul „'+esc(BLOCKS[F.x].t)+'”. Debifează-l în tabul 2.</div>';$("verd").innerHTML=h;return;}
- if(!r.done){h+='<p class="g-acc">Configurarea nu e completă: alege reacția și ștergerea'+(F.kind==="sig"?", lungimea semnăturii, momentul și filtrarea":"")+' (pasul b).</p>';$("verd").innerHTML=h;return;}
- h+='<div class="verdict '+(r.diagOK?"ok":"bad")+'">'+(r.diagOK?"DTC diagnosticat corect.":"DTC-ul nu diagnostichează corect defectul.")+'</div>'+r.checks.map((x)=>'<div class="chk">'+pill(x[1])+' <b>'+x[0]+'</b><div>'+esc(x[2])+'</div></div>').join("")+'<p class="mut">Teste rulate pe acest DTC: '+(S.ntest[k]||0)+'</p>';
+ if(!r.done){h+='<p class="g-acc">Configurarea nu e completă: alege severitatea, reacția și ștergerea'+(F.kind==="sig"?", lungimea semnăturii, momentul și filtrarea":"")+' (pasul b).</p>';$("verd").innerHTML=h;return;}
+ h+='<div class="verdict '+(r.diagOK?"ok":"bad")+'">'+(r.diagOK?"Defect diagnosticat corect.":"Alarma nu diagnostichează corect defectul.")+'</div>'+r.checks.map((x)=>'<div class="chk">'+pill(x[1])+' <b>'+x[0]+'</b><div>'+esc(x[2])+'</div></div>').join("")+'<p class="mut">Teste rulate pe această alarmă: '+(S.ntest[k]||0)+'</p>';
  $("verd").innerHTML=h;}
 function renderCamp(){$("runInfo").textContent=S.runs?("Rulări: "+S.runs+" · ultima: "+S.runAt):"Campania nu a fost rulată încă.";
- $("stale").innerHTML=staleRun()?'<div class="stale">Ai modificat DTC-urile după ultima rulare. Rezultatele sunt ale rulării anterioare.</div>':'';
+ $("stale").innerHTML=staleRun()?'<div class="stale">Ai modificat alarmele după ultima rulare. Rezultatele sunt ale rulării anterioare.</div>':'';
  if(S.prod.nodes.length)cvDraw("prodc");else $("bd2").innerHTML='<p class="mut">Schema produsului e goală.</p>';
- if(!S.runCfg){$("cov").innerHTML='<p class="mut">Campania injectează, pe rând, fiecare defect real al blocurilor tale și perturbațiile normale, și verifică DTC-urile.</p>';$("restab").innerHTML="";return;}
+ if(!S.runCfg){$("cov").innerHTML='<p class="mut">Campania injectează, pe rând, fiecare defect real al blocurilor tale și perturbațiile normale, și verifică alarmele.</p>';$("restab").innerHTML="";return;}
  const C=campaign(),pc=prodCheck();
- $("cov").innerHTML='<div class="cov"><div><b>'+C.ok+' / '+C.n+'</b><span class="mut">defecte reale diagnosticate corect</span></div>'+VB().map((b)=>'<div><b>'+C.blocks[b].ok+' / '+C.blocks[b].n+'</b><span class="mut">acoperire „'+esc(BLOCKS[b].t)+'”</span></div>').join("")+'<div><b>'+C.pct+'%</b><span class="mut">scor pe DTC-uri</span></div><div><b>'+C.x.length+'</b><span class="mut">DTC-uri pe blocul greșit</span></div><div><b class="'+(pc.ok?"g-ok":"g-bad")+'">'+(pc.ok?"corectă":pc.errs.length+" probleme")+'</b><span class="mut">schema produsului</span></div></div>';
+ $("cov").innerHTML='<div class="cov"><div><b>'+C.ok+' / '+C.n+'</b><span class="mut">defecte reale diagnosticate corect</span></div>'+VB().map((b)=>'<div><b>'+C.blocks[b].ok+' / '+C.blocks[b].n+'</b><span class="mut">acoperire „'+esc(BLOCKS[b].t)+'”</span></div>').join("")+'<div><b>'+C.pct+'%</b><span class="mut">scor pe alarme</span></div><div><b>'+C.x.length+'</b><span class="mut">alarme pe blocul greșit</span></div><div><b class="'+(pc.ok?"g-ok":"g-bad")+'">'+(pc.ok?"corectă":pc.errs.length+" probleme")+'</b><span class="mut">schema produsului</span></div></div>';
  const rows=[];VB().forEach((b)=>catalog(b).forEach((k)=>{const F=FAULTS[k];const on=S.runCfg.sel[k];const cols=CHECKS.length;
   if(F.kind==="x"){if(on)rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="'+cols+'" class="g-bad">nu aparține blocului; semnalul e în „'+esc(BLOCKS[F.x].t)+'”</td><td class="g-bad">greșit</td></tr>');return;}
-  if(!on){rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+'</span></td><td colspan="'+cols+'" class="mut">nu ai definit un DTC pentru acest defect</td><td class="g-bad">nediagnosticat</td></tr>');return;}
+  if(!on){rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+almName(F)+'</span></td><td colspan="'+cols+'" class="mut">nu ai definit o alarmă pentru acest defect</td><td class="g-bad">nediagnosticat</td></tr>');return;}
   const r=evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[k]);
   if(!r.done){rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="'+cols+'" class="g-acc">configurare incompletă</td><td class="g-bad">netestat</td></tr>');return;}
-  rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+dtcName(F)+'</span></td>'+r.checks.map((x)=>'<td title="'+esc(x[2])+'">'+pill(x[1])+'</td>').join("")+'<td>'+(r.diagOK?'<span class="g-ok">corect</span>':'<span class="g-bad">incorect</span>')+'</td></tr>');}));
- $("restab").innerHTML='<table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'<th>Diagnoză</th></tr>'+rows.join("")+'</table><p class="mut">Ține mouse-ul pe un simbol ca să vezi explicația; detaliile complete sunt în tabul 3, la „Testează DTC-ul”.</p>';}
+  rows.push('<tr><td>'+esc(BLOCKS[b].t)+'</td><td>'+esc(F.t)+' <span class="code mut">'+almName(F)+'</span></td>'+r.checks.map((x)=>'<td title="'+esc(x[2])+'">'+pill(x[1])+'</td>').join("")+'<td>'+(r.diagOK?'<span class="g-ok">corect</span>':'<span class="g-bad">incorect</span>')+'</td></tr>');}));
+ $("restab").innerHTML='<table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'<th>Diagnoză</th></tr>'+rows.join("")+'</table><p class="mut">Ține mouse-ul pe un simbol ca să vezi explicația; detaliile complete sunt în tabul 3, la „c · Testează”.</p>';}
 function listRows(){return selected().filter((k)=>FAULTS[k].kind!=="x").map((k)=>{const F=FAULTS[k],c=cfgOf(k);const ro=c.react?reactOpts(k).find((o)=>o.id===c.react):null;
- const mon=F.kind==="an"?("comparator: semnal "+(F.dir==="below"?"< ":"> ")+fmtV(F,c.thr)):("analizor de semnătură "+(c.n?CRC[c.n].name:"?")+(c.mom!==""?"; "+F.mom[+c.mom][0]:""));
+ const mon=F.kind==="an"?("comparator: semnal "+(F.dir==="below"?"< ":"> ")+fmtV(F,c.thr)):("analizator de semnătură "+(c.n?CRC[c.n].name:"?")+(c.mom!==""?"; "+F.mom[+c.mom][0]:""));
  const fil=F.kind==="an"?(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără"):(c.fil!==""?F.fil[+c.fil][0]:"");
  const ch=chainOf(k);const chain=ch.edges.map((e)=>chLab(k,e[0])+" → "+chLab(k,e[1])).join("; ");
- return {k:k,b:BLOCKS[F.b].t,t:F.t,dtc:dtcName(F),hex:dtcHex(F.base,F.ftb),ftb:FTB[F.ftb],mon:mon,fil:fil,react:ro?ro.t:"",clr:c.clr?CLR[c.clr].split(":")[0]:"",alm:F.alm,chain:chain};});}
-function renderList(){const R=listRows();$("dtclist").innerHTML=R.length?'<div style="overflow-x:auto"><table><tr><th>Bloc</th><th>DTC</th><th>Defect</th><th>Monitor</th><th>Filtru</th><th>Reacție</th><th>Ștergere</th><th>Alarmă AISG (informativ)</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td class="code">'+r.dtc+'<br>'+r.hex+'<div class="mut" style="font-family:var(--font-body)">'+esc(r.ftb)+'</div></td><td>'+esc(r.t)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td><td class="mut">'+esc(r.alm)+'</td></tr>').join("")+'</table></div>':'<p class="mut">Nu ai încă DTC-uri.</p>';}
+ return {k:k,b:BLOCKS[F.b].t,t:F.t,dtc:almName(F),aisg:F.aisg,pc:F.pc,sev:c.sev?SEV[c.sev]:"",mon:mon,fil:fil,react:ro?ro.t:"",clr:c.clr?CLR[c.clr].split(":")[0]:"",alm:F.alm,chain:chain};});}
+function renderList(){const R=listRows();$("dtclist").innerHTML=R.length?'<div style="overflow-x:auto"><table><tr><th>Bloc</th><th>Alarmă</th><th>Defect</th><th>Monitor</th><th>Filtru</th><th>Severitate</th><th>Reacție</th><th>Ștergere</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td><b>'+esc(r.dtc)+'</b><div class="mut">cod AISG: '+esc(r.aisg)+'</div><div class="mut">X.733: '+esc(r.pc)+'</div></td><td>'+esc(r.t)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.sev)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td></tr>').join("")+'</table></div>':'<p class="mut">Nu ai încă alarme.</p>';}
 function renderRep(){const C=S.runCfg?campaign():null,pc=prodCheck();
- $("repsum").innerHTML='<p>Schema produsului: <b class="'+(pc.ok?"g-ok":"g-bad")+'">'+(pc.ok?"corectă":pc.errs.length+" probleme")+'</b> (verificări: '+(S.prodN||0)+').</p>'+(C?'<p>Ultima rulare ('+esc(S.runAt)+', '+S.runs+' rulări): <b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor <b>'+C.pct+'%</b>.'+(staleRun()?' <span class="g-acc">Ai modificat DTC-urile după ultima rulare; rulează din nou înainte de trimitere.</span>':'')+'</p>':'<p class="g-acc">Rulează campania de test înainte de trimitere.</p>');
+ $("repsum").innerHTML='<p>Schema produsului: <b class="'+(pc.ok?"g-ok":"g-bad")+'">'+(pc.ok?"corectă":pc.errs.length+" probleme")+'</b> (verificări: '+(S.prodN||0)+').</p>'+(C?'<p>Ultima rulare ('+esc(S.runAt)+', '+S.runs+' rulări): <b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor <b>'+C.pct+'%</b>.'+(staleRun()?' <span class="g-acc">Ai modificat alarmele după ultima rulare; rulează din nou înainte de trimitere.</span>':'')+'</p>':'<p class="g-acc">Rulează campania de test înainte de trimitere.</p>');
  $("just").value=S.just;$("q2").value=S.q2;
  const bad=VB().flatMap(realFaults).filter((k)=>!(C&&S.runCfg.sel[k]&&evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[k]).diagOK));
  $("resid").innerHTML=bad.length?bad.map((k)=>'<div class="fld"><label for="r_'+k+'">'+esc(BLOCKS[FAULTS[k].b].t)+' · '+esc(FAULTS[k].t)+'</label><textarea id="r_'+k+'" data-r="'+k+'" style="min-height:50px">'+esc(S.resid[k]||"")+'</textarea></div>').join(""):'<p class="mut">Toate defectele reale sunt diagnosticate corect în ultima rulare.</p>';
  $("resid").querySelectorAll("textarea[data-r]").forEach((t)=>t.oninput=()=>{S.resid[t.dataset.r]=t.value;save();});}
 function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}};const R=listRows();const pc=prodCheck();
- const rows=VB().flatMap((b)=>catalog(b)).filter((k)=>FAULTS[k].kind!=="x"||(S.runCfg&&S.runCfg.sel[k])).map((k)=>{const F=FAULTS[k];if(F.kind==="x")return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="6" class="bad">pe blocul greșit</td></tr>';
-  if(!S.runCfg||!S.runCfg.sel[k])return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="6" class="bad">fără DTC</td></tr>';const r=evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[k]);
-  return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td>'+(r.done?r.checks.map((x)=>'<td class="'+x[1]+'">'+({ok:"corect",acc:"acceptabil",bad:"greșit",na:"—"})[x[1]]+'</td>').join(""):'<td colspan="6">incomplet</td>')+'</tr>';}).join("");
- return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Raport DTC '+esc(S.v)+'</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1D7F54}.acc{color:#9A6514}.bad{color:#B83434}</style></head><body>'+
- '<h1>Raport DTC Lab · varianta '+esc(S.v)+'</h1><p>Blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
+ const rows=VB().flatMap((b)=>catalog(b)).filter((k)=>FAULTS[k].kind!=="x"||(S.runCfg&&S.runCfg.sel[k])).map((k)=>{const F=FAULTS[k];if(F.kind==="x")return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="7" class="bad">pe blocul greșit</td></tr>';
+  if(!S.runCfg||!S.runCfg.sel[k])return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="7" class="bad">fără alarmă</td></tr>';const r=evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[k]);
+  return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td>'+(r.done?r.checks.map((x)=>'<td class="'+x[1]+'">'+({ok:"corect",acc:"acceptabil",bad:"greșit",na:"—"})[x[1]]+'</td>').join(""):'<td colspan="7">incomplet</td>')+'</tr>';}).join("");
+ return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Raport Analizator de semnătură '+esc(S.v)+'</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1D7F54}.acc{color:#9A6514}.bad{color:#B83434}</style></head><body>'+
+ '<h1>Raport Analizator de semnătură · varianta '+esc(S.v)+'</h1><p>Blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
  '<h2>Schema produsului</h2><p>'+(pc.ok?'Corectă.':'Probleme: '+pc.errs.map(esc).join(" "))+' Verificări: '+(S.prodN||0)+'.</p><p>Blocuri: '+S.prod.nodes.map((n)=>esc(BLOCKS[n.id].t)).join(", ")+'</p><p>Legături: '+S.prod.edges.map((e)=>esc(BLOCKS[e[0]].t)+" → "+esc(BLOCKS[e[1]].t)).join("; ")+'</p>'+
- '<p><b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor '+C.pct+'%; DTC-uri pe blocul greșit: '+C.x.length+'.'+(staleRun()?' (DTC-urile au fost modificate după ultima rulare.)':'')+'</p>'+
+ '<p><b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor '+C.pct+'%; alarme pe blocul greșit: '+C.x.length+'.'+(staleRun()?' (Alarmele au fost modificate după ultima rulare.)':'')+'</p>'+
  '<h2>Campania de test</h2><table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'</tr>'+rows+'</table>'+
- '<h2>Lista DTC</h2><table><tr><th>Bloc</th><th>DTC</th><th>Defect</th><th>Lanț</th><th>Monitor</th><th>Filtru</th><th>Reacție</th><th>Ștergere</th><th>Alarmă AISG</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td>'+r.dtc+' = '+r.hex+'<br>'+esc(r.ftb)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.chain)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td><td>'+esc(r.alm)+'</td></tr>').join("")+'</table>'+
- '<h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p><h2>Automotive și telecom</h2><p>'+esc(S.q2).replace(/\n/g,"<br>")+'</p>'+
+ '<h2>Lista de alarme</h2><table><tr><th>Bloc</th><th>Alarmă</th><th>Defect</th><th>Lanț</th><th>Monitor</th><th>Filtru</th><th>Severitate</th><th>Reacție</th><th>Ștergere</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td>'+esc(r.dtc)+'<br>cod AISG: '+esc(r.aisg)+'<br>X.733: '+esc(r.pc)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.chain)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.sev)+'</td><td>'+esc(r.react)+'</td><td>'+esc(r.clr)+'</td></tr>').join("")+'</table>'+
+ '<h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p><h2>Severitatea și operatorul</h2><p>'+esc(S.q2).replace(/\n/g,"<br>")+'</p>'+
  '<h2>Risc rezidual</h2>'+(Object.keys(S.resid).filter((k)=>S.resid[k]&&FAULTS[k]&&VB().includes(FAULTS[k].b)).map((k)=>'<p><b>'+esc(FAULTS[k].t)+':</b> '+esc(S.resid[k])+'</p>').join("")||'<p>—</p>')+
  '<script type="application/json" id="data">'+JSON.stringify(S).replace(/</g,"\\u003c")+'<\/script></body></html>';}
 /* ================= state ================= */
@@ -621,12 +617,12 @@ function setupCanvases(){
  CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:400,label:"Schema produsului",empty:"Schema e goală: adaugă blocuri din paleta de deasupra.",title:"Actuatorul RET = toate blocurile, în afară de stația de bază",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
   hint:(t)=>{$("pHint").textContent=t;},changed:()=>{save();renderProd();renderBD();}});
  CV.prodv={box:"bd",W:760,H:400,ro:true,label:"Schema ta",get:()=>S.prod,defs:(id)=>BLOCKS[id],cls:(id)=>VB().includes(id)?(id===S.curB?"var cur":"var"):"",
-  badge:(id)=>VB().includes(id)?badgeSVG(catalog(id).filter((k)=>S.sel[k]).length+" DTC"):"",onPick:(id)=>{S.curB=id;renderBD();save();}};
+  badge:(id)=>VB().includes(id)?badgeSVG(catalog(id).filter((k)=>S.sel[k]).length+" alarme"):"",onPick:(id)=>{S.curB=id;renderBD();save();}};
  CV.prodc={box:"bd2",W:760,H:400,ro:true,label:"Acoperirea",get:()=>S.prod,defs:(id)=>BLOCKS[id],cls:(id)=>VB().includes(id)?"var":"",
   badge:(id)=>{if(!VB().includes(id)||!S.runCfg)return "";const r=campaign().blocks[id];return badgeSVG(r.ok+"/"+r.n,r.ok===r.n?"ok":r.ok?"acc":"bad");}};}
 function all(){renderProd();renderBD();renderCfgList();renderCfg();renderCamp();renderList();renderRep();save();}
 /* ================= wiring ================= */
-const TABS=[["start","Start"],["prod","1 · Schema produsului"],["bd","2 · DTC pe blocuri"],["cfg","3 · Lanțul DTC"],["camp","4 · Campania de test"],["list","5 · Lista DTC"],["rep","6 · Raport"]];
+const TABS=[["start","Start"],["prod","1 · Schema produsului"],["bd","2 · Alarme pe blocuri"],["cfg","3 · Lanțul alarmei"],["camp","4 · Campania de test"],["list","5 · Lista de alarme"],["rep","6 · Raport"]];
 $("tabs").innerHTML=TABS.map((t,i)=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("");
 function showTab(t){document.querySelectorAll("#tabs button").forEach((x)=>x.setAttribute("aria-selected",String(x.dataset.t===t)));document.querySelectorAll("section").forEach((s)=>s.classList.toggle("on",s.id==="t-"+t));
  if(t==="rep"&&window.LabReport&&!VAR[S.v].demo)window.LabReport.snapshot(LAB,()=>JSON.parse(JSON.stringify(S)));
@@ -643,10 +639,10 @@ document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLow
  else if(e.key==="Escape"){["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].from=null;CV[k].sel=null;if($(CV[k].box))cvDraw(k);}});}});
 $("cat").onchange=(e)=>{const i=e.target.closest("input[data-k]");if(!i)return;const k=i.dataset.k;if(i.checked){S.sel[k]=true;cfgOf(k);chainOf(k);S.cur=k;}else delete S.sel[k];all();};
 $("dlist").onclick=(e)=>{const b=e.target.closest("[data-k]");if(!b)return;S.cur=b.dataset.k;renderCfgList();renderCfg();save();};
-$("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;if(!confirm("Completez automat schema, DTC-urile și lanțurile variantei demo? Ce ai lucrat pe D0 se înlocuiește."))return;S.demoFilled=true;
+$("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;if(!confirm("Completez automat schema, alarmele și lanțurile variantei demo? Ce ai lucrat pe D0 se înlocuiește."))return;S.demoFilled=true;
  S.prod={nodes:Object.keys(BLOCKS).filter((k)=>!BLOCKS[k].no).map((k)=>({id:k,x:BLOCKS[k].x,y:BLOCKS[k].y})),edges:PROD_REQ.map((r)=>[r[0],r[1]])};
  VB().forEach((b)=>catalog(b).forEach((k)=>{const F=FAULTS[k];if(F.kind==="x"){delete S.sel[k];return;}S.sel[k]=true;const c=defCfg(k);
-  c.react=reactOpts(k).find((o)=>o.g==="ok").id;c.clr=Object.keys(F.clr).find((x)=>F.clr[x][0]==="ok");
+  c.react=reactOpts(k).find((o)=>o.g==="ok").id;c.sev=Object.keys(F.sev).find((x)=>F.sev[x][0]==="ok");c.clr=Object.keys(F.clr).find((x)=>F.clr[x][0]==="ok");
   if(F.kind==="an"){const below=F.dir==="below";const lim=below?F.spec[0]:F.spec[1];
    c.thr=F.ramp?3000:+(Math.round((lim+(F.f-lim)*0.15)/F.st)*F.st).toFixed(3);
    const gd=F.gl?(F.ramp?Math.max(0,F.gl.v-c.thr):((below?F.gl.v<c.thr:F.gl.v>c.thr)?F.gl.d:0)):0;c.fi=FILT.findIndex((x)=>x>gd);}
@@ -671,9 +667,9 @@ $("resetAll").onclick=()=>{const b=$("resetAll");
  if(!resetArm){b.textContent="Sigur? Apasă din nou";b.classList.add("on");resetArm=setTimeout(()=>{resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");},4000);return;}
  clearTimeout(resetArm);resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");S=newState(S.v);if(window.LabReport&&window.LabReport.resetWork)window.LabReport.resetWork(LAB);all();};
 $("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
- const t=["Bloc","DTC","DTC UDS (hex)","FTB","Defect","Lant","Monitor","Filtru","Reactie","Stergere","Alarma AISG (informativ)"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.hex,r.ftb,r.t,r.chain,r.mon,r.fil,r.react,r.clr,r.alm].map(q).join(";")).join("\n");
- dl("Lista_DTC_"+S.v+".csv","\ufeff"+t,"text/csv");};
-$("dl").onclick=()=>dl("Raport_DTC_"+S.v+".html",reportHTML(),"text/html");
+ const t=["Bloc","ID alarma","Cod AISG","Cauza probabila X.733","Severitate X.733","Defect","Lant","Monitor","Filtru","Reactie","Stergere"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.aisg,r.pc,r.sev,r.t,r.chain,r.mon,r.fil,r.react,r.clr].map(q).join(";")).join("\n");
+ dl("Lista_alarme_"+S.v+".csv","\ufeff"+t,"text/csv");};
+$("dl").onclick=()=>dl("Raport_analizator_semnatura_"+S.v+".html",reportHTML(),"text/html");
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 try{const w=JSON.parse(localStorage.getItem("dtc_who")||"[]");$("name").value=w[0]||"";}catch(e){}
 $("name").oninput=()=>save();
