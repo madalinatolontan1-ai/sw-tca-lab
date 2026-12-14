@@ -4,18 +4,42 @@
    Analog faults are monitored by a threshold comparator on a signal; digital faults by a signature analyzer (CRC). */
 "use strict";
 
+/* product blocks; x,y = position in the reference layout (used by the demo); x:true = not part of the product */
 const BLOCKS = {
-  ALIM:{t:"Alimentare",s:"DC 10–30 V → 3,3 V",x:30, y:50, w:170,h:60,an:true},
-  POS: {t:"Senzor poziție",s:"potențiometru pe defazor",x:230,y:50, w:170,h:60,an:true},
-  TEMP:{t:"Senzor temperatură",s:"NTC lângă driver",x:430,y:50, w:170,h:60,an:true},
-  DRV: {t:"Driver motor + motor",s:"punte H, motor DC",x:630,y:50, w:170,h:60,an:true},
-  MEM: {t:"Memorie",s:"Flash, EEPROM, RAM",x:30, y:170,w:170,h:60,an:false},
-  MCU: {t:"Microcontroler (µC)",s:"monitoare + manager DTC",x:230,y:170,w:370,h:60,fixed:true},
-  COM: {t:"Comunicație AISG",s:"RS-485, cadre HDLC",x:330,y:290,w:270,h:60,an:false},
-  BS:  {t:"Stația de bază → OSS",s:"citește DTC-urile, alarme",x:630,y:290,w:170,h:60,fixed:true}
+  ALIM:{t:"Alimentare",s:"DC 10–30 V → 3,3 V",x:20, y:20, an:true},
+  POS: {t:"Senzor poziție",s:"potențiometru pe defazor",x:200,y:20, an:true},
+  TEMP:{t:"Senzor temperatură",s:"NTC lângă driver",x:380,y:20, an:true},
+  COND:{t:"Condiționare semnal",s:"filtru RC, divizor → ADC",x:290,y:120,fixed:true},
+  MCU: {t:"Microcontroler (µC)",s:"monitoare + manager DTC",x:290,y:220,fixed:true},
+  MEM: {t:"Memorie",s:"Flash, EEPROM, RAM",x:20, y:220,an:false},
+  DRV: {t:"Driver motor + motor",s:"punte H, motor DC",x:560,y:220,an:true},
+  COM: {t:"Comunicație AISG",s:"RS-485, cadre HDLC",x:290,y:330,an:false},
+  BS:  {t:"Stația de bază → OSS",s:"citește DTC-urile, alarme",x:560,y:330,fixed:true},
+  ACU: {t:"Acumulator",s:"baterie de rezervă",no:true,why:"RET-ul nu are baterie: se alimentează pe cablul AISG."},
+  LCD: {t:"Afișaj LCD",s:"starea dispozitivului",no:true,why:"Un dispozitiv montat pe stâlp nu are afișaj; starea se citește de la distanță."}
 };
-const BLINKS = [["ALIM","MCU","d"],["POS","MCU","d"],["TEMP","MCU","d"],["MCU","DRV","u"],["MEM","MCU","h"],["MCU","COM","v"],["COM","BS","h"]];
-
+/* product description given to the student, and the reference links: [from, to, undirected, message when missing] */
+const PROD_TXT = "Actuatorul RET primește alimentarea (10–30 V) și comenzile pe cablul AISG. Blocul de comunicație AISG (RS-485, cadre HDLC) duce comenzile la microcontroler și răspunsurile înapoi la stația de bază, care le trimite mai departe la OSS. Microcontrolerul comandă driverul motorului; motorul mișcă defazorul, iar poziția defazorului e măsurată de un potențiometru. Un NTC montat lângă driver măsoară temperatura. Semnalele analogice ale celor doi senzori trec printr-un bloc de condiționare (filtru RC, divizor, protecție) înainte de ADC-ul microcontrolerului. Programul, tabelul de calibrare și configurarea stau în memorie (Flash, EEPROM), pe care o folosește microcontrolerul. Blocul de alimentare face tensiunea de 3,3 V pentru electronică.";
+const PROD_REQ = [["ALIM","MCU",false,"Electronica de comandă nu e alimentată."],["POS","COND",false,"Semnalul senzorului de poziție nu ajunge la µC pe calea descrisă."],["TEMP","COND",false,"Semnalul senzorului de temperatură nu ajunge la µC pe calea descrisă."],
+  ["COND","MCU",false,"Semnalele condiționate nu ajung la blocul care le citește."],["MCU","DRV",false,"Comanda motorului nu pleacă de la blocul care o calculează."],["MEM","MCU",true,"Memoria nu e legată de blocul care o folosește."],
+  ["MCU","COM",true,"Comenzile AISG nu ajung la blocul care le execută."],["COM","BS",true,"Comunicația nu are cu cine comunica."]];
+/* links that are accepted but not required (power distribution, the mechanical link motor → defazor → sensor) */
+const PROD_OPT = [["ALIM","COND"],["ALIM","DRV"],["ALIM","POS"],["ALIM","TEMP"],["ALIM","COM"],["ALIM","MEM"],["DRV","POS"]];
+const PROD_WRONG = {"POS>MCU":"Semnalul senzorului de poziție trece întâi prin condiționare.","TEMP>MCU":"Semnalul NTC-ului trece întâi prin condiționare.","MCU>POS":"Sensul e invers: senzorul dă semnal, nu primește.","MCU>TEMP":"Sensul e invers: senzorul dă semnal, nu primește.",
+  "COND>POS":"Sensul e invers: semnalul pleacă de la senzor.","COND>TEMP":"Sensul e invers: semnalul pleacă de la senzor.","MCU>COND":"Sensul e invers: condiționarea dă semnalul spre µC.","DRV>MCU":"Sensul e invers: µC-ul comandă driverul.","MCU>ALIM":"Sensul e invers: alimentarea alimentează µC-ul.",
+  "COM>DRV":"Comenzile AISG nu merg direct la driver: le interpretează µC-ul.","BS>MCU":"Stația de bază nu e legată direct de µC: între ele e comunicația AISG.","MCU>BS":"Stația de bază nu e legată direct de µC: între ele e comunicația AISG."};
+/* blocks of a diagnostic chain */
+const CHB = {
+  ADC:{t:"Condiționare + ADC",s:"filtru, conversie A/D"},
+  CMP:{t:"Comparator",s:"cu prag sau cu referința"},
+  SIG:{t:"Analizor de semnătură",s:"LFSR / CRC"},
+  FIL:{t:"Filtru (debounce)",s:"contor sau timp"},
+  DEM:{t:"Manager DTC",s:"memorează codul și starea"},
+  REA:{t:"Reacție",s:"starea sigură"},
+  REP:{t:"Raportare",s:"spre stația de bază"},
+  PRBS:{t:"Generator PRBS",s:"secvență de test",no:true,why:"Generatorul PRBS dă stimulul la o testare (ca la BER); nu monitorizează un semnal în funcționare."},
+  AMP:{t:"Amplificator de putere",s:"",no:true,why:"Un amplificator de putere nu face parte din lanțul de diagnoză."}
+};
 const FTB = {"11":"Scurtcircuit la masă","13":"Circuit întrerupt","16":"Tensiune sub prag","17":"Tensiune peste prag","19":"Curent peste prag",
   "44":"Defect memorie de date","45":"Defect memorie de program","4B":"Supratemperatură","54":"Lipsă calibrare","71":"Actuator blocat","81":"Date seriale invalide primite","87":"Mesaj lipsă"};
 const CLR = {c1:"Ținută: rămâne activă până la acțiunea operatorului (ClearDTC, calibrare, descărcare software); istoricul rămâne",
@@ -97,7 +121,7 @@ const FAULTS = {
   alm:"0x11 HardwareError",
   react:[["Oprește puntea H; reîncearcă de cel mult 3 ori, apoi blochează mișcarea","ok","Tolerează un vârf izolat și protejează driverul."],["Reîncearcă la nesfârșit","bad","Limitarea repetată distruge driverul."],["Oprește definitiv la primul eveniment","acc","Sigur, dar un vârf izolat blochează antena fără motiv."],["Doar raportează","bad","Driverul rămâne în limitare."]],
   clr:{c1:["ok","Mișcarea rămâne blocată până la reparare."],c2:["bad","Cu puntea oprită curentul dispare, deci DTC-ul s-ar șterge deși scurtul e tot acolo."],c3:["bad","DTC-ul se șterge imediat după oprire."]}},
- d3:{b:"DRV",t:"Actuator blocat",ftb:"71",base:"B1A11",kind:"an",u:"impulsuri",ax:[0,250],st:5,spec:[null,20],norm:[0,10],dir:"above",f:200,gl:{v:60,d:300},dl:2000,
+ d3:{b:"DRV",t:"Actuator blocat",ftb:"71",base:"B1A11",kind:"an",noadc:true,u:"impulsuri",ax:[0,250],st:5,spec:[null,20],norm:[0,10],dir:"above",f:200,gl:{v:60,d:300},dl:2000,
   d:"Gheața a blocat tija actuatorului; cuplajul alunecă. Motorul se rotește (impulsuri pe encoder), dar poziția nu se schimbă. Semnalul: impulsuri ale motorului de la ultima schimbare a poziției.",
   gtxt:"la schimbarea sensului, jocul mecanic dă normal 60 de impulsuri fără schimbare de poziție, timp de 300 ms",dtxt:"mișcarea trebuie oprită în cel mult 2 s",
   alm:"0x03 ActuatorJam",
@@ -143,7 +167,7 @@ const FAULTS = {
   alm:"Niciun cod de la dispozitiv: stația de bază, care numără și ea erorile, ridică o alarmă de comunicație",
   react:[["Elimină cadrul greșit și cere retransmisia; nu execută comanda","ok","Mecanismul standard de nivel 2."],["Execută comanda dacă adresa e corectă","bad","O comandă SetTilt coruptă poate muta antena greșit."],["Reduce viteza de comunicație","acc","Ajută la zgomot, dacă ambele capete o suportă."],["Repornește la fiecare cadru greșit","bad","Pierde contextul la fiecare rafală."]],
   clr:{c2:["ok","Se șterge când rata scade sub prag."],c1:["acc","Cere o acțiune pentru o perturbație care poate dispărea singură."],c3:["bad","DTC-ul pâlpâie la fiecare fereastră bună."]}},
- c2:{b:"COM",t:"Mesaj lipsă (dispozitivul nu răspunde)",ftb:"87",base:"U1A00",kind:"an",u:"ms",ax:[0,12000],st:100,spec:[null,1000],norm:[0,1000],dir:"above",f:null,ramp:true,gl:{v:2000,d:1000},dl:10000,
+ c2:{b:"COM",t:"Mesaj lipsă (dispozitivul nu răspunde)",ftb:"87",base:"U1A00",kind:"an",noadc:true,u:"ms",ax:[0,12000],st:100,spec:[null,1000],norm:[0,1000],dir:"above",f:null,ramp:true,gl:{v:2000,d:1000},dl:10000,
   d:"Modemul OOK s-a defectat: stația de bază nu mai primește răspunsuri. Semnalul: timpul de la ultimul răspuns; crește cât timp nu vine nimic.",
   gtxt:"stația interoghează la fiecare 1 s; un cadru pierdut ridică timpul la 2000 ms o dată",dtxt:"operatorul trebuie să afle în cel mult 10 s",
   alm:"Niciun cod de la dispozitiv: stația de bază generează alarma „link AISG pierdut”",
