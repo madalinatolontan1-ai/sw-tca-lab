@@ -191,7 +191,7 @@ svg.cv .nx circle{fill:var(--surface);stroke:var(--muted);stroke-width:1;cursor:
 svg.cv .nx text{font:700 13px var(--font-body);fill:var(--muted)}
 svg.cv .nx:hover circle{fill:var(--bad-bg);stroke:var(--bad)}svg.cv .nx:hover text{fill:var(--bad)}
 svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
-.info{min-height:44px;margin:6px 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:15px}
+.info{height:38px;line-height:22px;margin:6px 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info b{margin-right:4px}
 .rel{font-size:15px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
 .rel ul{margin:4px 0 0 18px;padding:0}.rel li{margin:0 0 4px}
@@ -307,7 +307,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215b"></script>
+<script src="faults.js?v=20261215c"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -376,7 +376,7 @@ function prodCheck(m){m=m||S.prod;const P=new Set(m.nodes.map((n)=>n.id)),E=m.ed
   const rev=PROD_REQ.some((r)=>!r[2]&&r[0]===b&&r[1]===a);if(!ok&&!rev)errs.push("Legătura „"+BLOCKS[a].t+"” → „"+BLOCKS[b].t+"”: "+(PROD_WRONG[a+">"+b]||"nu există în produsul descris."));});
  return {errs:[...new Set(errs)],ok:!errs.length};}
 
-function hoverInfo(boxIds,infoId,defs,names){const show=(id)=>{const n=$(infoId);if(n&&defs[id])n.innerHTML='<b>'+esc(names(id))+':</b>'+esc(defs[id]);};
+function hoverInfo(boxIds,infoId,defs,names){const show=(id)=>{const n=$(infoId);if(n&&defs[id]){n.innerHTML='<b>'+esc(names(id))+':</b>'+esc(defs[id]);n.title=names(id)+': '+defs[id];}};
  boxIds.forEach((b)=>{const el=$(b);if(!el||el.dataset.hov)return;el.dataset.hov="1";el.addEventListener("mouseover",(e)=>{const t=e.target.closest("[data-add],[data-n]");if(t)show(t.dataset.add||t.dataset.n);});});}
 function renderProd(){$("ptxt").innerHTML='<p style="margin:0 0 6px">'+esc(PROD_TXT[0])+'</p><ul style="margin:0 0 0 16px;padding:0">'+PROD_TXT.slice(1).map((t)=>'<li style="margin:0 0 5px">'+esc(t)+'</li>').join("")+'</ul>';
  $("ppal").innerHTML=shuffled(Object.keys(BLOCKS),"pal").map((k)=>'<button class="btn" data-add="'+k+'"'+(placed(k)?" disabled":"")+'>'+esc(BLOCKS[k].t)+'</button>').join("");

@@ -199,27 +199,27 @@ const VAR = {
 
 /* what each block does: shown when the mouse is over a block (palette or diagram) */
 const PDEF = {
-  ALIM:"Primește tensiunea de alimentare (10–30 V) și face din ea 3,3 V pentru electronică.",
-  POS:"Potențiometru montat pe defazor: dă o tensiune proporțională cu poziția (tilt-ul).",
-  TEMP:"NTC montat lângă driver: dă o tensiune care depinde de temperatură.",
-  COND:"Filtru RC, divizor și protecție: pregătește semnalele analogice ale senzorilor pentru ADC-ul microcontrolerului.",
-  MCU:"Citește semnalele, rulează programul, monitoarele și managerul de alarme; comandă driverul motorului.",
-  MEM:"Flash (programul), EEPROM (calibrare, configurare) și RAM (date de lucru), folosite de microcontroler.",
-  DRV:"Punte H și motor DC: mișcă defazorul la comanda microcontrolerului.",
-  COM:"Transceiver RS-485 și protocolul HDLC: duce comenzile și răspunsurile pe cablul AISG.",
-  BS:"Stația de bază: alimentează actuatorul pe cablul AISG, îi trimite comenzi și îi primește alarmele.",
+  ALIM:"Primește 10–30 V din cablu și face 3,3 V pentru electronică.",
+  POS:"Potențiometru pe defazor: tensiune proporțională cu tilt-ul.",
+  TEMP:"NTC lângă driver: tensiune care depinde de temperatură.",
+  COND:"Filtru RC, divizor și protecție: pregătește semnalele senzorilor pentru ADC.",
+  MCU:"Citește semnalele, rulează monitoarele și managerul de alarme, comandă motorul.",
+  MEM:"Flash (program), EEPROM (calibrare, configurare), RAM (date de lucru).",
+  DRV:"Punte H și motor DC: mișcă defazorul la comanda µC.",
+  COM:"Transceiver RS-485 + HDLC: comenzi și răspunsuri pe cablul AISG.",
+  BS:"Alimentează actuatorul pe cablul AISG, trimite comenzi, primește alarmele.",
   ACU:"Baterie care ar alimenta dispozitivul fără cablu.",
   LCD:"Ecran care afișează local starea dispozitivului."
 };
 const CHDEF = {
-  SRC:"Semnalul blocului: ce se măsoară sau se citește din blocul defect. De aici pornește lanțul.",
-  ADC:"Primește semnalul analogic (tensiune, curent, temperatură), îl filtrează și îl transformă într-un număr. Dă mai departe: valoarea numerică.",
-  SIG:"Primește un flux de date digitale (memorie, cadre) și îl compresează cu un LFSR/CRC într-o semnătură scurtă. Dă mai departe: semnătura.",
-  CMP:"Primește o valoare sau o semnătură și o compară cu pragul sau cu semnătura de referință. Dă mai departe, la fiecare verificare: «defect» sau «în regulă».",
-  FIL:"Primește rezultatele comparatorului și confirmă defectul doar dacă durează sau se repetă destul, ca o perturbație scurtă să nu dea alarmă. Dă mai departe: defectul confirmat.",
-  DEM:"Primește defectul confirmat și ridică alarma (cod, severitate) și ține starea ei: activă sau ștearsă. De aici pleacă reacția și raportarea.",
-  REA:"Primește decizia managerului de alarme și duce produsul într-o stare sigură (de exemplu oprește motorul).",
-  REP:"Primește alarma de la manager și o trimite stației de bază.",
+  SRC:"Semnalul blocului defect: de aici pornește lanțul.",
+  ADC:"Filtrează semnalul analogic și îl face număr. Dă mai departe: valoarea.",
+  SIG:"Compresează datele (memorie, cadre) cu LFSR/CRC. Dă mai departe: semnătura.",
+  CMP:"Compară valoarea sau semnătura cu pragul/referința. Dă mai departe: «defect» sau «în regulă».",
+  FIL:"Confirmă doar defectele care durează, nu perturbațiile scurte. Dă mai departe: defectul.",
+  DEM:"Ridică alarma (cod, severitate) și ține starea ei: activă sau ștearsă.",
+  REA:"Duce produsul într-o stare sigură (de exemplu oprește motorul).",
+  REP:"Trimite alarma stației de bază.",
   PRBS:"Produce o secvență pseudoaleatoare de test (ca la măsurarea BER).",
   AMP:"Mărește puterea unui semnal."
 };
