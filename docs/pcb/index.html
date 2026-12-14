@@ -116,13 +116,21 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
     <h3>Ce faci în acest laborator</h3>
     <p>Scenariul: produsul se fabrică deja; un client nou vrea același nod CAN, cu câteva cerințe diferite. Tu proiectezi placa, în ordinea din industrie: schema, apoi layout-ul, apoi testabilitatea.</p>
     <ol>
-      <li><b>Schema.</b> Citești cerințele variantei. Alegi blocurile din bibliotecă (cel mult 5 opțiuni pe bloc) și le pui pe schemă. Sub opțiunile fiecărui bloc ai aplicația tipică din foaia de catalog: ea spune ce se leagă de ce. Când pui transceiverul, legăturile lui de bază spre J1 și J2 se fac automat, pentru că produsul există deja. Legi pinii cu fire (clic pe un pin, apoi pe altul) sau cu etichete de net (clic pe un pin, apoi alegi netul). Verificarea electrică (ERC) îți arată netele incomplete, scurtcircuitele și pinii neconectați.</li>
+      <li><b>Schema.</b> Citești cerințele variantei. Alegi blocurile din bibliotecă (cel mult 5 opțiuni pe bloc) și le pui pe schemă. Sub opțiunile fiecărui bloc ai aplicația tipică din foaia de catalog: ea spune ce se leagă de ce. Legi pinii cu fire (clic pe un pin, apoi pe altul) sau cu etichete de net (clic pe un pin, apoi alegi netul). Verificarea electrică (ERC) îți arată netele incomplete, scurtcircuitele și pinii neconectați.</li>
       <li><b>Layout.</b> Piesele din schema ta apar în lista „De plasat”. Le pui pe placă (TOP sau BOTTOM) și alegi footprint-ul. Liniile punctate arată conexiunile din schema ta; un net devine traseu de cupru când e complet și corect.</li>
       <li><b>Puncte de test.</b> Pui TP-uri pe nete pentru ICT. Reguli: diametru ≥ 0,9 mm (recomandat 1,0 mm), distanță între centre ≥ 2,54 mm, distanță până la corpul unei piese ≥ 1 mm.</li>
       <li><b>Detecție.</b> Pentru fiecare mod de defectare al pieselor tale vezi D la AOI, AXI, ICT și FT, D minim și AP (AIAG-VDA), cu regulile din HW TCA. Un TP pe toate netele unei piese scade D-ul ICT.</li>
       <li><b>BOM.</b> Se generează din schemă, cu footprint-urile alese în layout și costul total.</li>
       <li><b>Raport.</b> Justifici alegerile și riscul rezidual pentru modurile H sau M, apoi trimiți raportul.</li>
     </ol>
+    <div class="notice" style="margin:10px 0"><b>Ce e simplificat față de un instrument CAD real (KiCad, Altium, OrCAD).</b> Fluxul e cel din industrie: schemă cu footprint-uri, netlist, layout cu ratsnest, testabilitate, BOM. Pentru un singur laborator am simplificat însă câteva lucruri:
+      <ul style="margin:6px 0 0 18px;padding:0">
+        <li>Biblioteca are blocuri funcționale cu aplicația lor tipică; într-o bibliotecă reală fiecare piesă are simbol, footprint și codul exact al producătorului.</li>
+        <li>Pe lângă ERC (care, ca în CAD, verifică doar reguli), aplicația compară schema cu aplicația tipică. Asta e o verificare didactică; un instrument real nu știe ce circuit ai vrut să faci.</li>
+        <li>Traseele se desenează singure când netul e corect, fără DRC (lățimi, distanțe, via-uri, plan de masă). Rutarea reală se face manual sau cu autorouter și se verifică prin DRC.</li>
+        <li>Nu sunt modelate straturile, courtyard-ul pieselor, fiducialele și fișierele de fabricație (Gerber, ODB++, IPC-2581).</li>
+        <li>Regulile TP sunt valori uzuale din ghidurile DFT pentru ICT; valorile exacte le dă producătorul fixture-ului.</li>
+      </ul></div>
     <p class="mut">Taste: <span class="kbd">Delete</span> șterge firul, piesa sau TP-ul selectat · <span class="kbd">R</span> rotește piesa selectată · <span class="kbd">Esc</span> anulează. Clic dreapta pe un TP îl șterge. Costul și aria sunt orientative; zona hașurată de pe placă e rezervată pentru alte variante de produs.</p>
   </div>
 </section>
@@ -142,7 +150,8 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
       <div class="card"><h3>Selecția</h3><div id="schSel" class="mut">Nimic selectat.</div></div>
     </div>
     <div>
-      <div class="card"><h3>Verificare electrică (ERC)</h3><div id="erc"></div></div>
+      <div class="card"><h3>ERC (reguli electrice)</h3><div id="ercRules"></div></div>
+      <div class="card"><h3>Verificare față de aplicația tipică</h3><div id="erc"></div></div>
     </div>
   </div>
 </section>
@@ -219,7 +228,7 @@ const IC_PINS=["TXD","VSS","VDD","RXD","VREF","CANL","CANH","RS"];
 /* library: part = [prefix, kind, value, footprint, cost €, expected nets per pin, role] */
 const XN=["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"];
 const LIB={
- XCVR:{name:"Transceiver CAN",short:"Transceiver",note:"Pinii: TXD (1) ← MCU, VSS (2) → GND, VDD (3) → 5 V, RXD (4) → MCU, VREF (5) neconectat, CANL (6) și CANH (7) → bus, RS (8) → GND pentru viteză maximă sau printr-un rezistor pentru pantă controlată. Produsul există deja: la plasare, legăturile de bază spre J1 și J2 se fac automat.",opts:[
+ XCVR:{name:"Transceiver CAN",short:"Transceiver",note:"Pinii: TXD (1) ← MCU, VSS (2) → GND, VDD (3) → 5 V, RXD (4) → MCU, VREF (5) neconectat, CANL (6) și CANH (7) → bus, RS (8) → GND pentru viteză maximă sau printr-un rezistor pentru pantă controlată. TXD și RXD merg spre J1 (MCU), CANH și CANL spre J2 (bus).",opts:[
   {id:"x1",label:"Transceiver CAN 5 V, SOIC-8",ok:true,parts:[["U","SOIC","Transceiver CAN 5 V","SOIC-8",0.95,XN,"xcvr"]]},
   {id:"x2",label:"Transceiver CAN 5 V, DIP-8 (THT)",ok:true,parts:[["U","DIP","Transceiver CAN 5 V","DIP-8",1.25,XN,"xcvr"]]},
   {id:"x3",label:"Transceiver RS-485, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver RS-485","SOIC-8",0.70,XN,"xcvr"]]},
@@ -398,9 +407,7 @@ function autoWire(block){
  const W=(a,b)=>{if(!S.wires.some((w)=>same(w,a,b)))S.wires.push({a:a,b:b,auto:true});};
  const rm=(a,b)=>{const n=S.wires.length;S.wires=S.wires.filter((w)=>!same(w,a,b));return S.wires.length<n;};
  const u=S.parts.find((p)=>p.block==="XCVR");if(!u)return "";const U=(i)=>u.ref+":"+i;
- if(block==="XCVR"){W("J1:1",U(3));W("J1:4",U(2));W("J2:1",U(7));W("J2:2",U(6));W("J2:3",U(2));
-  if(!hasBlock("TXF"))W("J1:2",U(1));if(!hasBlock("RXF"))W("J1:3",U(4));if(!hasBlock("RS"))W(U(8),U(2));
-  return "Produsul există deja: legăturile de bază ale lui "+u.ref+" spre J1 și J2 au fost făcute automat. Leagă acum blocurile cerute de varianta ta.";}
+ if(block==="XCVR")return "Leagă pinii lui "+u.ref+" după foaia de catalog (vezi aplicația tipică din bibliotecă).";
  if(block==="TXF"&&rm("J1:2",U(1)))return "Am scos legătura directă J1.TXD–"+u.ref+".TXD: filtrul se pune în serie.";
  if(block==="RXF"&&rm("J1:3",U(4)))return "Am scos legătura directă J1.RXD–"+u.ref+".RXD: filtrul se pune în serie.";
  if(block==="RS"&&rm(U(8),U(2)))return "Am scos legătura directă "+u.ref+".RS–GND: rezistorul RS o înlocuiește.";
@@ -471,7 +478,25 @@ function drawSch(){
  svg.innerHTML=g;
 }
 function schPt(e){const svg=$("sch");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y];}
+/* ERC proper: rule checks only, as in a CAD tool (it does not know the intended circuit) */
+function renderRulesERC(){
+ const out=[];const lab=Object.assign({},IMPLICIT_LABELS,S.labels);
+ NET.groups.forEach((g)=>{
+  const labs=[...new Set(g.pins.map((p)=>lab[p.key]).filter(Boolean))];
+  if(labs.includes("VDD")&&labs.includes("GND")) out.push(["err","Alimentarea e în scurt: VDD și GND sunt pe același net."]);
+  else if(labs.length>1) out.push(["err","Etichete diferite pe același net: "+labs.join(", ")+"."]);
+ });
+ NET.pins.forEach((p)=>{const g=NET.byKey[p.key];
+  if(p.exp&&g.pins.length===1&&!lab[p.key]) out.push(["warn","Pin neconectat: "+p.ref+"."+pinName(p.ref,p.pin)+"."]);
+  if(!p.exp&&g.pins.length>1) out.push(["err",p.ref+"."+pinName(p.ref,p.pin)+" e marcat „no connect” în foaia de catalog, dar e legat."]);});
+ const u=S.parts.find((q)=>q.block==="XCVR");
+ if(u){const vdd=NET.byKey[u.ref+":3"],gnd=NET.byKey[u.ref+":2"];
+  if(!vdd.pins.some((q)=>q.ref==="J1"&&q.pin===1)) out.push(["warn","Pinul de alimentare "+u.ref+".VDD nu e alimentat din J1.VDD."]);
+  if(!gnd.pins.some((q)=>q.ref==="J1"&&q.pin===4)) out.push(["warn","Pinul de masă "+u.ref+".VSS nu e legat la GND."]);}
+ $("ercRules").innerHTML=(out.length?out.map((x)=>'<div class="'+x[0]+'">• '+esc(x[1])+'</div>').join(""):'<div class="okt">Nicio încălcare de reguli.</div>')+'<p class="mut" style="margin-top:6px">Ca într-un instrument CAD: verifică doar reguli (pini neconectați, scurtcircuit pe alimentare, etichete în conflict), nu știe ce circuit ai vrut să faci.</p>';
+}
 function renderERC(){
+ renderRulesERC();
  const out=[];const names=Object.keys(NET.exp).filter((n)=>NET.exp[n].length>=2).sort();
  NET.groups.filter((g)=>g.short).forEach((g)=>out.push('<div class="err">Scurtcircuit: '+g.names.join(" cu ")+' ('+g.pins.map((p)=>p.ref+"."+pinName(p.ref,p.pin)).join(", ")+').</div>'));
  names.forEach((n)=>{const want=NET.exp[n];
@@ -484,7 +509,7 @@ function renderERC(){
   const miss=missK.map((k)=>"leagă "+nm(k)).concat(extra.map((k)=>nm(k)+" nu are ce căuta aici"));
   out.push('<div class="warn pinlist">• '+n+': incomplet sau legat greșit '+(S.hints[n]?'<br><span class="mut">Indiciu: '+(miss.length?miss.join("; "):"leagă pinii între ei")+'</span>':'<button type="button" class="btn" data-hint="'+n+'" style="font-size:11.5px;padding:1px 7px;margin-left:4px">Indiciu</button>')+'</div>');});
  NET.pins.filter((p)=>!p.exp&&!NET.pinOk[p.key]).forEach((p)=>out.push('<div class="err">'+p.ref+"."+pinName(p.ref,p.pin)+' trebuie să rămână neconectat.</div>'));
- $("erc").innerHTML=(out.length?out.join(""):'<div class="mut">Pune piese pe schemă.</div>')+'<p class="mut" style="margin-top:8px">Un net e corect când leagă exact pinii care trebuie să fie împreună. Verde: complet; galben: incomplet sau legat greșit; roșu: scurtcircuit.</p>';
+ $("erc").innerHTML=(out.length?out.join(""):'<div class="mut">Pune piese pe schemă.</div>')+'<p class="mut" style="margin-top:8px">Verificare didactică, nu un ERC: compară schema ta cu aplicația tipică a blocurilor alese. Un net e corect când leagă exact pinii care trebuie să fie împreună. Verde: complet; galben: incomplet sau legat greșit; roșu: scurtcircuit.</p>';
 }
 function renderSchSel(){
  const box=$("schSel");
@@ -495,8 +520,8 @@ function renderSchSel(){
  if(sel&&sel[0]==="w"){const w=S.wires[+sel.slice(1)];if(w){const [a,i]=w.a.split(":"),[b,j]=w.b.split(":");box.innerHTML='Fir '+a+"."+pinName(a,+i)+' — '+b+"."+pinName(b,+j)+' · net '+(netOf(w.a)||"–")+' <button class="btn" id="wDel">Șterge firul</button>';$("wDel").onclick=delSel;return;}}
  const p=S.parts.find((q)=>q.ref===sel);
  if(!p){box.innerHTML='<span class="mut">Nimic selectat.</span>';return;}
- box.innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+esc(LIB[p.block].name)+(npins(p)===2?'<br>Se leagă: <b>'+esc(roleOf(p))+'</b>'+(p.kind==="LED"?' (LED-ul are polaritate)':' (orientarea nu contează)'):'')+'<br><span class="mut">Pini: '+p.exp.map((n,i)=>pinName(p.ref,i+1)+" → "+(netOf(p.ref+":"+(i+1))||"neconectat")).join(" · ")+'</span><br><button class="btn" id="pRot">Rotește</button> <button class="btn" id="pDel">Scoate blocul</button>';
- $("pRot").onclick=()=>{if(npins(p)===2){p.srot=p.srot?0:1;all();}};$("pDel").onclick=()=>{removeBlock(p.block);sel=null;all();};
+ box.innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+esc(LIB[p.block].name)+(npins(p)===2?'<br>Se leagă: <b>'+esc(roleOf(p))+'</b>'+(p.kind==="LED"?' (LED-ul are polaritate)':' (orientarea nu contează)'):'')+'<br><span class="mut">Pini: '+p.exp.map((n,i)=>pinName(p.ref,i+1)+" → "+(netOf(p.ref+":"+(i+1))||"neconectat")).join(" · ")+'</span><br>Footprint: <select id="schFp">'+FP_FOR[p.kind].map((f)=>'<option'+(f===p.fp?" selected":"")+'>'+f+'</option>').join("")+'</select>'+(fpOk(p)?'':' <span class="err">nu se potrivește cu piesa</span>')+'<br><button class="btn" id="pRot">Rotește</button> <button class="btn" id="pDel">Scoate blocul</button>';
+ $("schFp").onchange=(e)=>{p.fp=e.target.value;all();};$("pRot").onclick=()=>{if(npins(p)===2){p.srot=p.srot?0:1;all();}};$("pDel").onclick=()=>{removeBlock(p.block);sel=null;all();};
 }
 function delSel(){
  if(!sel)return;
@@ -634,13 +659,15 @@ function renderDet(){
  document.querySelectorAll("[data-ft]").forEach((s)=>s.onchange=(e)=>{S.ft[e.target.dataset.ft]=+e.target.value;all();});
 }
 /* ================= BOM and netlist ================= */
+/* generic part number: no manufacturer is named in the lab materials */
+function mpnOf(p){const v=p.val.replace(/\s+/g,"").replace(/,/g,".").replace("Ω","R");return ({R:"RES",C:"CAP",LED:"LED",SOIC:"IC",DIP:"IC"}[p.kind])+"-"+p.fp+"-"+v;}
 function bomRows(){
- const groups={};S.parts.forEach((p)=>{const k=p.val+"|"+p.fp+"|"+(p.x==null?"-":p.top?"T":"B");(groups[k]=groups[k]||{val:p.val,fp:p.fp,side:p.x==null?"neplasată":p.top?"TOP":"BOTTOM",refs:[],cost:p.cost}).refs.push(p.ref);});
- const rows=Object.values(groups);if(S.tps.length)rows.push({val:"Punct de test",fp:"pad",side:"—",refs:S.tps.map((t)=>t.id),cost:0.01});return rows;
+ const groups={};S.parts.forEach((p)=>{const k=p.val+"|"+p.fp+"|"+(p.x==null?"-":p.top?"T":"B");(groups[k]=groups[k]||{val:p.val,fp:p.fp,side:p.x==null?"neplasată":p.top?"TOP":"BOTTOM",refs:[],cost:p.cost,mpn:mpnOf(p)}).refs.push(p.ref);});
+ const rows=Object.values(groups);if(S.tps.length)rows.push({val:"Punct de test",fp:"pad",side:"—",refs:S.tps.map((t)=>t.id),cost:0.01,mpn:"— (pad pe PCB)"});return rows;
 }
 function renderBOM(){
  const rows=bomRows();let tot=0;
- $("bom").innerHTML='<table><tr><th>#</th><th>Referințe</th><th>Cant.</th><th>Valoare</th><th>Footprint</th><th>Față</th><th>Preț unitar €</th><th>Total €</th></tr>'+rows.map((r,i)=>{const t=r.cost*r.refs.length;tot+=t;return '<tr class="'+(r.refs.includes(sel)?"hl":"")+'"><td>'+(i+1)+'</td><td>'+r.refs.join(", ")+'</td><td>'+r.refs.length+'</td><td>'+esc(r.val)+'</td><td>'+r.fp+'</td><td>'+r.side+'</td><td>'+fmt(r.cost)+'</td><td>'+fmt(t)+'</td></tr>';}).join("")+'<tr><td colspan="7"><b>Total</b></td><td><b>'+fmt(tot)+'</b></td></tr></table><p class="mut">J1, J2 și găurile de montaj fac parte din placa de bază și nu sunt în acest BOM.</p>';
+ $("bom").innerHTML='<table><tr><th>#</th><th>Referințe</th><th>Cant.</th><th>Valoare</th><th>Footprint</th><th>Producător</th><th>MPN</th><th>DNP</th><th>Față</th><th>Preț unitar €</th><th>Total €</th></tr>'+rows.map((r,i)=>{const t=r.cost*r.refs.length;tot+=t;return '<tr class="'+(r.refs.includes(sel)?"hl":"")+'"><td>'+(i+1)+'</td><td>'+r.refs.join(", ")+'</td><td>'+r.refs.length+'</td><td>'+esc(r.val)+'</td><td>'+r.fp+'</td><td>generic</td><td class="mono">'+esc(r.mpn)+'</td><td>nu</td><td>'+r.side+'</td><td>'+fmt(r.cost)+'</td><td>'+fmt(t)+'</td></tr>';}).join("")+'<tr><td colspan="10"><b>Total</b></td><td><b>'+fmt(tot)+'</b></td></tr></table><p class="mut">J1, J2 și găurile de montaj fac parte din placa de bază și nu sunt în acest BOM. Producătorul și MPN-ul sunt generice: într-un BOM real, fiecare rând are codul exact al producătorului, iar DNP marchează piesele nemontate.</p>';
  $("netlist").innerHTML='<table><tr><th>Net</th><th>Pini</th><th>Stare</th><th>TP</th></tr>'+NET.groups.filter((g)=>g.pins.length>1).map((g)=>'<tr><td>'+(g.name||"–")+'</td><td>'+g.pins.map((p)=>p.ref+"."+pinName(p.ref,p.pin)).join(", ")+'</td><td>'+(g.short?'<span class="err">scurtcircuit</span>':netComplete(g.name)?'<span class="okt">complet</span>':'<span class="warn">incomplet</span>')+'</td><td>'+S.tps.filter((t)=>t.net===g.name).map((t)=>t.id).join(", ")+'</td></tr>').join("")+'</table>';
 }
 /* ================= report ================= */
@@ -743,7 +770,7 @@ document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLow
  else if(e.key==="r"||e.key==="R"){const p=S.parts.find((q)=>q.ref===sel);if(!p)return;const onSch=$("t-sch").classList.contains("on");if(onSch){if(npins(p)===2)p.srot=p.srot?0:1;}else p.rot=p.rot?0:1;all();}
 });
 $("just").oninput=(e)=>{S.just=e.target.value;save();};
-$("csv").onclick=()=>{const rows=bomRows();const t="Referinte;Cantitate;Valoare;Footprint;Fata;Pret unitar;Total\n"+rows.map((r)=>[r.refs.join(" "),r.refs.length,r.val,r.fp,r.side,r.cost,(r.cost*r.refs.length).toFixed(2)].join(";")).join("\n");dl("BOM_"+S.v+".csv",t,"text/csv");};
+$("csv").onclick=()=>{const rows=bomRows();const t="Referinte;Cantitate;Valoare;Footprint;Producator;MPN;DNP;Fata;Pret unitar;Total\n"+rows.map((r)=>[r.refs.join(" "),r.refs.length,r.val,r.fp,"generic",r.mpn,"nu",r.side,r.cost,(r.cost*r.refs.length).toFixed(2)].join(";")).join("\n");dl("BOM_"+S.v+".csv",t,"text/csv");};
 $("dl").onclick=()=>dl("Raport_PCB_"+S.v+".html",reportHTML(),"text/html");
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 try{const w=JSON.parse(localStorage.getItem("pcbdft_who")||"[]");$("name").value=w[0]||"";$("grp").value=w[1]||"";}catch(e){}
