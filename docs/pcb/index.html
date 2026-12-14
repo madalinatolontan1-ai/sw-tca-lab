@@ -135,8 +135,9 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
     </div>
     <div>
       <div class="card">
-        <div class="toolbar"><span class="mut" id="schHint">Clic pe un pin, apoi pe alt pin, ca să-i legi.</span><span style="flex:1"></span><button class="btn" id="schDel">Șterge selecția</button><button class="btn" id="schRot">Rotește</button></div>
+        <div class="toolbar"><span class="mut" id="schHint">Clic pe un pin, apoi pe alt pin, ca să-i legi.</span><span style="flex:1"></span><button class="btn" id="schDel">Șterge selecția</button><button class="btn" id="schRot">Rotește</button><button class="btn" data-zoom="sch" data-f="1.4" title="Zoom in">＋</button><button class="btn" data-zoom="sch" data-f="0.714" title="Zoom out">−</button><button class="btn" data-zoom="sch" data-f="0" title="Toată schema">100%</button></div>
         <svg id="sch" viewBox="0 0 240 150"></svg>
+        <div class="mut" style="margin-top:6px">Zoom: rotița mouse-ului sau ＋ / −. Când e mărit, tragi de o zonă goală ca să te miști.</div>
       </div>
       <div class="card"><h3>Selecția</h3><div id="schSel" class="mut">Nimic selectat.</div></div>
     </div>
@@ -163,6 +164,7 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
           <select id="tpSide"><option value="T">TP pe TOP</option><option value="B">TP pe BOTTOM</option></select>
           <button class="btn" id="aoiB">AOI BOTTOM: nu</button>
           <span style="flex:1"></span>
+          <button class="btn" data-zoom="pcb" data-f="1.4" title="Zoom in">＋</button><button class="btn" data-zoom="pcb" data-f="0.714" title="Zoom out">−</button><button class="btn" data-zoom="pcb" data-f="0" title="Toată placa">100%</button>
           <button class="btn" id="view">Vedere: TOP</button>
         </div>
         <svg id="pcb" viewBox="0 0 110 70"></svg>
@@ -384,8 +386,24 @@ function schPins(ref){
  return p.srot?[{key:ref+":1",x:p.sx,y:p.sy-7.5},{key:ref+":2",x:p.sx,y:p.sy+7.5}]:[{key:ref+":1",x:p.sx-7.5,y:p.sy},{key:ref+":2",x:p.sx+7.5,y:p.sy}];
 }
 function pinXY(key){const ref=key.split(":")[0];return schPins(ref).find((q)=>q.key===key);}
+/* zoom and pan: wheel or +/− zoom around the pointer, drag on an empty area pans */
+const ZOOM={sch:{base:[0,0,240,150],vb:null},pcb:{base:[-2,-2,104,64],vb:null}};
+let pan=null;
+const vbOf=(id)=>ZOOM[id].vb||ZOOM[id].base;
+function applyVB(id){$(id).setAttribute("viewBox",vbOf(id).map((v)=>v.toFixed(3)).join(" "));}
+function rawPt(id,e){const svg=$(id);const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());}
+function zoomAt(id,f,cx,cy){
+ const z=ZOOM[id],b=z.base,vb=vbOf(id).slice();
+ if(!f){z.vb=null;applyVB(id);return;}
+ let nw=Math.max(b[2]/8,Math.min(b[2],vb[2]/f));const k=nw/vb[2];const nh=vb[3]*k;
+ if(cx==null){cx=vb[0]+vb[2]/2;cy=vb[1]+vb[3]/2;}
+ let nx=cx-(cx-vb[0])*k,ny=cy-(cy-vb[1])*k;
+ nx=Math.max(b[0],Math.min(b[0]+b[2]-nw,nx));ny=Math.max(b[1],Math.min(b[1]+b[3]-nh,ny));
+ z.vb=nw>=b[2]-1e-6?null:[nx,ny,nw,nh];applyVB(id);
+}
+function startPan(id,e){if(!ZOOM[id].vb)return;pan={id:id,x:e.clientX,y:e.clientY,vb:ZOOM[id].vb.slice()};}
 function drawSch(){
- const svg=$("sch");let g='<rect x="0" y="0" width="240" height="150" fill="#fbfaf5"/>';
+ const svg=$("sch");applyVB("sch");let g='<rect x="0" y="0" width="240" height="150" fill="#fbfaf5"/>';
  for(let x=0;x<=240;x+=10)g+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="150" stroke="#eee" stroke-width="0.2"/>';
  for(let y=0;y<=150;y+=10)g+='<line x1="0" y1="'+y+'" x2="240" y2="'+y+'" stroke="#eee" stroke-width="0.2"/>';
  /* wires (L-shaped) */
@@ -473,7 +491,7 @@ function boardPads(){const out=[];["J1","J2"].forEach((r)=>connPads(r).forEach((
 function studentNets(){return [...new Set(NET.groups.filter((g)=>g.name&&g.pins.length>1).map((g)=>g.name))].sort();}
 const NETC={VDD:"#e05545",GND:"#8d99a6",TXD:"#d9a400",RXD:"#1f9fb3",TXD_MCU:"#c79a00",RXD_MCU:"#3fb5c8",CANH:"#d6409f",CANL:"#3a6fd8",RS:"#e8871e",SPLIT:"#9b6ef3",LEDA:"#c9b300"};
 function drawBoard(){
- const V=VAR[S.v];const svg=$("pcb");svg.setAttribute("viewBox","-2 -2 "+(V.w+4)+" "+(V.h+4));
+ const V=VAR[S.v];const svg=$("pcb");const nb=[-2,-2,V.w+4,V.h+4];if(ZOOM.pcb.base.join()!==nb.join()){ZOOM.pcb.base=nb;ZOOM.pcb.vb=null;}applyVB("pcb");
  const mir=(x)=>viewTop?x:V.w-x;const mx=(x,w)=>viewTop?x:V.w-x-w;
  let g='<defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="#E0A21B" stroke-width="0.4"/></pattern><pattern id="grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="0.15"/></pattern></defs>';
  g+='<rect x="0" y="0" width="'+V.w+'" height="'+V.h+'" rx="1.5" fill="var(--pcb)" stroke="#e6edf3" stroke-width="0.3"/><rect x="0" y="0" width="'+V.w+'" height="'+V.h+'" fill="url(#grid)"/>';
@@ -532,7 +550,7 @@ function bomCost(){return S.parts.reduce((a,p)=>a+p.cost,0)+S.tps.length*0.01;}
 function usedArea(){const V=VAR[S.v];const bc=boardConn(V);return S.parts.filter((p)=>p.x!=null).reduce((a,p)=>{const [w,h]=dims(p);return a+w*h;},0)+bc.J1.w*bc.J1.h+bc.J2.w*bc.J2.h;}
 function renderToPlace(){
  const un=S.parts.filter((p)=>p.x==null);
- $("toplace").innerHTML=un.length?un.map((p)=>'<button type="button" class="btn'+(placeArm===p.ref?" on":"")+'" data-place="'+p.ref+'">'+p.ref+' · '+esc(p.val)+'</button>').join(""):'<p class="okt">Toate piesele din schemă sunt pe placă.</p>'+(S.parts.length?"":'<p class="mut">Pune întâi piesele pe schemă.</p>');
+ $("toplace").innerHTML=un.length?un.map((p)=>'<button type="button" class="btn'+(placeArm===p.ref?" on":"")+'" data-place="'+p.ref+'">'+p.ref+' · '+esc(p.val)+'</button>').join(""):(S.parts.length?'<p class="okt">Toate piesele din schemă sunt pe placă.</p>':'<p class="mut">Pune întâi piesele pe schemă.</p>');
 }
 function renderMeters(){
  const V=VAR[S.v];const cost=bomCost(),area=usedArea(),tot=V.w*V.h-V.res[2]*V.res[3];
@@ -646,7 +664,7 @@ sch.addEventListener("pointerdown",(e)=>{
   pending=null;$("schHint").textContent="Clic pe un pin, apoi pe alt pin, ca să-i legi.";all();return;}
  if(wire){sel="w"+wire.dataset.wire;pending=null;all();return;}
  if(part){sel=part.dataset.part;const p=S.parts.find((q)=>q.ref===sel);drag={sch:true,p:p,dx:x-p.sx,dy:y-p.sy};pending=null;all();return;}
- sel=null;pending=null;all();
+ sel=null;pending=null;startPan("sch",e);all();
 });
 sch.addEventListener("pointermove",(e)=>{if(!drag||!drag.sch)return;const [x,y]=schPt(e);drag.p.sx=Math.max(16,Math.min(224,snap(x-drag.dx,2.5)));drag.p.sy=Math.max(14,Math.min(136,snap(y-drag.dy,2.5)));drawSch();});
 $("schDel").onclick=delSel;$("schRot").onclick=()=>{const p=S.parts.find((q)=>q.ref===sel);if(p&&npins(p)===2){p.srot=p.srot?0:1;all();}};
@@ -664,12 +682,17 @@ pcb.addEventListener("pointerdown",(e)=>{
  const [x,y]=svgPt(e);
  if(placeArm){const p=S.parts.find((q)=>q.ref===placeArm);if(p){const [w,h]=dims(p);p.x=snap(x-w/2,0.5);p.y=snap(y-h/2,0.5);if(VAR[S.v].topOnly)p.top=true;sel=p.ref;}placeArm=null;$("hint").textContent="Piesa e pe placă. Trage-o unde vrei.";all();return;}
  if(tool==="tp"){const n=S.tps.length?Math.max(...S.tps.map((t)=>+t.id.slice(2)))+1:1;S.tps.push({id:"TP"+n,net:$("tpNet").value,d:+$("tpDia").value,side:$("tpSide").value,x:snap(x,0.25),y:snap(y,0.25)});all();return;}
- const g=e.target.closest("[data-ref],[data-tp]");if(!g){sel=null;all();return;}
+ const g=e.target.closest("[data-ref],[data-tp]");if(!g){sel=null;startPan("pcb",e);all();return;}
  sel=g.dataset.ref||g.dataset.tp;const p=S.parts.find((q)=>q.ref===sel)||S.tps.find((q)=>q.id===sel);
  if(p)drag={sch:false,p:p,dx:x-p.x,dy:y-p.y,g:p.ref?0.5:0.25};all();
 });
 pcb.addEventListener("pointermove",(e)=>{if(!drag||drag.sch)return;const [x,y]=svgPt(e);drag.p.x=snap(x-drag.dx,drag.g);drag.p.y=snap(y-drag.dy,drag.g);drawBoard();});
-window.addEventListener("pointerup",()=>{if(drag){drag=null;all();}});
+window.addEventListener("pointerup",()=>{pan=null;if(drag){drag=null;all();}});
+window.addEventListener("pointermove",(e)=>{if(!pan)return;const svg=$(pan.id);const r=svg.getBoundingClientRect();const z=ZOOM[pan.id],b=z.base;
+ const sx=pan.vb[2]/r.width,sy=pan.vb[3]/r.height;let nx=pan.vb[0]-(e.clientX-pan.x)*sx,ny=pan.vb[1]-(e.clientY-pan.y)*sy;
+ nx=Math.max(b[0],Math.min(b[0]+b[2]-pan.vb[2],nx));ny=Math.max(b[1],Math.min(b[1]+b[3]-pan.vb[3],ny));z.vb=[nx,ny,pan.vb[2],pan.vb[3]];applyVB(pan.id);});
+["sch","pcb"].forEach((id)=>$(id).addEventListener("wheel",(e)=>{e.preventDefault();const q=rawPt(id,e);zoomAt(id,e.deltaY<0?1.2:1/1.2,q.x,q.y);},{passive:false}));
+document.querySelectorAll("[data-zoom]").forEach((b)=>b.onclick=()=>zoomAt(b.dataset.zoom,+b.dataset.f));
 pcb.addEventListener("dblclick",(e)=>{const g=e.target.closest("[data-ref]");if(!g)return;const p=S.parts.find((q)=>q.ref===g.dataset.ref);if(p){p.top=!p.top;all();}});
 document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea"||tag==="select")return;
  if(e.key==="Delete"||e.key==="Backspace"){if(sel){e.preventDefault();delSel();}}
