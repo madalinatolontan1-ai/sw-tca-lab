@@ -233,3 +233,6 @@ const CHAIN_TXT = [
   "Filtrul trimite defectul confirmat la managerul de alarme. Din manager pleacă două săgeți: una spre reacție, una spre raportare.",
   "Unele blocuri din paletă nu au ce căuta într-un lanț de diagnoză."
 ];
+
+/* 15.12: simplified lab: 2 alarms per block, no distractor faults from other blocks */
+["a3","t3","d3","m2","ax","px","tx","dx","mx","cx"].forEach((k)=>{delete FAULTS[k];});
