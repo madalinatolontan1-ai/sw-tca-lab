@@ -193,6 +193,7 @@ svg.cv .nx:hover circle{fill:var(--bad-bg);stroke:var(--bad)}svg.cv .nx:hover te
 svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 .info{height:38px;line-height:22px;margin:6px 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info b{margin-right:4px}
+table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space:nowrap;font-weight:600}table.prov td.code{white-space:nowrap}
 .rel{font-size:15px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
 .rel ul{margin:4px 0 0 18px;padding:0}.rel li{margin:0 0 4px}
 </style>
@@ -217,7 +218,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 <section id="t-start">
   <div class="card" style="max-width:1050px">
     <h3>Ce faci în acest laborator</h3>
-    <p>Produsul e real: actuatorul RET al unei antene de stație de bază. Un motor mișcă defazorul și schimbă tilt-ul antenei; stația de bază îl comandă pe magistrala AISG. Valorile vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s.</p>
+    <p>Produsul e real: actuatorul RET al unei antene de stație de bază. Un motor mișcă defazorul și schimbă tilt-ul antenei; stația de bază îl comandă pe magistrala AISG. Datele produsului vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s. Celelalte valori din alarme sunt tipice, alese pentru laborator; la fiecare alarmă, în tabul 3, „De unde vin valorile” spune sursa fiecăreia.</p>
     <p>Echipamentele de telecomunicații își supraveghează singure funcționarea. Când un monitor găsește un defect, echipamentul ridică o <b>alarmă</b>, cu un cod, o severitate și o cauză probabilă, o raportează stației de bază și o șterge când defectul dispare. Lanțul pe care îl construiești:</p>
     <p class="code" style="background:var(--code-bg);padding:8px 10px;border-radius:6px">Semnal → (Condiționare + ADC) → Monitor (comparator cu prag sau analizator de semnătură) → Filtru → Manager de alarme → Reacție și Raportare</p>
     <ol>
@@ -307,7 +308,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215g"></script>
+<script src="faults.js?v=20261215h"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -498,7 +499,7 @@ function renderBD(){if(!S.prod.nodes.length){$("bd").innerHTML='<p class="mut">C
  if(!b||!VB().includes(b)){$("catT").textContent="Alarme posibile";$("cat").innerHTML='<p class="mut">Dă clic pe un bloc albastru din schema ta. Blocurile variantei tale: '+VB().map((x)=>"„"+BLOCKS[x].t+"”").join(" și ")+'.</p>';}
  else if(!placed(b)){$("catT").textContent=BLOCKS[b].t;$("cat").innerHTML='<p class="mut">Pune întâi blocul „'+esc(BLOCKS[b].t)+'” pe schema produsului (tabul 1).</p>';}
  else{$("catT").textContent="Alarme posibile pentru blocul „"+BLOCKS[b].t+"”";
-  $("cat").innerHTML='<p style="margin:0 0 8px">'+(function(){const all=catalog(b),n=all.filter((k)=>S.sel[k]).length;return n===all.length?'<span class="g-ok">Ai bifat '+n+' din '+all.length+' defecte ale blocului.</span> '+(VB().every((x)=>catalog(x).every((k)=>S.sel[k]))?'Gata: treci la tabul 3.':'Fă la fel și la celălalt bloc.'):'<span class="g-acc">Ai bifat '+n+' din '+all.length+' defecte ale blocului.</span> Bifează-le pe toate: fiecare devine o alarmă.';})()+'</p>'+catalog(b).map((k)=>{const F=FAULTS[k];return '<label class="'+(S.sel[k]?"on":"")+'"><input type="checkbox" data-k="'+k+'"'+(S.sel[k]?" checked":"")+'><span>'+esc(F.t)+'<small>'+almName(F)+' · cod AISG '+esc(F.aisg)+'</small></span></label>';}).join("");}
+  $("cat").innerHTML='<p style="margin:0 0 8px">'+(function(){const all=catalog(b),n=all.filter((k)=>S.sel[k]).length;return n===all.length?'<span class="g-ok">Ai bifat '+n+' din '+all.length+' defecte ale blocului.</span> '+(VB().every((x)=>catalog(x).every((k)=>S.sel[k]))?'Gata: treci la tabul 3.':'Fă la fel și la celălalt bloc.'):'<span class="g-acc">Ai bifat '+n+' din '+all.length+' defecte ale blocului.</span> Bifează-le pe toate: fiecare devine o alarmă.';})()+'</p>'+catalog(b).map((k)=>{const F=FAULTS[k];return '<label class="'+(S.sel[k]?"on":"")+'"><input type="checkbox" data-k="'+k+'"'+(S.sel[k]?" checked":"")+'><span>'+esc(F.t)+'<small>'+almName(F)+' · cod AISG '+esc(F.aisg)+'</small></span></label>';}).join("")+'<p class="mut" style="margin:8px 0 0;font-size:13px">ID-ul alarmei: numerotarea laboratorului (prima cifră e blocul). Codul AISG: 3GPP TS 37.466, Anexa A. Sursa fiecărei valori e în tabul 3, la „De unde vin valorile”.</p>';}
  const sel=selected();$("mine").innerHTML=sel.length?'<table><tr><th>Bloc</th><th>Alarmă</th><th>Defect</th></tr>'+sel.map((k)=>{const F=FAULTS[k];return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td class="code">'+almName(F)+'</td><td>'+esc(F.t)+'</td></tr>';}).join("")+'</table><p class="mut">Construiește și configurează lanțurile în tabul 3.</p>':'<p class="mut">Nicio alarmă aleasă încă.</p>';}
 function todo(k){const F=FAULTS[k],c=cfgOf(k),L=[];const ck=S.chainChk[chT(k)];
  if(!(ck&&ck.at===JSON.stringify(chainOf(k))&&!ck.errs.length))L.push("lanțul (a)");
@@ -512,15 +513,20 @@ function demoNote(){const n=$("demoNote");if(n)n.style.display=S&&S.demoFilled?"
 function renderCfgList(){demoNote();const sel=selected();if(sel.length&&!sel.includes(S.cur))S.cur=sel[0];
  $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+almName(F)+' · '+dtcStatus(k)+'</small></button>';}).join(""):'<p class="mut">Alege întâi alarme pe blocuri (tabul 2).</p>';
  $("demoBox").innerHTML=VAR[S.v].demo?'<button class="btn" id="demoSol" style="width:100%">Completează soluția (doar demo)</button>':'';}
+function provBox(k){const F=FAULTS[k];if(typeof PROV==="undefined")return "";const rows=[["ID-ul alarmei",String(F.aid),PROV_COMMON.id],["Codul AISG",F.aisg,PROV_COMMON.aisg],["Cauza probabilă",F.pc,PROV_COMMON.pc]].concat(PROV[k]||[]);
+ return '<details class="rel" id="provBox"'+(S.provClosed?'':' open')+'><summary><b>De unde vin valorile</b> <span class="mut">(clic ca să ascunzi sau să afișezi)</span></summary><table class="prov"><tr><th>Ce</th><th>Valoare</th><th>De unde vine</th></tr>'+rows.map((r)=>'<tr><td>'+esc(r[0])+'</td><td class="code">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join("")+'</table></details>';}
 function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Nicio alarmă selectată.</p>';return;}
  const F=FAULTS[k];
  let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+almName(F)+' · cod AISG '+esc(F.aisg)+'</span></h3>';
  if(F.kind==="x"){h+='<p>Ai ales această alarmă pentru blocul „'+esc(BLOCKS[F.b].t)+'”. Gândește-te unde apare de fapt defectul: în ce bloc e semnalul care se modifică? Testul îți spune dacă alegerea e corectă.</p>'+TESTBTN+'<div id="verd"></div>';$("cfg").innerHTML=h;$("testOne").onclick=doTest;renderVerd();return;}
  h+='<p style="margin:4px 0 8px">'+esc(F.d)+'</p>';
+ if(F.kind==="an"){const lim=(F.spec||[]),u=" "+F.u;h+='<ul class="mut" style="margin:0 0 4px 18px;padding:0"><li>Domeniul permis de specificație: '+(lim[0]==null?"până la "+fmtV(F,lim[1]):lim[1]==null?"de la "+fmtV(F,lim[0]):fmtV(F,lim[0])+" … "+fmtV(F,lim[1]))+'</li><li>Valoarea la defect: '+(F.ramp?"crește fără limită":fmtV(F,F.f))+'</li></ul>';}
  h+=F.kind==="an"?'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>':'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li><li>Când sunt folosite datele: '+esc(F.utxt)+'</li><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Cost: '+esc(F.ctxt)+'</li></ul>';
+ h+=provBox(k);
  h+='<div class="subtabs"><button class="btn'+(S.sub!=="cfg"&&S.sub!=="test"?" on":"")+'" data-sub="ch">a · Construiește lanțul</button><button class="btn'+(S.sub==="cfg"?" on":"")+'" data-sub="cfg">b · Configurează monitorul și reacția</button><button class="btn'+(S.sub==="test"?" on":"")+'" data-sub="test">c · Testează</button></div><div id="subBody"></div>';
  $("cfg").innerHTML=h;
  $("cfg").querySelectorAll("[data-sub]").forEach((b)=>b.onclick=()=>{S.sub=b.dataset.sub;save();renderCfg();});
+ if($("provBox"))$("provBox").ontoggle=()=>{S.provClosed=!$("provBox").open;save();};
  if(S.sub==="cfg")renderCfgBody(k);else if(S.sub==="test")renderTestBody();else renderChainBody(k);
  renderVerd();}
 function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);const same=selected().filter((x)=>chT(x)===chT(k));
@@ -671,7 +677,7 @@ $("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;if(!confirm("
   const req=chainReq(F);const seq=["SRC"];req.forEach(([a,b])=>{if(!seq.includes(b)&&b!=="REA"&&b!=="REP")seq.push(b);});
   const pos=[[10,40],[230,40],[450,40],[670,40],[670,150]];const nodes=seq.map((id,i)=>({id:id,x:pos[i][0],y:pos[i][1]}));
   const last=nodes[nodes.length-1];nodes.push({id:"REA",x:450,y:last.y===40?150:150},{id:"REP",x:670,y:last.y===40?150:240});
-  S.chain[chT(k)]={nodes:nodes,edges:req.map((r)=>[r[0],r[1]])};}));all();};
+  S.chain[chT(k)]={nodes:nodes,edges:req.map((r)=>[r[0],r[1]])};S.chainChk[chT(k)]={at:JSON.stringify(S.chain[chT(k)]),errs:[]};}));all();};
 
 $("run").onclick=()=>{S.runCfg=JSON.parse(JSON.stringify(snap()));S.runs++;S.runAt=new Date().toLocaleString("ro-RO");all();};
 $("just").oninput=(e)=>{S.just=e.target.value;save();};
