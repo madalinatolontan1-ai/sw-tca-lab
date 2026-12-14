@@ -307,7 +307,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215c"></script>
+<script src="faults.js?v=20261215d"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -323,6 +323,8 @@ function shuffled(a,seed){const r=rng(seed),b=a.slice();for(let i=b.length-1;i>0
 const worst=(...g)=>g.includes("bad")?"bad":g.includes("acc")?"acc":"ok";
 const fmtMs=(ms)=>ms>=1000?String(+(ms/1000).toFixed(ms%1000?1:0)).replace(".",",")+" s":ms+" ms";
 const fmtV=(F,v)=>String(F.st<0.1?(+v).toFixed(2):F.st<1?(+v).toFixed(1):Math.round(v)).replace(".",",")+" "+F.u;
+const oneIn=(p)=>{const v=Math.round(1/p);if(v>=1e9){const x=v/1e9;return Math.abs(x-1)<0.05?"1 miliard":(x.toFixed(1).replace(".",",").replace(",0",""))+" miliarde";}return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00a0");};
+const errOf=(p)=>{const v=Math.round(1/p),r=v%100;return oneIn(p)+((v>=1e9||r===0&&v>=100||r>=20)?" de erori":" erori");};
 const fmtP=(p)=>{const e=Math.floor(Math.log10(p));const m=p/Math.pow(10,e);return (m.toFixed(1).replace(".",","))+"·10"+String(e).replace("-","⁻").replace(/\d/g,(d)=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);};
 const almName=(F)=>"Alarma "+F.aid;
 const realFaults=(b)=>Object.keys(FAULTS).filter((k)=>FAULTS[k].b===b&&FAULTS[k].kind!=="x");
@@ -534,7 +536,9 @@ function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
    '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
    '<p class="mut" style="margin:0">Alarma se ridică când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. În grafice: banda verde = domeniul permis de specificație, linia roșie punctată = pragul, zona portocalie = durata filtrului.</p>'+
    '<div class="plots"><div><h3 style="margin:12px 0 4px">Funcționare normală, cu perturbație</h3><div id="plA">'+plotSVG(F,c,"A")+'</div></div><div><h3 style="margin:12px 0 4px">Defect injectat</h3><div id="plB">'+plotSVG(F,c,"B")+'</div></div></div>';}
- else{h+='<div class="fld" style="margin-top:4px"><label for="sn">Lungimea semnăturii (registrul analizorului)</label><select id="sn" data-f="n"><option value="">— alege —</option>'+[4,8,16,32].map((n)=>'<option value="'+n+'"'+(String(c.n)===String(n)?" selected":"")+'>'+CRC[n].name+' · aliasing ≈ '+fmtP(Math.pow(2,-n))+'</option>').join("")+'</select></div>'+
+ else{h+='<div class="fld" style="margin-top:4px"><label for="sn">Lungimea semnăturii (registrul analizorului)</label>'+
+   '<div class="mut" style="margin:0 0 6px">Datele greșite pot da, din întâmplare, <b>aceeași semnătură</b> ca datele bune; atunci eroarea trece nedetectată (<i>aliasing</i>). Un registru de <i>n</i> biți are 2<sup>n</sup> semnături posibile, deci asta se întâmplă cam la <b>1 din 2<sup>n</sup></b> erori. Cu cât registrul e mai lung, cu atât mai rar. <b>Cerința aici: cel mult 1 din '+errOf(F.req)+' ('+fmtP(F.req).replace(/^1,0·/,"")+').</b></div>'+
+   '<select id="sn" data-f="n"><option value="">— alege —</option>'+[4,8,16,32].map((n)=>'<option value="'+n+'"'+(String(c.n)===String(n)?" selected":"")+'>'+CRC[n].name+' · trece nedetectată ≈ 1 din '+errOf(Math.pow(2,-n))+' ('+fmtP(Math.pow(2,-n))+')</option>').join("")+'</select></div>'+
    '<div class="fld"><label for="sm">Momentul verificării</label><select id="sm" data-f="mom"><option value="">— alege —</option>'+F.mom.map((m,i)=>'<option value="'+i+'"'+(String(c.mom)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div>'+
    '<div class="fld"><label for="sf">Filtrare (când devine alarmă)</label><select id="sf" data-f="fil"><option value="">— alege —</option>'+F.fil.map((m,i)=>'<option value="'+i+'"'+(String(c.fil)===String(i)?" selected":"")+'>'+esc(m[0])+'</option>').join("")+'</select></div><div id="sigw"></div>';}
  const ro=reactOpts(k);
@@ -555,7 +559,7 @@ function renderSig(k,c){const F=FAULTS[k],box=$("sigw");if(!box)return;const n=+
   '<div class="toolbar"><button class="btn" id="e1">Injectează 1 bit greșit (aleator)</button><button class="btn" id="e2">2 biți greșiți la distanța de 15</button><button class="btn" id="e0">Șterge erorile</button></div>'+
   '<div class="sigrow">Semnătura de referință: <b>'+sigStr(ref,n)+'</b></div><div class="sigrow">Semnătura calculată:   <b>'+sigStr(cur,n)+'</b></div>';
  h+=!e.length?'<div class="verdict ok">Nicio eroare: semnăturile sunt egale, testul trece.</div>':ref!==cur?'<div class="verdict ok">Semnăturile diferă: testul pică, defectul e detectat ('+e.length+' bit'+(e.length>1?"i":"")+' greșit'+(e.length>1?"i":"")+').</div>':'<div class="verdict bad">Semnăturile sunt egale deși datele sunt greșite: aliasing, eroarea trece nedetectată.</div>';
- h+='<p class="mut">Cu '+CRC[n].name+' o eroare oarecare trece nedetectată cu probabilitatea ≈ '+fmtP(Math.pow(2,-n))+'. Cerința: '+esc(F.rtxt)+'.</p>';
+ h+='<p class="mut">Cu '+CRC[n].name+' cam 1 din '+errOf(Math.pow(2,-n))+' ('+fmtP(Math.pow(2,-n))+') dă aceeași semnătură și trece nedetectată. Cerința: cel mult 1 din '+errOf(F.req)+' ('+fmtP(F.req).replace(/^1,0·/,"")+'). Încearcă „2 biți greșiți la distanța de 15” cu CRC-4 ca să vezi un caz de aliasing.</p>';
  box.innerHTML=h;
  const set=(a)=>{S.err[k]=a;save();renderSig(k,c);};
  box.querySelectorAll("[data-bit]").forEach((b)=>b.onclick=()=>{const i=+b.dataset.bit;set(e.includes(i)?e.filter((x)=>x!==i):e.concat([i]));});
