@@ -277,7 +277,7 @@ svg.pl .mut{fill:var(--muted)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261214c"></script>
+<script src="faults.js?v=20261214d"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -308,7 +308,7 @@ const NW=160,NH=52,CV={};
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y];}
 function clip(A,B){const ax=A.x+NW/2,ay=A.y+NH/2,bx=B.x+NW/2,by=B.y+NH/2,dx=bx-ax,dy=by-ay;const t=(hw,hh)=>Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);const t1=t(NW/2,NH/2),t2=t(NW/2+3,NH/2+3);return [ax+dx*t1,ay+dy*t1,bx-dx*t2,by-dy*t2];}
 function svgCanvas(key){const c=CV[key],m=c.get();
- let g='<svg class="cv'+(c.ro?" ro":"")+'" viewBox="0 0 '+c.W+' '+c.H+'" role="img" aria-label="'+esc(c.label||"Schema bloc")+'"><defs><marker id="ar_'+key+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+ let g='<svg class="cv'+(c.ro?" ro":"")+'" viewBox="0 0 '+c.W+' '+c.H+'" role="img" aria-label="'+esc(c.label||"Schema bloc")+'"><defs><marker id="ar_'+key+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>'+(c.title?'<text x="8" y="10" style="font-size:11px;fill:var(--muted)">'+esc(c.title)+'</text>':'');
  m.edges.forEach((e,i)=>{const A=m.nodes.find((n)=>n.id===e[0]),B=m.nodes.find((n)=>n.id===e[1]);if(!A||!B)return;const p=clip(A,B);
   if(!c.ro)g+='<line class="edh" data-e="'+i+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'"/>';
   g+='<line class="ed'+(c.sel==="e"+i?" sel":"")+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar_'+key+')"/>';});
@@ -577,7 +577,7 @@ function newState(v){return {v:v,prod:{nodes:[],edges:[]},prodChk:null,prodN:0,s
 function save(){try{localStorage.setItem(KEY+S.v,JSON.stringify(S));localStorage.setItem(KEY+"last",S.v);localStorage.setItem("dtc_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
 function load(v){try{const x=JSON.parse(localStorage.getItem(KEY+v));if(x&&x.v===v&&x.prod)return x;}catch(e){}return newState(v);}
 function setupCanvases(){
- CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:420,label:"Schema produsului",empty:"Schema e goală: adaugă blocuri din paleta de deasupra.",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
+ CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:420,label:"Schema produsului",empty:"Schema e goală: adaugă blocuri din paleta de deasupra.",title:"Actuatorul RET = toate blocurile, în afară de stația de bază",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
   hint:(t)=>{$("pHint").textContent=t;},changed:()=>{save();renderProd();renderBD();}});
  CV.prodv={box:"bd",W:760,H:420,ro:true,label:"Schema ta",get:()=>S.prod,defs:(id)=>BLOCKS[id],cls:(id)=>VB().includes(id)?(id===S.curB?"var cur":"var"):"",
   badge:(id)=>VB().includes(id)?badgeSVG(catalog(id).filter((k)=>S.sel[k]).length+" DTC"):"",onPick:(id)=>{S.curB=id;renderBD();save();}};
