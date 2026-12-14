@@ -222,10 +222,10 @@ svg.pl .mut{fill:var(--muted)}
   <div class="gridP">
     <div>
       <div class="card"><h3>Descrierea produsului</h3><p style="font-size:13.5px;margin:0" id="ptxt"></p></div>
-      <div class="card"><h3>Paleta de blocuri</h3><div class="mut" style="margin:0 0 6px">Clic pe un bloc ca să-l pui pe schemă, apoi trage-l unde vrei.</div><div id="ppal" class="pal"></div></div>
     </div>
     <div>
       <div class="card">
+        <h3 style="margin:0 0 4px">Paleta de blocuri</h3><div class="mut" style="margin:0 0 6px">Clic pe un bloc ca să-l pui pe schemă, apoi trage-l unde vrei. Nu toate blocurile fac parte din produs.</div><div id="ppal" class="pal"></div>
         <div class="toolbar"><button class="btn" id="pLink">Leagă blocuri</button><button class="btn" id="pDel">Șterge selecția</button><span class="mut" id="pHint">Selectează un bloc sau o săgeată ca s-o ștergi.</span><span style="flex:1"></span><button class="btn primary" id="pChk">Verifică schema</button></div>
         <div id="pcv"></div>
       </div>
@@ -277,11 +277,12 @@ svg.pl .mut{fill:var(--muted)}
   </div>
 </section>
 </div></main>
-<script src="faults.js"></script>
+<script src="faults.js?v=20261214c"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
 "use strict";
+if(typeof PROD_TXT==="undefined"){document.querySelector("main .wrap").insertAdjacentHTML("afterbegin",'<div class="stale" style="margin:10px 0">Pagina s-a încărcat pe jumătate (fișierul de date e vechi, din cache). Apasă Ctrl+F5 sau reîncarcă pagina.</div>');}
 const LAB="DTC",KEY="dtc3_";
 const $=(id)=>document.getElementById(id);
 const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -313,6 +314,7 @@ function svgCanvas(key){const c=CV[key],m=c.get();
   g+='<line class="ed'+(c.sel==="e"+i?" sel":"")+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" marker-end="url(#ar_'+key+')"/>';});
  m.nodes.forEach((n)=>{const d=c.defs(n.id);const cls=(c.cls?c.cls(n.id):"")+(c.sel===n.id?" sel":"")+(c.from===n.id?" from":"");
   g+='<g data-n="'+n.id+'" transform="translate('+n.x+','+n.y+')"><title>'+esc(d.t+(d.s?": "+d.s:""))+'</title><rect class="nd '+cls+'" width="'+NW+'" height="'+NH+'" rx="6"/><text class="nt" x="'+NW/2+'" y="21" text-anchor="middle">'+esc(d.t)+'</text><text class="ns" x="'+NW/2+'" y="38" text-anchor="middle">'+esc(d.s||"")+'</text>'+(c.badge?c.badge(n.id):"")+'</g>';});
+ if(!m.nodes.length&&c.empty)g+='<text x="'+c.W/2+'" y="'+c.H/2+'" text-anchor="middle" style="font-size:15px;fill:var(--muted)">'+esc(c.empty)+'</text>';
  return g+'</svg>';}
 function badgeSVG(lab,cl){const bw=lab.length*7+14;return '<rect class="badge '+(cl||"")+'" x="'+(NW-bw-4)+'" y="-10" width="'+bw+'" height="20" rx="10"/><text class="badget" x="'+(NW-4-bw/2)+'" y="4" text-anchor="middle">'+lab+'</text>';}
 function cvDraw(key){const c=CV[key];const box=$(c.box);if(!box)return;box.innerHTML=svgCanvas(key);const svg=box.querySelector("svg");
@@ -575,7 +577,7 @@ function newState(v){return {v:v,prod:{nodes:[],edges:[]},prodChk:null,prodN:0,s
 function save(){try{localStorage.setItem(KEY+S.v,JSON.stringify(S));localStorage.setItem(KEY+"last",S.v);localStorage.setItem("dtc_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
 function load(v){try{const x=JSON.parse(localStorage.getItem(KEY+v));if(x&&x.v===v&&x.prod)return x;}catch(e){}return newState(v);}
 function setupCanvases(){
- CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:420,label:"Schema produsului",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
+ CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:420,label:"Schema produsului",empty:"Schema e goală: adaugă blocuri din paleta de deasupra.",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
   hint:(t)=>{$("pHint").textContent=t;},changed:()=>{save();renderProd();renderBD();}});
  CV.prodv={box:"bd",W:760,H:420,ro:true,label:"Schema ta",get:()=>S.prod,defs:(id)=>BLOCKS[id],cls:(id)=>VB().includes(id)?(id===S.curB?"var cur":"var"):"",
   badge:(id)=>VB().includes(id)?badgeSVG(catalog(id).filter((k)=>S.sel[k]).length+" DTC"):"",onPick:(id)=>{S.curB=id;renderBD();save();}};
