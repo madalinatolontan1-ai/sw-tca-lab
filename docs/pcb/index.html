@@ -281,6 +281,9 @@ const BLOCK_OF={CAN:"XCVR",DEC:"DEC",TERM:"TERM",SPLIT:"TERM",NOTERM:"TERM",RXF:
 /* fixed connectors: schematic position and board position depend on the variant */
 const IMPLICIT_LABELS={"J1:1":"VDD","J1:4":"GND","J2:1":"CANH","J2:2":"CANL","J2:3":"GND"};
 const LABELS=[["VDD","alimentare 5 V"],["GND","masă"],["CANH","bus CAN_H"],["CANL","bus CAN_L"],["TXD","TXD, partea transceiverului"],["TXD_MCU","TXD, partea MCU (J1)"],["RXD","RXD, partea transceiverului"],["RXD_MCU","RXD, partea MCU (J1)"],["RS","pinul RS"],["SPLIT","punctul median al terminației split"],["LEDA","anodul LED-ului"]];
+const NET_TXT={VDD:"VDD",GND:"GND",CANH:"CAN_H",CANL:"CAN_L",SPLIT:"mijlocul split (SPLIT)",LEDA:"anodul LED-ului (LEDA)",RXD:"RXD transceiver",RXD_MCU:"RXD spre MCU (J1)",TXD:"TXD transceiver",TXD_MCU:"TXD de la MCU (J1)",RS:"pinul RS"};
+function roleShort(p){const n=p.exp.map((x)=>x==="CANH"?"CAN_H":x==="CANL"?"CAN_L":x);return p.kind==="LED"?"A "+n[0]+" · K "+n[1]:n[0]+" ↔ "+n[1];}
+function roleOf(p){const n=p.exp.map((x)=>NET_TXT[x]||x);if(p.kind==="LED")return "A → "+n[0]+", K → "+n[1];return n[0]+" ↔ "+n[1];}
 const CONN_DEF={J1:{nets:["VDD","TXD*","RXD*","GND"],names:["VDD","TXD","RXD","GND"],sx:18,sy:75,side:"R",label:"Conector MCU"},
                 J2:{nets:["CANH","CANL","GND"],names:["CAN_H","CAN_L","GND"],sx:222,sy:75,side:"L",label:"Bus CAN"}};
 
@@ -330,6 +333,14 @@ function computeNets(){
  Object.keys(S.labels).forEach((k)=>{if(par[k]===undefined)delete S.labels[k];});
  const lab=Object.assign({},IMPLICIT_LABELS,S.labels);const firstOf={};
  Object.keys(lab).forEach((k)=>{const n=lab[k];if(firstOf[n]===undefined)firstOf[n]=k;else par[f(k)]=f(firstOf[n]);});
+ /* resistors and capacitors have no polarity: if a part is wired the other way round, swap what its pins must carry */
+ const pk={};pins.forEach((p)=>pk[p.key]=p);
+ const mates=(k)=>pins.filter((q)=>q.key!==k&&f(q.key)===f(k));
+ S.parts.filter((p)=>(p.kind==="R"||p.kind==="C")&&p.exp[0]!==p.exp[1]).forEach((p)=>{
+  const a=pk[p.ref+":1"],b=pk[p.ref+":2"];const ea=a.exp,eb=b.exp;
+  const score=(k,e)=>mates(k).filter((q)=>q.exp===e).length;
+  if(score(a.key,eb)+score(b.key,ea)>score(a.key,ea)+score(b.key,eb)){a.exp=eb;b.exp=ea;}
+ });
  const groups={};pins.forEach((p)=>{const r=f(p.key);(groups[r]=groups[r]||[]).push(p);});
  const exp={};pins.forEach((p)=>{if(p.exp)(exp[p.exp]=exp[p.exp]||[]).push(p.key);});
  const byKey={};let mixed=0;
@@ -379,7 +390,7 @@ function addBlock(block,opt,x,y){
  opt.parts.forEach((d,i)=>{
   const [pre,kind,val,fp,cost,nets,role]=d;
   S.parts.push({ref:nextRef(pre),kind:kind,val:val,fp:fp,fpOk:fp,cost:cost,exp:nets.slice(),role:role,block:block,opt:opt.id,ok:opt.ok,
-   sx:snap(x+i*(kind==="SOIC"||kind==="DIP"?0:20),2.5),sy:snap(y,2.5),srot:0,x:null,y:null,rot:0,top:true});
+   sx:snap(x,2.5),sy:snap(Math.max(14,Math.min(y,138-(opt.parts.length-1)*18))+i*18,2.5),srot:0,x:null,y:null,rot:0,top:true});
  });
 }
 function autoWire(block){
@@ -447,7 +458,7 @@ function drawSch(){
    else if(p.kind==="C") body+='<rect x="'+(p.sx-1.6)+'" y="'+(p.sy-3)+'" width="3.2" height="6" fill="'+(hl?"#E6EBFB":"#fbfaf5")+'" stroke="none"/><line x1="'+(p.sx-0.8)+'" y1="'+(p.sy-3)+'" x2="'+(p.sx-0.8)+'" y2="'+(p.sy+3)+'" stroke="'+st+'" stroke-width="0.55"/><line x1="'+(p.sx+0.8)+'" y1="'+(p.sy-3)+'" x2="'+(p.sx+0.8)+'" y2="'+(p.sy+3)+'" stroke="'+st+'" stroke-width="0.55"/>';
    else body+='<polygon points="'+(p.sx-2.5)+','+(p.sy-2.5)+' '+(p.sx-2.5)+','+(p.sy+2.5)+' '+(p.sx+2)+','+p.sy+'" fill="'+(hl?"#E6EBFB":"#fff")+'" stroke="'+st+'" stroke-width="0.45"/><line x1="'+(p.sx+2)+'" y1="'+(p.sy-2.5)+'" x2="'+(p.sx+2)+'" y2="'+(p.sy+2.5)+'" stroke="'+st+'" stroke-width="0.5"/>';
    body+='<rect x="'+(p.sx-5)+'" y="'+(p.sy-3.5)+'" width="10" height="7" fill="transparent"/>';
-   g+='<g data-part="'+p.ref+'" style="cursor:move"><g transform="'+tr+'">'+body+'</g><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?-1:-3.8))+'" font-size="2.6" font-weight="700">'+p.ref+'</text><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?2.5:5.8))+'" font-size="2.2">'+esc(p.val)+'</text>'+(p.kind==="LED"?'<text x="'+(v?p.sx-3:p.sx-7.5)+'" y="'+(v?p.sy-5:p.sy-1)+'" font-size="1.8" fill="#777">A</text>':'')+'</g>';
+   g+='<g data-part="'+p.ref+'" style="cursor:move"><g transform="'+tr+'">'+body+'</g><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?-1:-3.8))+'" font-size="2.6" font-weight="700">'+p.ref+'</text><text x="'+(p.sx+(v?2.5:-4))+'" y="'+(p.sy+(v?2.5:5.8))+'" font-size="2.2">'+esc(p.val)+'</text><text x="'+(p.sx+(v?2.5:-9))+'" y="'+(p.sy+(v?5.2:8.6))+'" font-size="1.9" fill="#6b7280">'+esc(roleShort(p))+'</text>'+(p.kind==="LED"?'<text x="'+(v?p.sx-3:p.sx-7.5)+'" y="'+(v?p.sy-5:p.sy-1)+'" font-size="1.8" fill="#777">A</text>':'')+'</g>';
   }
  });
  /* pins on top, clickable */
@@ -478,12 +489,13 @@ function renderERC(){
 function renderSchSel(){
  const box=$("schSel");
  if(pending){const [r,i]=pending.split(":");const cur=S.labels[pending]||IMPLICIT_LABELS[pending]||"";
-  box.innerHTML='<b>Pinul '+r+'.'+pinName(r,+i)+'</b>: clic pe alt pin ca să tragi un fir, sau dă-i o etichetă de net: <select id="lblSel">'+LABELS.map((l)=>'<option value="'+l[0]+'"'+(l[0]===cur?" selected":"")+'>'+l[0]+' · '+l[1]+'</option>').join("")+'</select> <button class="btn primary" id="lblSet">Pune eticheta</button>'+(S.labels[pending]?' <button class="btn" id="lblDel">Scoate eticheta</button>':'')+'<div class="mut" style="margin-top:4px">Pinii cu aceeași etichetă sunt în același net, ca și cum ar fi legați cu un fir. J1 și J2 au deja etichetele VDD, GND, CANH și CANL.</div>';
+  const pp=S.parts.find((x)=>x.ref===r);
+  box.innerHTML=(pp&&npins(pp)===2?'<div class="notice" style="margin-bottom:6px;font-size:12.5px"><b>'+pp.ref+'</b> ('+esc(LIB[pp.block].name)+') se leagă: <b>'+esc(roleOf(pp))+'</b>'+(pp.kind==="LED"?'. LED-ul are polaritate: A e pinul din stânga.':'. Orientarea nu contează.')+'</div>':'')+'<b>Pinul '+r+'.'+pinName(r,+i)+'</b>: clic pe alt pin ca să tragi un fir, sau dă-i o etichetă de net: <select id="lblSel">'+LABELS.map((l)=>'<option value="'+l[0]+'"'+(l[0]===cur?" selected":"")+'>'+l[0]+' · '+l[1]+'</option>').join("")+'</select> <button class="btn primary" id="lblSet">Pune eticheta</button>'+(S.labels[pending]?' <button class="btn" id="lblDel">Scoate eticheta</button>':'')+'<div class="mut" style="margin-top:4px">Pinii cu aceeași etichetă sunt în același net, ca și cum ar fi legați cu un fir. J1 și J2 au deja etichetele VDD, GND, CANH și CANL.</div>';
   $("lblSet").onclick=()=>{S.labels[pending]=$("lblSel").value;pending=null;all();};if($("lblDel"))$("lblDel").onclick=()=>{delete S.labels[pending];pending=null;all();};return;}
  if(sel&&sel[0]==="w"){const w=S.wires[+sel.slice(1)];if(w){const [a,i]=w.a.split(":"),[b,j]=w.b.split(":");box.innerHTML='Fir '+a+"."+pinName(a,+i)+' — '+b+"."+pinName(b,+j)+' · net '+(netOf(w.a)||"–")+' <button class="btn" id="wDel">Șterge firul</button>';$("wDel").onclick=delSel;return;}}
  const p=S.parts.find((q)=>q.ref===sel);
  if(!p){box.innerHTML='<span class="mut">Nimic selectat.</span>';return;}
- box.innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+esc(LIB[p.block].name)+'<br><span class="mut">Pini: '+p.exp.map((n,i)=>pinName(p.ref,i+1)+" → "+(netOf(p.ref+":"+(i+1))||"neconectat")).join(" · ")+'</span><br><button class="btn" id="pRot">Rotește</button> <button class="btn" id="pDel">Scoate blocul</button>';
+ box.innerHTML='<b>'+p.ref+'</b> · '+esc(p.val)+' · '+esc(LIB[p.block].name)+(npins(p)===2?'<br>Se leagă: <b>'+esc(roleOf(p))+'</b>'+(p.kind==="LED"?' (LED-ul are polaritate)':' (orientarea nu contează)'):'')+'<br><span class="mut">Pini: '+p.exp.map((n,i)=>pinName(p.ref,i+1)+" → "+(netOf(p.ref+":"+(i+1))||"neconectat")).join(" · ")+'</span><br><button class="btn" id="pRot">Rotește</button> <button class="btn" id="pDel">Scoate blocul</button>';
  $("pRot").onclick=()=>{if(npins(p)===2){p.srot=p.srot?0:1;all();}};$("pDel").onclick=()=>{removeBlock(p.block);sel=null;all();};
 }
 function delSel(){
