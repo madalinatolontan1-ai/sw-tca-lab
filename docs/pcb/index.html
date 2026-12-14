@@ -72,7 +72,7 @@ textarea{width:100%;min-height:70px}
 .blk b{font-size:13px}
 .meter{height:8px;background:var(--pn2);border-radius:4px;overflow:hidden;margin:3px 0 8px}.meter i{display:block;height:100%}
 .warn{color:var(--wa);font-size:12.5px;margin:2px 0}.err{color:var(--er);font-size:12.5px;margin:2px 0}.okt{color:var(--ok);font-size:12.5px}
-svg{display:block;width:100%;height:auto;background:var(--pcb-edge);border-radius:6px;user-select:none}
+svg{display:block;width:100%;height:auto;touch-action:none;background:var(--pcb-edge);border-radius:6px;user-select:none}
 #sch{background:#fbfaf5}
 #pcb{max-height:72vh;width:auto;max-width:100%;margin:0 auto}
 table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
@@ -505,7 +505,7 @@ $("tTP").onclick=()=>{tool="tp";armed=null;setTool();renderLib();$("hint").textC
 $("aoiB").onclick=()=>{S.aoiB=!S.aoiB;$("aoiB").textContent="AOI BOTTOM: "+(S.aoiB?"da":"nu");all();};
 $("view").onclick=()=>{viewTop=!viewTop;$("view").textContent="Vedere: "+(viewTop?"TOP":"BOTTOM");drawBoard();};
 const pcb=$("pcb");
-pcb.addEventListener("mousedown",(e)=>{
+pcb.addEventListener("pointerdown",(e)=>{
  const [x,y]=svgPt(e);
  if(tool==="place"&&armed){placeBlock(armed.block,armed.opt,x,y);tool="sel";armed=null;setTool();$("hint").textContent="Piesa a fost pusă. Trage-o unde vrei.";all();return;}
  if(tool==="tp"){const n=S.tps.length?Math.max(...S.tps.map((t)=>+t.id.slice(2)))+1:1;S.tps.push({id:"TP"+n,net:$("tpNet").value,d:+$("tpDia").value,side:$("tpSide").value,x:x,y:y});all();return;}
@@ -513,8 +513,8 @@ pcb.addEventListener("mousedown",(e)=>{
  sel=g.dataset.ref||g.dataset.tp;const p=S.parts.find((q)=>q.ref===sel)||S.tps.find((q)=>q.id===sel);
  if(p)drag={p:p,dx:x-p.x,dy:y-p.y};all();
 });
-pcb.addEventListener("mousemove",(e)=>{if(!drag)return;const [x,y]=svgPt(e);drag.p.x=Math.round((x-drag.dx)*4)/4;drag.p.y=Math.round((y-drag.dy)*4)/4;drawBoard();});
-window.addEventListener("mouseup",()=>{if(drag){drag=null;all();}});
+pcb.addEventListener("pointermove",(e)=>{if(!drag)return;const [x,y]=svgPt(e);drag.p.x=Math.round((x-drag.dx)*4)/4;drag.p.y=Math.round((y-drag.dy)*4)/4;drawBoard();});
+window.addEventListener("pointerup",()=>{if(drag){drag=null;all();}});
 pcb.addEventListener("dblclick",(e)=>{const g=e.target.closest("[data-ref]");if(!g)return;const p=S.parts.find((q)=>q.ref===g.dataset.ref);if(p){p.top=!p.top;all();}});
 $("sch").addEventListener("click",(e)=>{const g=e.target.closest("[data-ref]");if(g){sel=g.dataset.ref;all();}});
 $("just").oninput=(e)=>{S.just=e.target.value;save();};
