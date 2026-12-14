@@ -110,10 +110,11 @@ details summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <style>
-.grid3{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:12px}
+.grid3{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:12px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px}
 .gridP{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px}
-@media(max-width:1200px){.grid3,.grid2,.gridP{grid-template-columns:1fr}}
+.grid3b{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;gap:12px}
+@media(max-width:1200px){.grid3,.grid2,.gridP,.grid3b{grid-template-columns:1fr}}
 svg.cv{display:block;width:100%;height:auto;user-select:none;touch-action:none;background:var(--code-bg);border:1px solid var(--line);border-radius:8px}
 svg.cv text{font:12px var(--font-body);fill:var(--ink);pointer-events:none}
 svg.cv .nt{font:600 13px var(--font-display)}
@@ -235,7 +236,8 @@ svg.pl .mut{fill:var(--muted)}
 </section>
 
 <section id="t-bd">
-  <div class="grid2">
+  <div class="grid3b">
+    <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Alegi ce defecte trebuie să detecteze produsul. Fiecare defect bifat devine un DTC.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Pe schema ta, blocurile variantei sunt marcate cu albastru. Dă clic pe unul.</li><li style="margin:0 0 5px">În dreapta apare lista defectelor posibile ale blocului, fiecare cu codul DTC (de exemplu B1A20-16 = blocul + tipul defectului).</li><li style="margin:0 0 5px">Bifează defectele care apar în acest bloc. Unul dintre ele aparține altui bloc: gândește-te unde e semnalul care se modifică.</li><li style="margin:0 0 5px">Fă la fel și pentru al doilea bloc, apoi treci la tabul 3.</li></ul></div></div></div>
     <div class="card"><div class="toolbar"><h3 style="margin:0">Schema ta</h3><span class="mut">Blocurile cu contur albastru sunt ale variantei tale. Dă clic pe unul.</span></div><div id="bd"></div></div>
     <div>
       <div class="card"><h3 id="catT">DTC-uri posibile</h3><div id="cat" class="cat"></div></div>
@@ -246,16 +248,21 @@ svg.pl .mut{fill:var(--muted)}
 
 <section id="t-cfg">
   <div class="grid3">
-    <div><div class="card"><h3>DTC-uri</h3><div id="dlist" class="dl"></div><div id="demoBox"></div></div></div>
+    <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Pentru fiecare DTC construiești și reglezi lanțul prin care produsul detectează defectul.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">Alege un DTC din lista de mai jos.</li><li style="margin:0 0 5px"><b>a · Construiește lanțul</b> ca schemă bloc, din semnalul blocului până la manager DTC, reacție și raportare. „Verifică lanțul” îți arată ce lipsește.</li><li style="margin:0 0 5px"><b>b · Configurează</b>: pe semnale analogice pragul și filtrul, pe grafic; pe date digitale semnătura, momentul verificării și filtrarea; apoi reacția și ștergerea.</li><li style="margin:0 0 5px">„Testează DTC-ul” injectează defectul și perturbația normală și îți spune ce a mers.</li><li style="margin:0 0 5px">Repetă pentru toate DTC-urile, apoi treci la tabul 4.</li></ul></div></div><div class="card"><h3>DTC-uri</h3><div id="dlist" class="dl"></div><div id="demoBox"></div></div></div>
     <div><div class="card" id="cfg"></div></div>
     <div><div class="card"><h3>Test</h3><button class="btn primary" id="testOne" style="width:100%">Testează DTC-ul (injectează defectul)</button><div id="verd"></div></div></div>
   </div>
 </section>
 
 <section id="t-camp">
+ <div class="gridP">
+  <div><div class="card"><h3>Ce faci aici</h3><div style="font-size:13.5px"><p style="margin:0 0 6px">Verifici cât din produs acoperă DTC-urile tale.</p><ul style="margin:0 0 0 16px;padding:0"><li style="margin:0 0 5px">„Rulează campania de test” injectează, pe rând, toate defectele reale ale blocurilor tale, inclusiv pe cele pentru care nu ai definit DTC.</li><li style="margin:0 0 5px">Acoperirea pe bloc (de exemplu 2/3) arată câte defecte reale sunt diagnosticate corect.</li><li style="margin:0 0 5px">Tabelul arată, pe fiecare defect, ce a mers și ce nu; ține mouse-ul pe un simbol pentru explicație.</li><li style="margin:0 0 5px">Corectează în tabul 2 sau 3 și rulează din nou. Numărul de rulări intră în raport.</li></ul></div></div></div>
+  <div>
   <div class="card"><div class="toolbar"><button class="btn primary" id="run">Rulează campania de test</button><span class="mut" id="runInfo"></span></div><div id="stale"></div><div id="cov"></div></div>
   <div class="card"><h3>Acoperirea pe schema ta</h3><div id="bd2" style="max-width:900px"></div></div>
   <div class="card"><h3>Rezultatele pe DTC</h3><div id="restab"></div></div>
+  </div>
+ </div>
 </section>
 
 <section id="t-list">
