@@ -6,7 +6,7 @@
 
 /* product blocks; x,y = position in the reference layout (used by the demo); x:true = not part of the product */
 const BLOCKS = {
-  ALIM:{t:"Alimentare",s:"DC 10–30 V → 3,3 V",x:560,y:120, an:true},
+  ALIM:{t:"Alimentare",s:"10–30 V din cablu → 3,3 V",x:560,y:120, an:true},
   POS: {t:"Senzor poziție",s:"potențiometru pe defazor",x:200,y:20, an:true},
   TEMP:{t:"Senzor temperatură",s:"NTC lângă driver",x:380,y:20, an:true},
   COND:{t:"Condiționare semnal",s:"filtru RC, divizor → ADC",x:290,y:120,fixed:true},
@@ -14,20 +14,20 @@ const BLOCKS = {
   MEM: {t:"Memorie",s:"Flash, EEPROM, RAM",x:20,y:220,an:false},
   DRV: {t:"Driver motor + motor",s:"punte H, motor DC",x:560,y:20,an:true},
   COM: {t:"Comunicație AISG",s:"RS-485, cadre HDLC",x:290,y:330,an:false},
-  BS:  {t:"Stația de bază → OSS",s:"citește DTC-urile, alarme",x:560,y:330,fixed:true},
+  BS:  {t:"Stația de bază",s:"DC + date pe cablul AISG",x:560,y:330,fixed:true},
   ACU: {t:"Acumulator",s:"baterie de rezervă",no:true,why:"RET-ul nu are baterie: se alimentează pe cablul AISG."},
   LCD: {t:"Afișaj LCD",s:"starea dispozitivului",no:true,why:"Un dispozitiv montat pe stâlp nu are afișaj; starea se citește de la distanță."}
 };
 /* product description given to the student, and the reference links: [from, to, undirected, message when missing] */
 /* product description: one line per relation, so every link can be read from the text */
 const PROD_TXT = ["Schema pe care o construiești este actuatorul RET: toate blocurile, în afară de stația de bază, sunt părți ale lui. O săgeată arată sensul în care merg energia, un semnal sau datele de la un bloc la altul.",
-  "Stația de bază alimentează actuatorul pe cablul AISG (10–30 V). Blocul de alimentare face din această tensiune 3,3 V pentru microcontroler.",
+  "Cablul AISG care vine de la stația de bază are fire separate pentru tensiunea de alimentare (10–30 V DC) și pentru date (RS-485). Actuatorul nu are altă sursă de energie: stația de bază îl alimentează pe acest cablu, iar blocul de alimentare face din tensiune 3,3 V pentru microcontroler.",
   "Stația de bază și actuatorul schimbă comenzi și răspunsuri prin blocul de comunicație AISG (RS-485, cadre HDLC), care le duce la microcontroler și înapoi.",
   "Microcontrolerul comandă driverul motorului; motorul mișcă defazorul, iar mecanica e inclusă în blocul driverului.",
   "Poziția defazorului e măsurată de un potențiometru (senzorul de poziție), iar temperatura driverului de un NTC (senzorul de temperatură).",
   "Semnalele analogice ale celor doi senzori trec printr-un bloc de condiționare (filtru RC, divizor, protecție) înainte să ajungă la ADC-ul microcontrolerului.",
   "Microcontrolerul își citește programul, tabelul de calibrare și configurarea din memorie (Flash, EEPROM).",
-  "Stația de bază trimite mai departe alarmele și DTC-urile la OSS."];
+  "Stația de bază citește DTC-urile și le trimite mai departe ca alarme la sistemul de management (OSS); OSS-ul nu e pe schemă."];
 const PROD_REQ = [["BS","ALIM",false,"Blocul de alimentare nu primește energie de nicăieri."],["ALIM","MCU",false,"Electronica de comandă nu e alimentată."],["POS","COND",false,"Semnalul senzorului de poziție nu ajunge la µC pe calea descrisă."],["TEMP","COND",false,"Semnalul senzorului de temperatură nu ajunge la µC pe calea descrisă."],
   ["COND","MCU",false,"Semnalele condiționate nu ajung la blocul care le citește."],["MCU","DRV",false,"Comanda motorului nu pleacă de la blocul care o calculează."],["MEM","MCU",true,"Memoria nu e legată de blocul care o folosește."],
   ["MCU","COM",true,"Comenzile AISG nu ajung la blocul care le execută."],["COM","BS",true,"Comunicația nu are cu cine comunica."]];
