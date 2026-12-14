@@ -175,7 +175,6 @@ svg.pl .mut{fill:var(--muted)}
     </div>
     <form class="student" id="studentForm" autocomplete="off" onsubmit="return false">
       <div class="field"><label class="label" for="name">Nume și prenume</label><input id="name" class="w-name"></div>
-      <div class="field"><label class="label" for="grp">Grupa</label><input id="grp" class="w-small"></div>
       <div class="field"><label class="label" for="variant">Varianta</label><select id="variant"></select></div>
       <button class="btn primary" id="load" type="button">Încarcă varianta</button>
       <button class="btn" id="resetAll" type="button" title="Șterge schemele, alegerile și raportul variantei curente">Începe de la zero</button>
@@ -573,7 +572,7 @@ function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}
   if(!S.runCfg||!S.runCfg.sel[k])return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="6" class="bad">fără DTC</td></tr>';const r=evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[k]);
   return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td>'+(r.done?r.checks.map((x)=>'<td class="'+x[1]+'">'+({ok:"corect",acc:"acceptabil",bad:"greșit",na:"—"})[x[1]]+'</td>').join(""):'<td colspan="6">incomplet</td>')+'</tr>';}).join("");
  return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Raport DTC '+esc(S.v)+'</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1D7F54}.acc{color:#9A6514}.bad{color:#B83434}</style></head><body>'+
- '<h1>Raport DTC Lab · varianta '+esc(S.v)+'</h1><p>Grupa: '+esc($("grp").value)+' · blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
+ '<h1>Raport DTC Lab · varianta '+esc(S.v)+'</h1><p>Blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
  '<h2>Schema produsului</h2><p>'+(pc.ok?'Corectă.':'Probleme: '+pc.errs.map(esc).join(" "))+' Verificări: '+(S.prodN||0)+'.</p><p>Blocuri: '+S.prod.nodes.map((n)=>esc(BLOCKS[n.id].t)).join(", ")+'</p><p>Legături: '+S.prod.edges.map((e)=>esc(BLOCKS[e[0]].t)+" → "+esc(BLOCKS[e[1]].t)).join("; ")+'</p>'+
  '<p><b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor '+C.pct+'%; DTC-uri pe blocul greșit: '+C.x.length+'.'+(staleRun()?' (DTC-urile au fost modificate după ultima rulare.)':'')+'</p>'+
  '<h2>Campania de test</h2><table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'</tr>'+rows+'</table>'+
@@ -583,7 +582,7 @@ function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}
  '<script type="application/json" id="data">'+JSON.stringify(S).replace(/</g,"\\u003c")+'<\/script></body></html>';}
 /* ================= state ================= */
 function newState(v){return {v:v,prod:{nodes:[],edges:[]},prodChk:null,prodN:0,sel:{},cfg:{},chain:{},chainChk:{},chainN:0,err:{},tested:{},ntest:{},curB:VAR[v].b[0],cur:null,sub:"ch",just:"",q2:"",resid:{},runs:0,runCfg:null,runAt:""};}
-function save(){try{localStorage.setItem(KEY+S.v,JSON.stringify(S));localStorage.setItem(KEY+"last",S.v);localStorage.setItem("dtc_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
+function save(){try{localStorage.setItem(KEY+S.v,JSON.stringify(S));localStorage.setItem(KEY+"last",S.v);localStorage.setItem("dtc_who",JSON.stringify([$("name").value]));}catch(e){}}
 function load(v){try{const x=JSON.parse(localStorage.getItem(KEY+v));if(x&&x.v===v&&x.prod)return x;}catch(e){}return newState(v);}
 function setupCanvases(){
  CV.prod=Object.assign(CV.prod||{},{box:"pcv",W:760,H:420,label:"Schema produsului",empty:"Schema e goală: adaugă blocuri din paleta de deasupra.",title:"Actuatorul RET = toate blocurile, în afară de stația de bază",get:()=>S.prod,set:(m)=>{S.prod=m;},defs:(id)=>BLOCKS[id],
@@ -630,7 +629,7 @@ $("just").oninput=(e)=>{S.just=e.target.value;save();};
 $("q2").oninput=(e)=>{S.q2=e.target.value;save();};
 function mountSend(){if(!window.LabReport)return;
  window.LabReport.mount($("sendBox"),{lab:LAB,lang:"ro",demo:!!VAR[S.v].demo,getPayload:()=>{const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[]};const pc=prodCheck();
-  return {name:$("name").value,group:$("grp").value,variant:S.v,summary:"schema "+(pc.ok?"corecta":pc.errs.length+" probleme")+"; diagnosticate corect "+C.ok+"/"+C.n+"; scor "+C.pct+"%; bloc gresit "+C.x.length+"; rulari "+S.runs+(staleRun()?"; modificat dupa ultima rulare":""),html:reportHTML(),text:JSON.stringify(S)};}});}
+  return {name:$("name").value,group:"",variant:S.v,summary:"schema "+(pc.ok?"corecta":pc.errs.length+" probleme")+"; diagnosticate corect "+C.ok+"/"+C.n+"; scor "+C.pct+"%; bloc gresit "+C.x.length+"; rulari "+S.runs+(staleRun()?"; modificat dupa ultima rulare":""),html:reportHTML(),text:JSON.stringify(S)};}});}
 function setVariant(v){S=load(v);$("variant").value=v;["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].sel=null;CV[k].from=null;CV[k].link=false;}});all();mountSend();}
 $("load").onclick=()=>setVariant($("variant").value);
 $("variant").onchange=()=>setVariant($("variant").value);
@@ -643,8 +642,8 @@ $("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'
  dl("Lista_DTC_"+S.v+".csv","\ufeff"+t,"text/csv");};
 $("dl").onclick=()=>dl("Raport_DTC_"+S.v+".html",reportHTML(),"text/html");
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-try{const w=JSON.parse(localStorage.getItem("dtc_who")||"[]");$("name").value=w[0]||"";$("grp").value=w[1]||"";}catch(e){}
-$("name").oninput=$("grp").oninput=()=>save();
+try{const w=JSON.parse(localStorage.getItem("dtc_who")||"[]");$("name").value=w[0]||"";}catch(e){}
+$("name").oninput=()=>save();
 setupCanvases();
 let last="D0";try{last=localStorage.getItem(KEY+"last")||"D0";}catch(e){}
 setVariant(VAR[last]?last:"D0");
