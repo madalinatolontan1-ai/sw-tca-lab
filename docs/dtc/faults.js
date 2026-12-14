@@ -194,3 +194,40 @@ const VAR = {
   D5:{b:["TEMP","DRV"]},
   D6:{b:["POS","MEM"]}
 };
+
+/* what each block does: shown when the mouse is over a block (palette or diagram) */
+const PDEF = {
+  ALIM:"Primește tensiunea de alimentare (10–30 V) și face din ea 3,3 V pentru electronică.",
+  POS:"Potențiometru montat pe defazor: dă o tensiune proporțională cu poziția (tilt-ul).",
+  TEMP:"NTC montat lângă driver: dă o tensiune care depinde de temperatură.",
+  COND:"Filtru RC, divizor și protecție: pregătește semnalele analogice ale senzorilor pentru ADC-ul microcontrolerului.",
+  MCU:"Citește semnalele, rulează programul, monitoarele și managerul DTC; comandă driverul motorului.",
+  MEM:"Flash (programul), EEPROM (calibrare, configurare) și RAM (date de lucru), folosite de microcontroler.",
+  DRV:"Punte H și motor DC: mișcă defazorul la comanda microcontrolerului.",
+  COM:"Transceiver RS-485 și protocolul HDLC: duce comenzile și răspunsurile pe cablul AISG.",
+  BS:"Stația de bază: alimentează actuatorul pe cablul AISG, îi trimite comenzi și îi citește DTC-urile.",
+  ACU:"Baterie care ar alimenta dispozitivul fără cablu.",
+  LCD:"Ecran care afișează local starea dispozitivului."
+};
+const CHDEF = {
+  SRC:"Semnalul blocului: ce se măsoară sau se citește din blocul defect. De aici pornește lanțul.",
+  ADC:"Primește semnalul analogic (tensiune, curent, temperatură), îl filtrează și îl transformă într-un număr. Dă mai departe: valoarea numerică.",
+  SIG:"Primește un flux de date digitale (memorie, cadre) și îl compresează cu un LFSR/CRC într-o semnătură scurtă. Dă mai departe: semnătura.",
+  CMP:"Primește o valoare sau o semnătură și o compară cu pragul sau cu semnătura de referință. Dă mai departe, la fiecare verificare: «defect» sau «în regulă».",
+  FIL:"Primește rezultatele comparatorului și confirmă defectul doar dacă durează sau se repetă destul, ca o perturbație scurtă să nu dea DTC. Dă mai departe: defectul confirmat.",
+  DEM:"Primește defectul confirmat și memorează codul DTC și starea lui. De aici pleacă reacția și raportarea.",
+  REA:"Primește decizia managerului DTC și duce produsul într-o stare sigură (de exemplu oprește motorul).",
+  REP:"Primește DTC-ul de la manager și îl trimite stației de bază.",
+  PRBS:"Produce o secvență pseudoaleatoare de test (ca la măsurarea BER).",
+  AMP:"Mărește puterea unui semnal."
+};
+/* how the chain is put together, one line per relation */
+const CHAIN_TXT = [
+  "Lanțul pornește din semnalul blocului defect și se termină cu reacția și raportarea. Săgeata arată în ce sens merge informația.",
+  "Un semnal analogic (tensiune, curent, temperatură) trebuie întâi condiționat și convertit în număr; abia apoi poate fi comparat cu un prag.",
+  "O mărime numărată direct în software (impulsuri, timp de la ultimul răspuns) e deja un număr: merge direct la comparator.",
+  "Datele digitale (memorie, cadre) nu se compară bit cu bit: întâi se compresează într-o semnătură, apoi semnătura se compară cu cea de referință.",
+  "Rezultatul comparatorului trece prin filtru, ca o perturbație scurtă să nu devină DTC.",
+  "Filtrul trimite defectul confirmat la managerul DTC. Din manager pleacă două săgeți: una spre reacție, una spre raportare.",
+  "Unele blocuri din paletă nu au ce căuta într-un lanț de diagnoză."
+];
