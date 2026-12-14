@@ -116,7 +116,7 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
     <h3>Ce faci în acest laborator</h3>
     <p>Scenariul: produsul se fabrică deja; un client nou vrea același nod CAN, cu câteva cerințe diferite. Tu proiectezi placa, în ordinea din industrie: schema, apoi layout-ul, apoi testabilitatea.</p>
     <ol>
-      <li><b>Schema.</b> Citești cerințele variantei. Alegi blocurile din bibliotecă (cel mult 5 opțiuni pe bloc) și le pui pe schemă. Legi pinii: clic pe un pin, apoi clic pe alt pin. Verificarea electrică (ERC) îți arată netele incomplete, scurtcircuitele și pinii neconectați.</li>
+      <li><b>Schema.</b> Citești cerințele variantei. Alegi blocurile din bibliotecă (cel mult 5 opțiuni pe bloc) și le pui pe schemă. Sub opțiunile fiecărui bloc ai aplicația tipică din foaia de catalog: ea spune ce se leagă de ce. Când pui transceiverul, legăturile lui de bază spre J1 și J2 se fac automat, pentru că produsul există deja. Legi pinii cu fire (clic pe un pin, apoi pe altul) sau cu etichete de net (clic pe un pin, apoi alegi netul). Verificarea electrică (ERC) îți arată netele incomplete, scurtcircuitele și pinii neconectați.</li>
       <li><b>Layout.</b> Piesele din schema ta apar în lista „De plasat”. Le pui pe placă (TOP sau BOTTOM) și alegi footprint-ul. Liniile punctate arată conexiunile din schema ta; un net devine traseu de cupru când e complet și corect.</li>
       <li><b>Puncte de test.</b> Pui TP-uri pe nete pentru ICT. Reguli: diametru ≥ 0,9 mm (recomandat 1,0 mm), distanță între centre ≥ 2,54 mm, distanță până la corpul unei piese ≥ 1 mm.</li>
       <li><b>Detecție.</b> Pentru fiecare mod de defectare al pieselor tale vezi D la AOI, AXI, ICT și FT, D minim și AP (AIAG-VDA), cu regulile din HW TCA. Un TP pe toate netele unei piese scade D-ul ICT.</li>
@@ -219,33 +219,33 @@ const IC_PINS=["TXD","VSS","VDD","RXD","VREF","CANL","CANH","RS"];
 /* library: part = [prefix, kind, value, footprint, cost €, expected nets per pin, role] */
 const XN=["TXD","GND","VDD","RXD",null,"CANL","CANH","RS"];
 const LIB={
- XCVR:{name:"Transceiver CAN",short:"Transceiver",opts:[
+ XCVR:{name:"Transceiver CAN",short:"Transceiver",note:"Pinii: TXD (1) ← MCU, VSS (2) → GND, VDD (3) → 5 V, RXD (4) → MCU, VREF (5) neconectat, CANL (6) și CANH (7) → bus, RS (8) → GND pentru viteză maximă sau printr-un rezistor pentru pantă controlată. Produsul există deja: la plasare, legăturile de bază spre J1 și J2 se fac automat.",opts:[
   {id:"x1",label:"Transceiver CAN 5 V, SOIC-8",ok:true,parts:[["U","SOIC","Transceiver CAN 5 V","SOIC-8",0.95,XN,"xcvr"]]},
   {id:"x2",label:"Transceiver CAN 5 V, DIP-8 (THT)",ok:true,parts:[["U","DIP","Transceiver CAN 5 V","DIP-8",1.25,XN,"xcvr"]]},
   {id:"x3",label:"Transceiver RS-485, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver RS-485","SOIC-8",0.70,XN,"xcvr"]]},
   {id:"x4",label:"Transceiver CAN 3,3 V, SOIC-8",ok:false,parts:[["U","SOIC","Transceiver CAN 3,3 V","SOIC-8",0.90,XN,"xcvr"]]}]},
- DEC:{name:"Decuplare VDD",short:"Decuplare",opts:[
+ DEC:{name:"Decuplare VDD",short:"Decuplare",note:"Un condensator între VDD și GND. Pe placă îl pui cât mai aproape de pinul VDD (3) al transceiverului.",opts:[
   {id:"d1",label:"C 100 nF / 16 V",ok:true,parts:[["C","C","100 nF 16 V","0603",0.02,["VDD","GND"],"dec"]]},
   {id:"d2",label:"C 100 pF / 16 V",ok:false,parts:[["C","C","100 pF 16 V","0603",0.02,["VDD","GND"],"dec"]]},
   {id:"d3",label:"C 100 nF / 4 V",ok:false,parts:[["C","C","100 nF 4 V","0603",0.02,["VDD","GND"],"dec"]]}]},
- TERM:{name:"Terminația bus-ului",short:"Terminație",opts:[
+ TERM:{name:"Terminația bus-ului",short:"Terminație",note:"Simplă: un rezistor între CAN_H și CAN_L. Split: un R între CAN_H și punctul median (netul SPLIT), un R între SPLIT și CAN_L și un C între SPLIT și GND. Un nod de la mijlocul bus-ului nu are terminație.",opts:[
   {id:"m1",label:"R 120 Ω (terminație simplă)",ok:true,kind:"single",parts:[["R","R","120 Ω","0805",0.01,["CANH","CANL"],"term"]]},
   {id:"m2",label:"Split: 2 × R 60 Ω + C 4,7 nF",ok:true,kind:"split",parts:[["R","R","60 Ω","0805",0.01,["CANH","SPLIT"],"term"],["R","R","60 Ω","0805",0.01,["SPLIT","CANL"],"term"],["C","C","4,7 nF 50 V","0603",0.03,["SPLIT","GND"],"term"]]},
   {id:"m3",label:"R 60 Ω",ok:false,kind:"single",parts:[["R","R","60 Ω","0805",0.01,["CANH","CANL"],"term"]]},
   {id:"m4",label:"R 1,2 kΩ",ok:false,kind:"single",parts:[["R","R","1,2 kΩ","0805",0.01,["CANH","CANL"],"term"]]}]},
- RXF:{name:"Filtru RC pe RXD (C spre MCU)",short:"Filtru RXD",opts:[
+ RXF:{name:"Filtru RC pe RXD (C spre MCU)",short:"Filtru RXD",note:"R în serie pe RXD: un capăt la pinul RXD al transceiverului (netul RXD), celălalt la J1.RXD (netul RXD_MCU). C între RXD_MCU și GND. Legătura directă U.RXD–J1.RXD se scoate automat.",opts:[
   {id:"r1",label:"R 100 Ω + C 100 pF",ok:true,parts:[["R","R","100 Ω","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","100 pF 50 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]},
   {id:"r2",label:"R 10 kΩ + C 100 nF",ok:false,parts:[["R","R","10 kΩ","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","100 nF 16 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]},
   {id:"r3",label:"R 100 Ω + C 10 nF",ok:false,parts:[["R","R","100 Ω","0603",0.01,["RXD","RXD_MCU"],"rxf"],["C","C","10 nF 50 V","0603",0.02,["RXD_MCU","GND"],"rxf"]]}]},
- TXF:{name:"Filtru RC pe TXD (C spre transceiver)",short:"Filtru TXD",opts:[
+ TXF:{name:"Filtru RC pe TXD (C spre transceiver)",short:"Filtru TXD",note:"R în serie pe TXD: un capăt la J1.TXD (netul TXD_MCU), celălalt la pinul TXD al transceiverului (netul TXD). C între TXD și GND. Legătura directă J1.TXD–U.TXD se scoate automat.",opts:[
   {id:"f1",label:"R 100 Ω + C 100 pF",ok:true,parts:[["R","R","100 Ω","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","100 pF 50 V","0603",0.02,["TXD","GND"],"txf"]]},
   {id:"f2",label:"R 10 kΩ + C 100 nF",ok:false,parts:[["R","R","10 kΩ","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","100 nF 16 V","0603",0.02,["TXD","GND"],"txf"]]},
   {id:"f3",label:"R 100 Ω + C 10 nF",ok:false,parts:[["R","R","100 Ω","0603",0.01,["TXD_MCU","TXD"],"txf"],["C","C","10 nF 50 V","0603",0.02,["TXD","GND"],"txf"]]}]},
- LED:{name:"Indicator de alimentare",short:"LED",opts:[
+ LED:{name:"Indicator de alimentare",short:"LED",note:"Rezistorul în serie cu LED-ul, de la VDD la GND: VDD → R → anodul LED-ului (A, netul LEDA); catodul (K) → GND.",opts:[
   {id:"l1",label:"LED verde + R 1 kΩ",ok:true,parts:[["R","R","1 kΩ","0603",0.01,["VDD","LEDA"],"led"],["D","LED","LED verde","0805",0.04,["LEDA","GND"],"led"]]},
   {id:"l2",label:"LED verde + R 10 Ω",ok:false,parts:[["R","R","10 Ω","0603",0.01,["VDD","LEDA"],"led"],["D","LED","LED verde","0805",0.04,["LEDA","GND"],"led"]]},
   {id:"l3",label:"LED verde fără rezistor",ok:false,parts:[["D","LED","LED verde","0805",0.04,["VDD","GND"],"led"]]}]},
- RS:{name:"Controlul pantei (RS)",short:"RS",opts:[
+ RS:{name:"Controlul pantei (RS)",short:"RS",note:"Un rezistor între pinul RS (8) al transceiverului și GND. Legătura directă RS–GND se scoate automat.",opts:[
   {id:"s1",label:"R 10 kΩ RS–GND (pantă controlată)",ok:true,parts:[["R","R","10 kΩ","0603",0.01,["RS","GND"],"rs"]]},
   {id:"s2",label:"R 0 Ω RS–GND (viteză maximă)",ok:false,parts:[["R","R","0 Ω","0603",0.01,["RS","GND"],"rs"]]},
   {id:"s3",label:"R 1 MΩ RS–GND",ok:false,parts:[["R","R","1 MΩ","0603",0.01,["RS","GND"],"rs"]]}]}
@@ -279,6 +279,8 @@ const REQ_TXT={
 };
 const BLOCK_OF={CAN:"XCVR",DEC:"DEC",TERM:"TERM",SPLIT:"TERM",NOTERM:"TERM",RXF:"RXF",TXF:"TXF",LED:"LED",RS:"RS"};
 /* fixed connectors: schematic position and board position depend on the variant */
+const IMPLICIT_LABELS={"J1:1":"VDD","J1:4":"GND","J2:1":"CANH","J2:2":"CANL","J2:3":"GND"};
+const LABELS=[["VDD","alimentare 5 V"],["GND","masă"],["CANH","bus CAN_H"],["CANL","bus CAN_L"],["TXD","TXD, partea transceiverului"],["TXD_MCU","TXD, partea MCU (J1)"],["RXD","RXD, partea transceiverului"],["RXD_MCU","RXD, partea MCU (J1)"],["RS","pinul RS"],["SPLIT","punctul median al terminației split"],["LEDA","anodul LED-ului"]];
 const CONN_DEF={J1:{nets:["VDD","TXD*","RXD*","GND"],names:["VDD","TXD","RXD","GND"],sx:18,sy:75,side:"R",label:"Conector MCU"},
                 J2:{nets:["CANH","CANL","GND"],names:["CAN_H","CAN_L","GND"],sx:222,sy:75,side:"L",label:"Bus CAN"}};
 
@@ -288,7 +290,7 @@ const $=(id)=>document.getElementById(id);
 const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(x)=>x.toFixed(2).replace(".",",");
 const snap=(v,g)=>Math.round(v/g)*g;
-function newState(v){return {v:v,parts:[],wires:[],tps:[],aoiB:false,ft:{},resid:{},just:""};}
+function newState(v){return {v:v,parts:[],wires:[],tps:[],labels:{},hints:{},aoiB:false,ft:{},resid:{},just:""};}
 function boardConn(V){
  const W=V.w,H=V.h,vert=H>W;
  return {J1:vert?{x:W/2-5.1,y:2,w:10.2,h:2.6,horiz:true,n:4}:{x:2,y:H/2-5.1,w:2.6,h:10.2,n:4},
@@ -324,6 +326,10 @@ function computeNets(){
  const f=(k)=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k];}return k;};
  S.wires=S.wires.filter((w)=>par[w.a]!==undefined&&par[w.b]!==undefined);
  S.wires.forEach((w)=>{par[f(w.a)]=f(w.b);});
+ /* net labels: pins with the same label are one net; J1/J2 carry their own labels */
+ Object.keys(S.labels).forEach((k)=>{if(par[k]===undefined)delete S.labels[k];});
+ const lab=Object.assign({},IMPLICIT_LABELS,S.labels);const firstOf={};
+ Object.keys(lab).forEach((k)=>{const n=lab[k];if(firstOf[n]===undefined)firstOf[n]=k;else par[f(k)]=f(firstOf[n]);});
  const groups={};pins.forEach((p)=>{const r=f(p.key);(groups[r]=groups[r]||[]).push(p);});
  const exp={};pins.forEach((p)=>{if(p.exp)(exp[p.exp]=exp[p.exp]||[]).push(p.key);});
  const byKey={};let mixed=0;
@@ -375,6 +381,19 @@ function addBlock(block,opt,x,y){
   S.parts.push({ref:nextRef(pre),kind:kind,val:val,fp:fp,fpOk:fp,cost:cost,exp:nets.slice(),role:role,block:block,opt:opt.id,ok:opt.ok,
    sx:snap(x+i*(kind==="SOIC"||kind==="DIP"?0:20),2.5),sy:snap(y,2.5),srot:0,x:null,y:null,rot:0,top:true});
  });
+}
+function autoWire(block){
+ const same=(w,a,b)=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a);
+ const W=(a,b)=>{if(!S.wires.some((w)=>same(w,a,b)))S.wires.push({a:a,b:b,auto:true});};
+ const rm=(a,b)=>{const n=S.wires.length;S.wires=S.wires.filter((w)=>!same(w,a,b));return S.wires.length<n;};
+ const u=S.parts.find((p)=>p.block==="XCVR");if(!u)return "";const U=(i)=>u.ref+":"+i;
+ if(block==="XCVR"){W("J1:1",U(3));W("J1:4",U(2));W("J2:1",U(7));W("J2:2",U(6));W("J2:3",U(2));
+  if(!hasBlock("TXF"))W("J1:2",U(1));if(!hasBlock("RXF"))W("J1:3",U(4));if(!hasBlock("RS"))W(U(8),U(2));
+  return "Produsul există deja: legăturile de bază ale lui "+u.ref+" spre J1 și J2 au fost făcute automat. Leagă acum blocurile cerute de varianta ta.";}
+ if(block==="TXF"&&rm("J1:2",U(1)))return "Am scos legătura directă J1.TXD–"+u.ref+".TXD: filtrul se pune în serie.";
+ if(block==="RXF"&&rm("J1:3",U(4)))return "Am scos legătura directă J1.RXD–"+u.ref+".RXD: filtrul se pune în serie.";
+ if(block==="RS"&&rm(U(8),U(2)))return "Am scos legătura directă "+u.ref+".RS–GND: rezistorul RS o înlocuiește.";
+ return "";
 }
 function removeBlock(block){const refs=S.parts.filter((p)=>p.block===block).map((p)=>p.ref);removeParts(refs);}
 function removeParts(refs){S.parts=S.parts.filter((p)=>!refs.includes(p.ref));S.wires=S.wires.filter((w)=>!refs.includes(w.a.split(":")[0])&&!refs.includes(w.b.split(":")[0]));S.tps=S.tps;}
@@ -435,6 +454,9 @@ function drawSch(){
  const keys=Object.keys(CONN_DEF).concat(S.parts.map((p)=>p.ref));
  keys.forEach((r)=>schPins(r).forEach((q)=>{const ok=NET.pinOk[q.key];const used=S.wires.some((w)=>w.a===q.key||w.b===q.key);
   g+='<circle cx="'+q.x+'" cy="'+q.y+'" r="1.3" fill="'+(pending===q.key?"#E0A21B":used?(ok?"#1D7F54":"#37474f"):"#fff")+'" stroke="'+(pending===q.key?"#E0A21B":ok?"#1D7F54":"#c62828")+'" stroke-width="0.35" data-pin="'+q.key+'" style="cursor:crosshair"><title>'+r+"."+pinName(r,+q.key.split(":")[1])+'</title></circle>';}));
+ Object.keys(S.labels).forEach((k)=>{const q=pinXY(k);if(!q)return;const ref=k.split(":")[0];const p=S.parts.find((x)=>x.ref===ref);
+  const pn=+k.split(":")[1];const left=p&&((npins(p)===8&&pn<=4)||(npins(p)===2&&!p.srot&&pn===1));const tx=left?q.x-1.8:q.x+1.8,anchor=left?"end":"start";
+  g+='<text x="'+tx+'" y="'+(q.y-1.7)+'" font-size="2.3" font-weight="600" fill="#2443C4" text-anchor="'+anchor+'" pointer-events="none">'+(left?S.labels[k]+" ◂":"▸ "+S.labels[k])+'</text>';});
  svg.innerHTML=g;
 }
 function schPt(e){const svg=$("sch");const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y];}
@@ -443,13 +465,21 @@ function renderERC(){
  NET.groups.filter((g)=>g.short).forEach((g)=>out.push('<div class="err">Scurtcircuit: '+g.names.join(" cu ")+' ('+g.pins.map((p)=>p.ref+"."+pinName(p.ref,p.pin)).join(", ")+').</div>'));
  names.forEach((n)=>{const want=NET.exp[n];
   if(netComplete(n)){out.push('<div class="okt pinlist">✓ '+n+' ('+want.length+' pini)</div>');return;}
-  const miss=want.filter((k)=>!NET.pinOk[k]).map((k)=>{const [r,i]=k.split(":");return r+"."+pinName(r,+i);});
-  out.push('<div class="warn pinlist">• '+n+': de verificat '+miss.join(", ")+'</div>');});
+  /* hint: pins of this net that are not yet in the main group, and pins of other nets wrongly in it */
+  const nm=(k)=>{const [r,i]=k.split(":");return r+"."+pinName(r,+i);};
+  const ref=want.find((k)=>k[0]==="J")||want.reduce((a,k)=>NET.byKey[k].pins.length>NET.byKey[a].pins.length?k:a,want[0]);
+  const G=NET.byKey[ref].pins;const inG=new Set(G.map((q)=>q.key));
+  const missK=want.filter((k)=>!inG.has(k)),extra=G.filter((q)=>q.exp!==n).map((q)=>q.key);
+  const miss=missK.map((k)=>"leagă "+nm(k)).concat(extra.map((k)=>nm(k)+" nu are ce căuta aici"));
+  out.push('<div class="warn pinlist">• '+n+': incomplet sau legat greșit '+(S.hints[n]?'<br><span class="mut">Indiciu: '+(miss.length?miss.join("; "):"leagă pinii între ei")+'</span>':'<button type="button" class="btn" data-hint="'+n+'" style="font-size:11.5px;padding:1px 7px;margin-left:4px">Indiciu</button>')+'</div>');});
  NET.pins.filter((p)=>!p.exp&&!NET.pinOk[p.key]).forEach((p)=>out.push('<div class="err">'+p.ref+"."+pinName(p.ref,p.pin)+' trebuie să rămână neconectat.</div>'));
  $("erc").innerHTML=(out.length?out.join(""):'<div class="mut">Pune piese pe schemă.</div>')+'<p class="mut" style="margin-top:8px">Un net e corect când leagă exact pinii care trebuie să fie împreună. Verde: complet; galben: incomplet sau legat greșit; roșu: scurtcircuit.</p>';
 }
 function renderSchSel(){
  const box=$("schSel");
+ if(pending){const [r,i]=pending.split(":");const cur=S.labels[pending]||IMPLICIT_LABELS[pending]||"";
+  box.innerHTML='<b>Pinul '+r+'.'+pinName(r,+i)+'</b>: clic pe alt pin ca să tragi un fir, sau dă-i o etichetă de net: <select id="lblSel">'+LABELS.map((l)=>'<option value="'+l[0]+'"'+(l[0]===cur?" selected":"")+'>'+l[0]+' · '+l[1]+'</option>').join("")+'</select> <button class="btn primary" id="lblSet">Pune eticheta</button>'+(S.labels[pending]?' <button class="btn" id="lblDel">Scoate eticheta</button>':'')+'<div class="mut" style="margin-top:4px">Pinii cu aceeași etichetă sunt în același net, ca și cum ar fi legați cu un fir. J1 și J2 au deja etichetele VDD, GND, CANH și CANL.</div>';
+  $("lblSet").onclick=()=>{S.labels[pending]=$("lblSel").value;pending=null;all();};if($("lblDel"))$("lblDel").onclick=()=>{delete S.labels[pending];pending=null;all();};return;}
  if(sel&&sel[0]==="w"){const w=S.wires[+sel.slice(1)];if(w){const [a,i]=w.a.split(":"),[b,j]=w.b.split(":");box.innerHTML='Fir '+a+"."+pinName(a,+i)+' — '+b+"."+pinName(b,+j)+' · net '+(netOf(w.a)||"–")+' <button class="btn" id="wDel">Șterge firul</button>';$("wDel").onclick=delSel;return;}}
  const p=S.parts.find((q)=>q.ref===sel);
  if(!p){box.innerHTML='<span class="mut">Nimic selectat.</span>';return;}
@@ -467,7 +497,7 @@ function renderLib(){
  $("lib").innerHTML='<div class="libtabs">'+Object.keys(LIB).map((b)=>'<button type="button" class="btn'+(b===libTab?" on":"")+'" data-tab="'+b+'">'+LIB[b].short+(hasBlock(b)?" ✓":"")+'</button>').join("")+'</div>'+
   '<div class="blk"><b>'+esc(LIB[libTab].name)+'</b>'+LIB[libTab].opts.slice(0,5).map((o)=>{const c=o.parts.reduce((a,p)=>a+p[4],0);const on=schArmed&&schArmed.opt.id===o.id;const placed=S.parts.some((p)=>p.opt===o.id);
   return '<button type="button" class="btn opt'+(on?" on":"")+'" data-o="'+o.id+'">'+esc(o.label)+(placed?" ✓":"")+'<br><small>'+o.parts.map((p)=>p[0]+" "+p[3]).join(", ")+' · '+fmt(c)+' €</small></button>';}).join("")+
-  (hasBlock(libTab)?'<button type="button" class="btn opt" data-rm="'+libTab+'">Scoate blocul din schemă</button>':"")+'</div><p class="mut">Dacă alegi altă opțiune pentru un bloc deja pus, piesele își păstrează firele și poziția.</p>';
+  (hasBlock(libTab)?'<button type="button" class="btn opt" data-rm="'+libTab+'">Scoate blocul din schemă</button>':"")+'<div class="notice" style="margin-top:8px;font-size:12.5px"><b>Aplicația tipică (foaia de catalog):</b> '+esc(LIB[libTab].note)+'</div></div><p class="mut">Dacă alegi altă opțiune pentru un bloc deja pus, piesele își păstrează firele și poziția.</p>';
 }
 function renderReqs(){
  const V=VAR[S.v];$("vname").textContent=S.v;
@@ -604,7 +634,7 @@ function renderBOM(){
 /* ================= report ================= */
 function renderRep(){
  const V=VAR[S.v];const rq=V.req.map((r)=>reqStatus(r));const ck=layoutChecks();const M=modes();
- $("repsum").innerHTML='<p>Cerințe îndeplinite: <b>'+rq.filter((x)=>x.ok).length+' din '+rq.length+'</b> · cost '+fmt(bomCost())+' € · TP-uri valide '+S.tps.filter(tpValid).length+' din '+S.tps.length+' · erori '+ck.filter((c)=>c[0]==="err").length+' · avertismente '+ck.filter((c)=>c[0]==="warn").length+'</p>';
+ $("repsum").innerHTML='<p>Cerințe îndeplinite: <b>'+rq.filter((x)=>x.ok).length+' din '+rq.length+'</b> · cost '+fmt(bomCost())+' € · TP-uri valide '+S.tps.filter(tpValid).length+' din '+S.tps.length+' · erori '+ck.filter((c)=>c[0]==="err").length+' · avertismente '+ck.filter((c)=>c[0]==="warn").length+' · indicii cerute '+Object.keys(S.hints).length+'</p>';
  const hm=M.filter((m)=>m.ap!=="L");
  $("resid").innerHTML=hm.length?hm.map((m)=>'<div style="margin:4px 0"><span class="ap '+m.ap+'">'+m.ap+'</span> '+m.ref+' · '+(MODE_RO[m.mode]||m.mode)+' (D '+m.d+')<br><input data-res="'+m.key+'" style="width:100%" value="'+esc(S.resid[m.key]||"")+'" placeholder="De ce rămâne riscul sau ce acțiune propui"></div>').join(""):'<p class="okt">Toate modurile sunt L.</p>';
  document.querySelectorAll("[data-res]").forEach((i)=>i.oninput=(e)=>{S.resid[e.target.dataset.res]=e.target.value;save();});
@@ -624,7 +654,7 @@ function reportHTML(){
 }
 /* ================= persistence and wiring ================= */
 function save(){try{localStorage.setItem("pcbdft2_"+S.v,JSON.stringify(S));localStorage.setItem("pcbdft2_last",S.v);localStorage.setItem("pcbdft_who",JSON.stringify([$("name").value,$("grp").value]));}catch(e){}}
-function load(v){try{const x=JSON.parse(localStorage.getItem("pcbdft2_"+v));if(x&&x.v===v&&x.wires)return x;}catch(e){}return newState(v);}
+function load(v){try{const x=JSON.parse(localStorage.getItem("pcbdft2_"+v));if(x&&x.v===v&&x.wires){x.labels=x.labels||{};x.hints=x.hints||{};return x;}}catch(e){}return newState(v);}
 function all(){computeNets();drawSch();renderERC();renderSchSel();renderLib();renderReqs();drawBoard();renderToPlace();renderMeters();renderChecks();renderICT();renderSel();renderDet();renderBOM();renderRep();save();}
 const TABS=[["start","Start"],["sch","1 · Schemă"],["board","2 · Layout și TP"],["det","3 · Detecție"],["bom","4 · BOM și netlist"],["rep","5 · Raport"]];
 $("tabs").innerHTML=TABS.map((t,i)=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("");
@@ -657,9 +687,9 @@ $("lib").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;
 const sch=$("sch");
 sch.addEventListener("pointerdown",(e)=>{
  const [x,y]=schPt(e);const pin=e.target.closest("[data-pin]"),part=e.target.closest("[data-part]"),wire=e.target.closest("[data-wire]");
- if(schArmed){addBlock(schArmed.block,schArmed.opt,x,y);schArmed=null;$("schHint").textContent="Piesa e pe schemă. Leagă pinii: clic pe un pin, apoi pe altul.";all();return;}
+ if(schArmed){const bl=schArmed.block;addBlock(bl,schArmed.opt,x,y);schArmed=null;const m=autoWire(bl);$("schHint").textContent=m||"Piesa e pe schemă. Leagă pinii: clic pe un pin, apoi pe altul, sau alege o etichetă de net în panoul de sub schemă.";all();return;}
  if(pin){const k=pin.dataset.pin;
-  if(!pending){pending=k;$("schHint").textContent="Acum clic pe al doilea pin (Esc anulează).";drawSch();return;}
+  if(!pending){pending=k;sel=null;$("schHint").textContent="Clic pe al doilea pin pentru un fir, sau alege o etichetă de net sub schemă (Esc anulează).";drawSch();renderSchSel();return;}
   if(pending!==k&&!S.wires.some((w)=>(w.a===pending&&w.b===k)||(w.a===k&&w.b===pending)))S.wires.push({a:pending,b:k});
   pending=null;$("schHint").textContent="Clic pe un pin, apoi pe alt pin, ca să-i legi.";all();return;}
  if(wire){sel="w"+wire.dataset.wire;pending=null;all();return;}
@@ -667,6 +697,7 @@ sch.addEventListener("pointerdown",(e)=>{
  sel=null;pending=null;startPan("sch",e);all();
 });
 sch.addEventListener("pointermove",(e)=>{if(!drag||!drag.sch)return;const [x,y]=schPt(e);drag.p.sx=Math.max(16,Math.min(224,snap(x-drag.dx,2.5)));drag.p.sy=Math.max(14,Math.min(136,snap(y-drag.dy,2.5)));drawSch();});
+$("erc").onclick=(e)=>{const b=e.target.closest("[data-hint]");if(!b)return;S.hints[b.dataset.hint]=(S.hints[b.dataset.hint]||0)+1;all();};
 $("schDel").onclick=delSel;$("schRot").onclick=()=>{const p=S.parts.find((q)=>q.ref===sel);if(p&&npins(p)===2){p.srot=p.srot?0:1;all();}};
 /* board interaction */
 function setTool(t){tool=t;$("tSel").classList.toggle("on",t==="sel");$("tTP").classList.toggle("on",t==="tp");}
