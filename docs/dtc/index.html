@@ -307,7 +307,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215d"></script>
+<script src="faults.js?v=20261215e"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script>
@@ -510,7 +510,7 @@ function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p clas
  let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+almName(F)+' · cod AISG '+esc(F.aisg)+'</span></h3>';
  if(F.kind==="x"){h+='<p>Ai ales această alarmă pentru blocul „'+esc(BLOCKS[F.b].t)+'”. Gândește-te unde apare de fapt defectul: în ce bloc e semnalul care se modifică? Testul îți spune dacă alegerea e corectă.</p>'+TESTBTN+'<div id="verd"></div>';$("cfg").innerHTML=h;$("testOne").onclick=doTest;renderVerd();return;}
  h+='<p style="margin:4px 0 8px">'+esc(F.d)+'</p>';
- h+=F.kind==="an"?'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>':'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li></ul>';
+ h+=F.kind==="an"?'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Limita de timp: '+esc(F.dtxt)+'</li></ul>':'<ul class="mut" style="margin:0 0 10px 18px;padding:0"><li>Cerință: '+esc(F.rtxt)+'</li><li>Când sunt folosite datele: '+esc(F.utxt)+'</li><li>Situație normală care nu trebuie să dea alarmă: '+esc(F.gtxt)+'</li><li>Cost: '+esc(F.ctxt)+'</li></ul>';
  h+='<div class="subtabs"><button class="btn'+(S.sub!=="cfg"&&S.sub!=="test"?" on":"")+'" data-sub="ch">a · Construiește lanțul</button><button class="btn'+(S.sub==="cfg"?" on":"")+'" data-sub="cfg">b · Configurează monitorul și reacția</button><button class="btn'+(S.sub==="test"?" on":"")+'" data-sub="test">c · Testează</button></div><div id="subBody"></div>';
  $("cfg").innerHTML=h;
  $("cfg").querySelectorAll("[data-sub]").forEach((b)=>b.onclick=()=>{S.sub=b.dataset.sub;save();renderCfg();});
@@ -531,7 +531,17 @@ function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);
  $("cLink").onclick=()=>{CV.ch.link=!CV.ch.link;CV.ch.from=null;$("cLink").classList.toggle("on",CV.ch.link);$("cHint").textContent=CV.ch.link?"Clic pe blocul din care pleacă săgeata.":"× pe un bloc îl șterge; clic pe o săgeată, apoi × ca s-o ștergi.";cvDraw("ch");};
  $("cDel").onclick=()=>cvDelete("ch");
  $("cChk").onclick=()=>{S.chainChk[k]={at:JSON.stringify(chainOf(k)),errs:chainCheck(k,chainOf(k)).errs};S.chainN=(S.chainN||0)+1;save();res();};}
-function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
+function howBox(F){const L=(a,b,t)=>'<li style="margin:0 0 4px"><b>'+a+'</b> ← <i>'+b+'</i>: '+t+'</li>';
+ const rows=F.kind==="an"?[L("Prag","banda verde din grafic și valoarea defectului","pune pragul între ele. În banda verde, o instalație bună ar primi alarmă; dincolo de valoarea defectului, comparatorul nu basculează niciodată."),
+   L("Filtru","situația normală și limita de timp, de sus","filtrul trebuie să fie mai lung decât perturbația normală, dar detecția (filtrul, plus urcarea până la prag la semnalele care cresc încet) trebuie să încapă în limita de timp.")]
+  :[L("Lungimea semnăturii","cerința","alege un registru la care 1 din 2<sup>n</sup> este cel mult cât cere cerința. Dintre cele care o respectă, ia-l pe cel mai scurt (vezi Cost)."),
+   L("Momentul verificării","când sunt folosite datele","verificarea trebuie făcută înainte ca datele greșite să fie folosite și trebuie să prindă defectul oricând apare."),
+   L("Filtrarea","situația normală","nu ridica alarmă pentru ce e normal, dar nici nu aștepta degeaba dacă rezultatul e același la fiecare verificare.")];
+ rows.push(L("Severitate","descrierea defectului","ce se întâmplă cu serviciul radio: e pierdut, afectat sau neatins? Explicațiile sunt în listă."),
+  L("Reacție","descrierea defectului","care e starea sigură pentru antenă și pentru rețea până la remediere."),
+  L("Ștergere","ce vede monitorul după reacție","dacă testul poate constata singur că defectul a dispărut (valoarea revine în domeniu, legătura revine), ștergerea poate fi automată. Dacă după reacție monitorul nu mai poate verifica (de exemplu, motorul e oprit) sau dacă e nevoie de o acțiune a operatorului (calibrare, descărcare de software, înlocuirea plăcii), alarma rămâne ținută. Ștergerea imediată pierde istoricul."));
+ return '<details class="card" id="howBox" style="margin:0 0 10px;padding:8px 12px"'+(S.howClosed?'':' open')+'><summary>Cum alegi valorile <span class="mut" style="font-weight:400">(clic ca să ascunzi sau să afișezi)</span></summary><ul style="margin:6px 0 0 18px;padding:0">'+rows.join("")+'</ul></details>';}
+function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h=F.kind==="x"?"":howBox(F);
  if(F.kind==="an"){h+='<div class="ctl"><label for="thr">Prag comparator</label><input type="range" id="thr" min="'+F.ax[0]+'" max="'+F.ax[1]+'" step="'+F.st+'" value="'+c.thr+'"><span class="v" id="thrV">'+fmtV(F,c.thr)+'</span>'+
    '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
    '<p class="mut" style="margin:0">Alarma se ridică când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. În grafice: banda verde = domeniul permis de specificație, linia roșie punctată = pragul, zona portocalie = durata filtrului.</p>'+
@@ -546,6 +556,7 @@ function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
   '<div class="fld"><label for="sc">Ștergere</label><select id="sc" data-f="clr"><option value="">— alege —</option>'+Object.keys(CLR).map((o)=>'<option value="'+o+'"'+(c.clr===o?" selected":"")+'>'+esc(CLR[o])+'</option>').join("")+'</select></div>'+
   '';
  $("subBody").innerHTML=h;
+ if($("howBox"))$("howBox").ontoggle=()=>{S.howClosed=!$("howBox").open;save();};
  const upd=()=>{save();renderCfgList();renderVerd();};
  if(F.kind==="an"){const re=()=>{$("plA").innerHTML=plotSVG(F,c,"A");$("plB").innerHTML=plotSVG(F,c,"B");};
   $("thr").oninput=(e)=>{c.thr=+e.target.value;$("thrV").textContent=fmtV(F,c.thr);re();upd();};
