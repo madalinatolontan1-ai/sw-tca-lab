@@ -103,6 +103,7 @@ th{color:var(--mu);font-weight:600}tr.hl td{background:var(--accent-soft)}
       <div class="field"><label class="label" for="grp">Grupa</label><input id="grp" class="w-small"></div>
       <div class="field"><label class="label" for="variant">Varianta</label><select id="variant"></select></div>
       <button class="btn primary" id="load" type="button">Încarcă varianta</button>
+      <button class="btn" id="resetAll" type="button" title="Șterge schema, placa, TP-urile și raportul variantei curente">Începe de la zero</button>
       <div class="lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">RO</button><button type="button" aria-pressed="false" disabled title="EN în curând">EN</button></div>
     </form>
   </div>
@@ -620,6 +621,13 @@ function mountSend(){
 }
 function setVariant(v){S=load(v);$("variant").value=v;sel=null;schArmed=null;pending=null;placeArm=null;all();mountSend();}
 $("load").onclick=()=>setVariant($("variant").value);
+let resetArm=null;
+$("resetAll").onclick=()=>{const b=$("resetAll");
+ if(!resetArm){b.textContent="Sigur? Apasă din nou";b.classList.add("on");resetArm=setTimeout(()=>{resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");},4000);return;}
+ clearTimeout(resetArm);resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");
+ S=newState(S.v);sel=null;schArmed=null;pending=null;placeArm=null;
+ if(window.LabReport&&window.LabReport.resetWork) window.LabReport.resetWork("PCB-DFT");
+ all();$("aoiB").textContent="AOI BOTTOM: nu";$("schHint").textContent="Varianta "+S.v+" a fost golită. Începe cu schema.";};
 /* library */
 $("lib").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.tab){libTab=b.dataset.tab;renderLib();return;}
