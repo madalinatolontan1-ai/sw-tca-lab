@@ -193,7 +193,7 @@ const VAR = {
   D2:{b:["POS","COM"]},
   D3:{b:["DRV","MEM"]},
   D4:{b:["ALIM","COM"]},
-  D5:{b:["TEMP","DRV"]},
+  D5:{b:["DRV","COM"]},
   D6:{b:["POS","MEM"]}
 };
 
