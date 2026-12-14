@@ -185,6 +185,7 @@ svg.pl .mut{fill:var(--muted)}
 </header>
 <nav class="tabs" aria-label="Secțiuni"><div class="wrap" role="tablist" id="tabs"></div></nav>
 <main><div class="wrap">
+<div id="demoNote" class="stale" style="display:none;margin:10px 0">Varianta demo D0 a fost completată automat cu soluția. Pentru lucrul real alege D1–D6, sau apasă de două ori „Începe de la zero”.</div>
 
 <section id="t-start">
   <div class="card" style="max-width:1050px">
@@ -473,7 +474,8 @@ function renderBD(){if(!S.prod.nodes.length){$("bd").innerHTML='<p class="mut">C
 function dtcStatus(k){const F=FAULTS[k];if(F.kind==="x")return "bifat";const t=S.tested[k];
  if(t&&JSON.stringify(t)===JSON.stringify({c:cfgOf(k),ch:chainOf(k)})){const r=evalDTC(k,t.c,t.ch);return r.done?(r.diagOK?"testat: corect":"testat: incorect"):"incomplet";}
  return configured(k,cfgOf(k))?"configurat, netestat":"neconfigurat";}
-function renderCfgList(){const sel=selected();if(sel.length&&!sel.includes(S.cur))S.cur=sel[0];
+function demoNote(){const n=$("demoNote");if(n)n.style.display=S&&S.demoFilled?"block":"none";}
+function renderCfgList(){demoNote();const sel=selected();if(sel.length&&!sel.includes(S.cur))S.cur=sel[0];
  $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+dtcName(F)+' · '+dtcStatus(k)+'</small></button>';}).join(""):'<p class="mut">Alege întâi DTC-uri pe blocuri (tabul 2).</p>';
  $("demoBox").innerHTML=VAR[S.v].demo?'<button class="btn" id="demoSol" style="width:100%">Completează soluția (doar demo)</button>':'';}
 function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Niciun DTC selectat.</p>';$("verd").innerHTML="";return;}
@@ -609,7 +611,7 @@ document.addEventListener("keydown",(e)=>{const tag=(e.target.tagName||"").toLow
  else if(e.key==="Escape"){["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].from=null;CV[k].sel=null;if($(CV[k].box))cvDraw(k);}});}});
 $("cat").onchange=(e)=>{const i=e.target.closest("input[data-k]");if(!i)return;const k=i.dataset.k;if(i.checked){S.sel[k]=true;cfgOf(k);chainOf(k);S.cur=k;}else delete S.sel[k];all();};
 $("dlist").onclick=(e)=>{const b=e.target.closest("[data-k]");if(!b)return;S.cur=b.dataset.k;renderCfgList();renderCfg();save();};
-$("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;
+$("demoBox").onclick=(e)=>{if(!e.target.closest("#demoSol"))return;if(!confirm("Completez automat schema, DTC-urile și lanțurile variantei demo? Ce ai lucrat pe D0 se înlocuiește."))return;S.demoFilled=true;
  S.prod={nodes:Object.keys(BLOCKS).filter((k)=>!BLOCKS[k].no).map((k)=>({id:k,x:BLOCKS[k].x,y:BLOCKS[k].y})),edges:PROD_REQ.map((r)=>[r[0],r[1]])};
  VB().forEach((b)=>catalog(b).forEach((k)=>{const F=FAULTS[k];if(F.kind==="x"){delete S.sel[k];return;}S.sel[k]=true;const c=defCfg(k);
   c.react=reactOpts(k).find((o)=>o.g==="ok").id;c.clr=Object.keys(F.clr).find((x)=>F.clr[x][0]==="ok");
@@ -631,6 +633,7 @@ function mountSend(){if(!window.LabReport)return;
   return {name:$("name").value,group:$("grp").value,variant:S.v,summary:"schema "+(pc.ok?"corecta":pc.errs.length+" probleme")+"; diagnosticate corect "+C.ok+"/"+C.n+"; scor "+C.pct+"%; bloc gresit "+C.x.length+"; rulari "+S.runs+(staleRun()?"; modificat dupa ultima rulare":""),html:reportHTML(),text:JSON.stringify(S)};}});}
 function setVariant(v){S=load(v);$("variant").value=v;["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].sel=null;CV[k].from=null;CV[k].link=false;}});all();mountSend();}
 $("load").onclick=()=>setVariant($("variant").value);
+$("variant").onchange=()=>setVariant($("variant").value);
 let resetArm=null;
 $("resetAll").onclick=()=>{const b=$("resetAll");
  if(!resetArm){b.textContent="Sigur? Apasă din nou";b.classList.add("on");resetArm=setTimeout(()=>{resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");},4000);return;}
