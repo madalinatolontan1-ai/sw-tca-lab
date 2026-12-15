@@ -194,6 +194,7 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 .info{height:38px;line-height:22px;margin:6px 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info b{margin-right:4px}
 table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space:nowrap;font-weight:600}table.prov td.code{white-space:nowrap}
+abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
 .rel{font-size:15px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
 .rel ul{margin:4px 0 0 18px;padding:0}.rel li{margin:0 0 4px}
 </style>
@@ -217,8 +218,14 @@ table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space
 
 <section id="t-start">
   <div class="card" style="max-width:1050px">
+    <h3>Ce face produsul</h3>
+    <p>Antena unei stații de bază trimite un fascicul spre zona pe care o deservește (celula). <b>Înclinarea fasciculului în jos, tilt-ul</b>, decide cât de departe ajunge semnalul: un tilt mai mare micșorează celula și reduce interferența cu celulele vecine, unul mai mic o mărește. Tilt-ul nu se schimbă înclinând mecanic toată antena: în interiorul ei, un <b>defazor</b> schimbă fazele semnalelor trimise elementelor radiante, iar fasciculul se înclină electric.</p>
+    <p><b>Actuatorul RET</b> (Remote Electrical Tilt, înclinare electrică de la distanță) e cutia montată la baza antenei care mișcă acest defazor: un <b>motor de curent continuu</b>, prin angrenaje, mișcă defazorul; un <b>potențiometru</b> măsoară poziția; un <b>microcontroler</b> execută comenzile și supraveghează totul. Operatorul cere din <b>OSS</b> (Operations Support System, sistemul de management al rețelei), de exemplu, „tilt 4,5°”; <b>stația de bază</b> trimite comanda SetTilt pe cablul <b>AISG</b> (Antenna Interface Standards Group); actuatorul rotește motorul până când potențiometrul arată poziția cerută, apoi raportează că a terminat. Așa se reglează acoperirea rețelei fără ca cineva să urce pe stâlp.</p>
+    <p>Actuatorul primește pe același cablu și datele, pe RS-485, și alimentarea, 10–30 V curent continuu, de la stația de bază. Nu are baterie și nu are ecran.</p>
+  </div>
+  <div class="card" style="max-width:1050px">
     <h3>Ce faci în acest laborator</h3>
-    <p>Produsul e real: actuatorul RET al unei antene de stație de bază. Un motor mișcă defazorul și schimbă tilt-ul antenei; stația de bază îl comandă pe magistrala AISG. Datele produsului vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s. Celelalte valori din alarme sunt tipice, alese pentru laborator; la fiecare alarmă, în tabul 3, „De unde vin valorile” spune sursa fiecăreia.</p>
+    <p>Produsul e real și generic, fără nume de producător. Datele produsului vin din foi de catalog publice: alimentare 10–30 V, cel mult 10 W cu motorul pornit, RS-485, reglaj pe toată cursa în cel mult 30–40 s. Celelalte valori din alarme sunt tipice, alese pentru laborator; la fiecare alarmă, în tabul 3, „De unde vin valorile” spune sursa fiecăreia.</p>
     <p>Echipamentele de telecomunicații își supraveghează singure funcționarea. Când un monitor găsește un defect, echipamentul ridică o <b>alarmă</b>, cu un cod, o severitate și o cauză probabilă, o raportează stației de bază și o șterge când defectul dispare. Lanțul pe care îl construiești:</p>
     <p class="code" style="background:var(--code-bg);padding:8px 10px;border-radius:6px">Semnal → (Condiționare + ADC) → Monitor (comparator cu prag sau analizator de semnătură) → Filtru → Manager de alarme → Reacție și Raportare</p>
     <ol>
@@ -241,6 +248,11 @@ table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space
       <tr><td>Raportarea și ștergerea</td><td>Dispozitivul trimite alarma stației de bază, care o trimite mai departe la sistemul de management al rețelei (OSS). Alarma se șterge automat când condiția dispare sau la comanda operatorului (Clear Active Alarms).</td></tr>
     </table>
     <p class="mut">Legătura cu cursurile: analizatorul de semnătură (LFSR, CRC) din TETc10 e monitorul pentru memorie și comunicație; rata cadrelor greșite e echivalentul BER-ului din TETc9.</p>
+  </div>
+  <div class="card" style="max-width:1050px">
+    <h3>Termeni și acronime</h3>
+    <p class="mut" style="margin:0 0 6px">Ține mouse-ul pe un acronim subliniat cu puncte, oriunde în aplicație, ca să vezi numele lui întreg.</p>
+    <table class="cmp" id="glossTbl"></table>
   </div>
 </section>
 
@@ -303,14 +315,15 @@ table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space
     <textarea id="q2"></textarea>
     <p><b>Riscul rezidual</b> pentru defectele reale care nu sunt diagnosticate corect:</p>
     <div id="resid"></div>
-    <p><button class="btn" id="dl">Descarcă raportul (HTML)</button></p>
+    <p><button class="btn primary" id="dlPdf">Descarcă raportul (PDF)</button> <button class="btn" id="dl">Descarcă raportul (HTML)</button></p>
     <div id="sendBox" style="margin-top:10px"></div>
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215h"></script>
+<script src="faults.js?v=20261215i"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
+<script src="../shared/pdf.js"></script>
 <script>
 "use strict";
 if(typeof PROD_TXT==="undefined"){document.querySelector("main .wrap").insertAdjacentHTML("afterbegin",'<div class="stale" style="margin:10px 0">Pagina s-a încărcat pe jumătate (fișierul de date e vechi, din cache). Apasă Ctrl+F5 sau reîncarcă pagina.</div>');}
@@ -633,7 +646,7 @@ function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}
  '<h2>Campania de test</h2><table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'</tr>'+rows+'</table>'+
  '<h2>Lista de alarme</h2><table><tr><th>Bloc</th><th>Alarmă</th><th>Defect</th><th>Lanț</th><th>Monitor</th><th>Filtru</th><th>Severitate</th><th>Reacție</th></tr>'+R.map((r)=>'<tr><td>'+esc(r.b)+'</td><td>'+esc(r.dtc)+'<br>cod AISG: '+esc(r.aisg)+'<br>X.733: '+esc(r.pc)+'</td><td>'+esc(r.t)+'</td><td>'+esc(r.chain)+'</td><td>'+esc(r.mon)+'</td><td>'+esc(r.fil)+'</td><td>'+esc(r.sev)+'</td><td>'+esc(r.react)+'</td></tr>').join("")+'</table>'+
  '<h2>Justificare</h2><p>'+esc(S.just).replace(/\n/g,"<br>")+'</p><h2>Severitatea și operatorul</h2><p>'+esc(S.q2).replace(/\n/g,"<br>")+'</p>'+
- '<h2>Risc rezidual</h2>'+(Object.keys(S.resid).filter((k)=>S.resid[k]&&FAULTS[k]&&VB().includes(FAULTS[k].b)).map((k)=>'<p><b>'+esc(FAULTS[k].t)+':</b> '+esc(S.resid[k])+'</p>').join("")||'<p>—</p>')+
+ '<h2>Risc rezidual</h2>'+(Object.keys(S.resid).filter((k)=>S.resid[k]&&FAULTS[k]&&VB().includes(FAULTS[k].b)).map((k)=>'<p><b>'+esc(FAULTS[k].t)+':</b> '+esc(S.resid[k])+'</p>').join("")||'<p>—</p>')+(typeof GLOSS!=="undefined"?'<h2>Termeni și acronime</h2><table><tr><th>Acronim</th><th>Numele întreg</th><th>Ce înseamnă</th></tr>'+GLOSS.map((g)=>'<tr><td>'+esc(g[0])+'</td><td>'+esc(g[1])+'</td><td>'+esc(g[2])+'</td></tr>').join("")+'</table>':'')+
  '<script type="application/json" id="data">'+JSON.stringify(S).replace(/</g,"\\u003c")+'<\/script></body></html>';}
 /* ================= state ================= */
 function newState(v){return {v:v,prod:{nodes:[],edges:[]},prodChk:null,prodN:0,sel:{},cfg:{},chain:{},chainChk:{},chainN:0,err:{},tested:{},ntest:{},curB:VAR[v].b[0],cur:null,sub:"ch",just:"",q2:"",resid:{},runs:0,runCfg:null,runAt:""};}
@@ -696,6 +709,22 @@ $("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'
  const t=["Bloc","ID alarma","Cod AISG","Cauza probabila X.733","Severitate X.733","Defect","Lant","Monitor","Filtru","Reactie"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.aisg,r.pc,r.sev,r.t,r.chain,r.mon,r.fil,r.react].map(q).join(";")).join("\n");
  dl("Lista_alarme_"+S.v+".csv","\ufeff"+t,"text/csv");};
 $("dl").onclick=()=>dl("Raport_analizator_semnatura_"+S.v+".html",reportHTML(),"text/html");
+$("dlPdf").onclick=()=>{const b=$("dlPdf"),name="Raport_analizator_semnatura_"+S.v,html=reportHTML();const fb=()=>{b.disabled=false;b.textContent="Descarcă raportul (PDF)";dl(name+".html",html,"text/html");alert("PDF-ul nu a putut fi generat; s-a descărcat raportul .html.");};
+ if(!window.LabPDF){fb();return;}b.disabled=true;b.textContent="Se generează PDF-ul…";window.LabPDF.download(html,name+".pdf",()=>{b.disabled=false;b.textContent="Descarcă raportul (PDF)";},fb);};
+/* acronyms: glossary table and hover titles everywhere in the app */
+(function(){if(typeof GLOSS==="undefined")return;
+ const G={};GLOSS.forEach((g)=>{G[g[0]]=g[1]+" – "+g[2];});
+ const t=$("glossTbl");if(t)t.innerHTML='<tr><th>Acronim</th><th>Numele întreg</th><th>Ce înseamnă</th></tr>'+GLOSS.map((g)=>'<tr><td><b>'+esc(g[0])+'</b></td><td>'+esc(g[1])+'</td><td>'+esc(g[2])+'</td></tr>').join("");
+ const keys=Object.keys(G).sort((a,b)=>b.length-a.length).map((k)=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+ const RX=new RegExp("(?<![A-Za-z0-9.µ])("+keys.join("|")+")(?![A-Za-z0-9])","g");
+ const SKIP={SCRIPT:1,STYLE:1,ABBR:1,TEXTAREA:1,INPUT:1,SELECT:1,OPTION:1,BUTTON:1,svg:1,SVG:1,TH:0};
+ function abbr(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:(n)=>{for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(SKIP[p.nodeName]||(p.namespaceURI&&p.namespaceURI.indexOf("svg")>=0)||p.id==="glossTbl")return NodeFilter.FILTER_REJECT;}RX.lastIndex=0;return RX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach((n)=>{const f=document.createDocumentFragment();let last=0,s=n.nodeValue,m;RX.lastIndex=0;while((m=RX.exec(s))){if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));const a=document.createElement("abbr");a.title=G[m[1]];a.textContent=m[1];f.appendChild(a);last=m.index+m[1].length;}if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n);});}
+ const main=document.querySelector("main");let busy=false;
+ const run=()=>{if(busy)return;busy=true;obs.disconnect();try{abbr(main);}finally{obs.observe(main,{childList:true,subtree:true,characterData:true});busy=false;}};
+ const obs=new MutationObserver(()=>{clearTimeout(run.t);run.t=setTimeout(run,30);});
+ run();})();
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 try{const w=JSON.parse(localStorage.getItem("dtc_who")||"[]");$("name").value=w[0]||"";}catch(e){}
 $("name").oninput=()=>save();
