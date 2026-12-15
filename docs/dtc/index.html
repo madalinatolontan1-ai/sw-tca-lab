@@ -527,7 +527,7 @@ function renderCfgList(){demoNote();const sel=selected();if(sel.length&&!sel.inc
  $("dlist").innerHTML=sel.length?sel.map((k)=>{const F=FAULTS[k];return '<button class="btn'+(S.cur===k?" on":"")+'" data-k="'+k+'"><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+'<small>'+almName(F)+' · '+dtcStatus(k)+'</small></button>';}).join(""):'<p class="mut">Alege întâi alarme pe blocuri (tabul 2).</p>';
  $("demoBox").innerHTML=VAR[S.v].demo?'<button class="btn" id="demoSol" style="width:100%">Completează soluția (doar demo)</button>':'';}
 function provBox(k){const F=FAULTS[k];if(typeof PROV==="undefined")return "";const rows=[["ID-ul alarmei",String(F.aid),PROV_COMMON.id],["Codul AISG",F.aisg,PROV_COMMON.aisg],["Cauza probabilă",F.pc,PROV_COMMON.pc]].concat(PROV[k]||[]);
- return '<details class="rel" id="provBox"'+(S.provClosed?'':' open')+'><summary><b>De unde vin valorile</b> <span class="mut">(clic ca să ascunzi sau să afișezi)</span></summary><table class="prov"><tr><th>Ce</th><th>Valoare</th><th>De unde vine</th></tr>'+rows.map((r)=>'<tr><td>'+esc(r[0])+'</td><td class="code">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join("")+'</table></details>';}
+ return '<details class="rel" id="provBox"'+(S.provOpen?' open':'')+'><summary><b>De unde vin valorile</b> <span class="mut">(clic ca să ascunzi sau să afișezi)</span></summary><table class="prov"><tr><th>Ce</th><th>Valoare</th><th>De unde vine</th></tr>'+rows.map((r)=>'<tr><td>'+esc(r[0])+'</td><td class="code">'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join("")+'</table></details>';}
 function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p class="mut">Nicio alarmă selectată.</p>';return;}
  const F=FAULTS[k];
  let h='<h3><span class="tag '+(BLOCKS[F.b].an?"hw":"sw")+'">'+esc(BLOCKS[F.b].t)+'</span>'+esc(F.t)+' <span class="code mut">'+almName(F)+' · cod AISG '+esc(F.aisg)+'</span></h3>';
@@ -539,7 +539,7 @@ function renderCfg(){const k=S.cur;if(!k||!S.sel[k]){$("cfg").innerHTML='<p clas
  h+='<div class="subtabs"><button class="btn'+(S.sub!=="cfg"&&S.sub!=="test"?" on":"")+'" data-sub="ch">a · Construiește lanțul</button><button class="btn'+(S.sub==="cfg"?" on":"")+'" data-sub="cfg">b · Configurează monitorul și reacția</button><button class="btn'+(S.sub==="test"?" on":"")+'" data-sub="test">c · Testează</button></div><div id="subBody"></div>';
  $("cfg").innerHTML=h;
  $("cfg").querySelectorAll("[data-sub]").forEach((b)=>b.onclick=()=>{S.sub=b.dataset.sub;save();renderCfg();});
- if($("provBox"))$("provBox").ontoggle=()=>{S.provClosed=!$("provBox").open;save();};
+ if($("provBox"))$("provBox").ontoggle=()=>{S.provOpen=$("provBox").open;save();};
  if(S.sub==="cfg")renderCfgBody(k);else if(S.sub==="test")renderTestBody();else renderChainBody(k);
  renderVerd();}
 function renderChainBody(k){const F=FAULTS[k];const m=chainOf(k);const same=selected().filter((x)=>chT(x)===chT(k));
@@ -565,7 +565,7 @@ function howBox(F){const L=(a,b,t)=>'<li style="margin:0 0 4px"><b>'+a+'</b> ←
    L("Filtrarea","situația normală","nu ridica alarmă pentru ce e normal, dar nici nu aștepta degeaba dacă rezultatul e același la fiecare verificare.")];
  rows.push(L("Severitate","descrierea defectului","ce se întâmplă cu serviciul radio: e pierdut, afectat sau neatins? Explicațiile sunt în listă."),
   L("Reacție","descrierea defectului","care e starea sigură pentru antenă și pentru rețea până la remediere."));
- return '<details class="card" id="howBox" style="margin:0 0 10px;padding:8px 12px"'+(S.howClosed?'':' open')+'><summary>Cum alegi valorile <span class="mut" style="font-weight:400">(clic ca să ascunzi sau să afișezi)</span></summary><ul style="margin:6px 0 0 18px;padding:0">'+rows.join("")+'</ul></details>';}
+ return '<details class="card" id="howBox" style="margin:0 0 10px;padding:8px 12px"'+(S.howOpen?' open':'')+'><summary>Cum alegi valorile <span class="mut" style="font-weight:400">(clic ca să ascunzi sau să afișezi)</span></summary><ul style="margin:6px 0 0 18px;padding:0">'+rows.join("")+'</ul></details>';}
 function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h=F.kind==="x"?"":howBox(F);
  if(F.kind==="an"){h+='<div class="ctl"><label for="thr">Prag comparator</label><input type="range" id="thr" min="'+F.ax[0]+'" max="'+F.ax[1]+'" step="'+F.st+'" value="'+c.thr+'"><span class="v" id="thrV">'+fmtV(F,c.thr)+'</span>'+
    '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
@@ -580,7 +580,7 @@ function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h=F.kind==="x"?"":how
  h+='<div class="fld" style="margin-top:12px"><label for="sv">Severitate X.733</label><select id="sv" data-f="sev"><option value="">— alege —</option>'+Object.keys(SEV).map((o)=>'<option value="'+o+'"'+(c.sev===o?" selected":"")+'>'+SEV[o]+' · '+SEVDEF[o]+'</option>').join("")+'</select></div><div class="fld"><label for="sr">Reacție</label><select id="sr" data-f="react"><option value="">— alege —</option>'+ro.map((o)=>'<option value="'+o.id+'"'+(c.react===o.id?" selected":"")+'>'+esc(o.t)+'</option>').join("")+'</select></div>'+
   '';
  $("subBody").innerHTML=h;
- if($("howBox"))$("howBox").ontoggle=()=>{S.howClosed=!$("howBox").open;save();};
+ if($("howBox"))$("howBox").ontoggle=()=>{S.howOpen=$("howBox").open;save();};
  const upd=()=>{save();renderCfgList();renderVerd();};
  if(F.kind==="an"){const re=()=>{$("plA").innerHTML=plotSVG(F,c,"A");$("plB").innerHTML=plotSVG(F,c,"B");};
   $("thr").oninput=(e)=>{c.thr=+e.target.value;$("thrV").textContent=fmtV(F,c.thr);re();upd();};
