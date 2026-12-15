@@ -1,7 +1,7 @@
 /**
  * Lab report collector (Google Apps Script, bound to the "Rapoarte laboratoare" spreadsheet).
  *
- * The lab apps (HW TCA, SW TCA, FMEA) POST each finished report here. For every report the script
+ * The lab apps (HW TCA, SW TCA, FMEA, Analizator de semnatura = lab id DTC, PCB DFT) POST each finished report here. For every report the script
  *   1. saves the HTML report in Drive, in "Rapoarte laboratoare/<lab>",
  *   2. saves the structured data of the report (values, work data, first copy of the analysis) as a JSON file next to it,
  *   2b. saves a PDF copy of the HTML report next to it (since 16 Nov 2026; if the conversion fails, the report is still saved),
@@ -11,7 +11,7 @@
  *
  * Setup: see README.md in this folder.
  */
-const LABS = { "HW-TCA": "HW TCA", "SW-TCA": "SW TCA", "FMEA": "FMEA" };
+const LABS = { "HW-TCA": "HW TCA", "SW-TCA": "SW TCA", "FMEA": "FMEA", "DTC": "Analizator de semnatura", "PCB-DFT": "PCB DFT" };
 const ROOT_FOLDER = "Rapoarte laboratoare";
 const TZ = "Europe/Bucharest";
 const MAX_HTML = 3 * 1024 * 1024;
@@ -68,7 +68,7 @@ function doPost(e) {
 
 /* Health check: opening the web app URL in a browser shows {"ok":true,...,"version":...}.
    The version tells which code the deployment runs. */
-const VERSION = "2026-11-16-pdf";
+const VERSION = "2026-12-15-dtc";
 function doGet() {
   return out_({ ok: true, service: "lab-reports", version: VERSION, labs: Object.keys(LABS) });
 }
