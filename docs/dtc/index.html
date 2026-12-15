@@ -233,7 +233,7 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
       <li><b>Alarme pe blocuri.</b> Pe schema ta, varianta are două blocuri de supravegheat. Dai clic pe un bloc și bifezi cele două defecte ale lui; fiecare defect bifat devine o alarmă.</li>
       <li><b>Lanțul alarmei.</b> Pentru fiecare alarmă: (a) construiești lanțul ca schemă bloc (o singură dată pentru fiecare tip de semnal: alarmele de același tip folosesc același lanț); (b) îl configurezi: pe semnalele analogice pragul și filtrul, pe grafic; pe datele digitale analizatorul de semnătură (lungimea CRC, momentul verificării, filtrarea); apoi severitatea și reacția; (c) îl testezi: defectul e injectat și vezi ce a mers.</li>
       <li><b>Campania de test</b> pe toate alarmele: cât din fiecare bloc acoperi.</li>
-      <li><b>Lista de alarme</b> (export CSV) și <b>raportul</b>.</li>
+      <li><b>Lista de alarme</b> (se generează singură) și <b>raportul</b>, pe care îl trimiți și îl descarci ca PDF.</li>
     </ol>
     <p class="mut">Un defect e diagnosticat corect când lanțul e construit corect, defectul e detectat, perturbațiile normale nu dau alarmă falsă, detecția vine în limita de timp și reacția duce produsul într-o stare sigură.</p>
   </div>
@@ -302,7 +302,7 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
 </section>
 
 <section id="t-list">
-  <div class="card"><div class="toolbar"><h3 style="margin:0">Lista de alarme a produsului</h3><span style="flex:1"></span><button class="btn" id="csv">Export CSV</button></div><div id="dtclist"></div></div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Lista de alarme a produsului</h3></div><div id="dtclist"></div></div>
 </section>
 
 <section id="t-rep">
@@ -320,7 +320,7 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
   </div>
 </section>
 </div></main>
-<script src="faults.js?v=20261215i"></script>
+<script src="faults.js?v=20261215j"></script>
 <script src="../report-config.js"></script>
 <script src="../report-send.js"></script>
 <script src="../shared/pdf.js"></script>
@@ -706,9 +706,7 @@ let resetArm=null;
 $("resetAll").onclick=()=>{const b=$("resetAll");
  if(!resetArm){b.textContent="Sigur? Apasă din nou";b.classList.add("on");resetArm=setTimeout(()=>{resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");},4000);return;}
  clearTimeout(resetArm);resetArm=null;b.textContent="Începe de la zero";b.classList.remove("on");S=newState(S.v);if(window.LabReport&&window.LabReport.resetWork)window.LabReport.resetWork(LAB);all();};
-$("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
- const t=["Bloc","ID alarma","Cod AISG","Cauza probabila X.733","Severitate X.733","Defect","Lant","Monitor","Filtru","Reactie"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.aisg,r.pc,r.sev,r.t,r.chain,r.mon,r.fil,r.react].map(q).join(";")).join("\n");
- dl("Lista_alarme_"+S.v+".csv","\ufeff"+t,"text/csv");};
+
 const repBase=()=>{const n=($("name").value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");return "Raport_analizator_semnatura_"+S.v+(n?"_"+n:"");};
 const needName=()=>{if(($("name").value||"").trim())return false;alert("Scrie întâi numele și prenumele, sus, în câmpul „Nume și prenume”.");$("name").focus();return true;};
 $("dl").onclick=()=>{if(needName())return;dl(repBase()+".html",reportHTML(),"text/html");};

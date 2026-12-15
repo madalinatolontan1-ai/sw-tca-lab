@@ -324,7 +324,6 @@ const GLOSS = [
   ["ISO", "International Organization for Standardization", "organizația internațională de standardizare"],
   ["IEC", "International Electrotechnical Commission", "comisia electrotehnică internațională"],
   ["LCD", "Liquid Crystal Display", "afișaj cu cristale lichide"],
-  ["CSV", "Comma-Separated Values", "fișier text cu valori separate prin virgulă, se deschide în Excel"],
   ["HTML", "HyperText Markup Language", "formatul paginilor web"],
   ["PDF", "Portable Document Format", "formatul de document portabil"],
 ];
