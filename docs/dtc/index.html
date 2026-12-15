@@ -566,7 +566,7 @@ function howBox(F){const L=(a,b,t)=>'<li style="margin:0 0 4px"><b>'+a+'</b> ←
  rows.push(L("Severitate","descrierea defectului","ce se întâmplă cu serviciul radio: e pierdut, afectat sau neatins? Explicațiile sunt în listă."),
   L("Reacție","descrierea defectului","care e starea sigură pentru antenă și pentru rețea până la remediere."));
  return '<details class="card" id="howBox" style="margin:0 0 10px;padding:8px 12px"'+(S.howOpen?' open':'')+'><summary>Cum alegi valorile <span class="mut" style="font-weight:400">(clic ca să ascunzi sau să afișezi)</span></summary><ul style="margin:6px 0 0 18px;padding:0">'+rows.join("")+'</ul></details>';}
-function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h=F.kind==="x"?"":howBox(F);
+function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h="";
  if(F.kind==="an"){h+='<div class="ctl"><label for="thr">Prag comparator</label><input type="range" id="thr" min="'+F.ax[0]+'" max="'+F.ax[1]+'" step="'+F.st+'" value="'+c.thr+'"><span class="v" id="thrV">'+fmtV(F,c.thr)+'</span>'+
    '<label for="fil">Filtru (cât timp trebuie să fie prezent defectul)</label><input type="range" id="fil" min="0" max="'+(FILT.length-1)+'" step="1" value="'+c.fi+'"><span class="v" id="filV">'+(FILT[c.fi]?fmtMs(FILT[c.fi]):"fără")+'</span></div>'+
    '<p class="mut" style="margin:0">Alarma se ridică când semnalul e '+(F.dir==="below"?"<b>sub</b>":"<b>peste</b>")+' prag cel puțin cât durata filtrului. În grafice: banda verde = domeniul permis de specificație, linia roșie punctată = pragul, zona portocalie = durata filtrului.</p>'+
@@ -579,6 +579,7 @@ function renderCfgBody(k){const F=FAULTS[k],c=cfgOf(k);let h=F.kind==="x"?"":how
  const ro=reactOpts(k);
  h+='<div class="fld" style="margin-top:12px"><label for="sv">Severitate X.733</label><select id="sv" data-f="sev"><option value="">— alege —</option>'+Object.keys(SEV).map((o)=>'<option value="'+o+'"'+(c.sev===o?" selected":"")+'>'+SEV[o]+' · '+SEVDEF[o]+'</option>').join("")+'</select></div><div class="fld"><label for="sr">Reacție</label><select id="sr" data-f="react"><option value="">— alege —</option>'+ro.map((o)=>'<option value="'+o.id+'"'+(c.react===o.id?" selected":"")+'>'+esc(o.t)+'</option>').join("")+'</select></div>'+
   '';
+ if(F.kind!=="x")h+=howBox(F);
  $("subBody").innerHTML=h;
  if($("howBox"))$("howBox").ontoggle=()=>{S.howOpen=$("howBox").open;save();};
  const upd=()=>{save();renderCfgList();renderVerd();};
@@ -640,7 +641,7 @@ function reportHTML(){const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[],blocks:{}
   if(!S.runCfg||!S.runCfg.sel[k])return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td><td colspan="6" class="bad">fără alarmă</td></tr>';const r=evalDTC(k,S.runCfg.cfg[k],(S.runCfg.chain||{})[chT(k)]);
   return '<tr><td>'+esc(BLOCKS[F.b].t)+'</td><td>'+esc(F.t)+'</td>'+(r.done?r.checks.map((x)=>'<td class="'+x[1]+'">'+({ok:"corect",acc:"acceptabil",bad:"greșit",na:"—"})[x[1]]+'</td>').join(""):'<td colspan="6">incomplet</td>')+'</tr>';}).join("");
  return '<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>Raport Analizator de semnătură '+esc(S.v)+'</title><style>body{font:14px/1.45 Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}.ok{color:#1D7F54}.acc{color:#9A6514}.bad{color:#B83434}</style></head><body>'+
- '<h1>Raport Analizator de semnătură · varianta '+esc(S.v)+'</h1><p>Blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
+ '<h1>Raport Analizator de semnătură · varianta '+esc(S.v)+'</h1><p><b>Student: '+esc(($("name").value||"").trim()||"(fără nume)")+'</b></p><p>Blocuri: '+VB().map((b)=>esc(BLOCKS[b].t)).join(", ")+' · rulări: '+S.runs+(S.runAt?' · ultima: '+esc(S.runAt):'')+'</p>'+
  '<h2>Schema produsului</h2><p>'+(pc.ok?'Corectă.':'Probleme: '+pc.errs.map(esc).join(" "))+' Verificări: '+(S.prodN||0)+'.</p><p>Blocuri: '+S.prod.nodes.map((n)=>esc(BLOCKS[n.id].t)).join(", ")+'</p><p>Legături: '+S.prod.edges.map((e)=>esc(BLOCKS[e[0]].t)+" → "+esc(BLOCKS[e[1]].t)).join("; ")+'</p>'+
  '<p><b>'+C.ok+' / '+C.n+'</b> defecte reale diagnosticate corect; scor '+C.pct+'%.'+(staleRun()?' (Alarmele au fost modificate după ultima rulare.)':'')+'</p>'+
  '<h2>Campania de test</h2><table><tr><th>Bloc</th><th>Defect</th>'+CHECKS.map((x)=>'<th>'+x+'</th>').join("")+'</tr>'+rows+'</table>'+
@@ -708,8 +709,10 @@ $("resetAll").onclick=()=>{const b=$("resetAll");
 $("csv").onclick=()=>{const q=(s)=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
  const t=["Bloc","ID alarma","Cod AISG","Cauza probabila X.733","Severitate X.733","Defect","Lant","Monitor","Filtru","Reactie"].map(q).join(";")+"\n"+listRows().map((r)=>[r.b,r.dtc,r.aisg,r.pc,r.sev,r.t,r.chain,r.mon,r.fil,r.react].map(q).join(";")).join("\n");
  dl("Lista_alarme_"+S.v+".csv","\ufeff"+t,"text/csv");};
-$("dl").onclick=()=>dl("Raport_analizator_semnatura_"+S.v+".html",reportHTML(),"text/html");
-$("dlPdf").onclick=()=>{const b=$("dlPdf"),name="Raport_analizator_semnatura_"+S.v,html=reportHTML();const fb=()=>{b.disabled=false;b.textContent="Descarcă raportul (PDF)";dl(name+".html",html,"text/html");alert("PDF-ul nu a putut fi generat; s-a descărcat raportul .html.");};
+const repBase=()=>{const n=($("name").value||"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");return "Raport_analizator_semnatura_"+S.v+(n?"_"+n:"");};
+const needName=()=>{if(($("name").value||"").trim())return false;alert("Scrie întâi numele și prenumele, sus, în câmpul „Nume și prenume”.");$("name").focus();return true;};
+$("dl").onclick=()=>{if(needName())return;dl(repBase()+".html",reportHTML(),"text/html");};
+$("dlPdf").onclick=()=>{if(needName())return;const b=$("dlPdf"),name=repBase(),html=reportHTML();const fb=()=>{b.disabled=false;b.textContent="Descarcă raportul (PDF)";dl(name+".html",html,"text/html");alert("PDF-ul nu a putut fi generat; s-a descărcat raportul .html.");};
  if(!window.LabPDF){fb();return;}b.disabled=true;b.textContent="Se generează PDF-ul…";window.LabPDF.download(html,name+".pdf",()=>{b.disabled=false;b.textContent="Descarcă raportul (PDF)";},fb);};
 /* acronyms: glossary table and hover titles everywhere in the app */
 (function(){if(typeof GLOSS==="undefined")return;
