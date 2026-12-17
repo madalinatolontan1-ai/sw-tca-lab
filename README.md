@@ -43,11 +43,13 @@ Suites: `F1Statement`, `F1Branch`, `F1Limits`, `F2Mcdc`, `F2Limits`, `F3Limits`,
 
 ## Lab app
 
-The exercises run in the browser. Enter your name, group and the variant code you received in the lab.
+The exercises run in the browser. Enter your name and the variant code you received in the lab.
 
 - SW TCA (code coverage): **https://madalinatolontan1-ai.github.io/sw-tca-lab/sw/** (source: `docs/sw/index.html`)
 - HW TCA (production test coverage): **https://madalinatolontan1-ai.github.io/sw-tca-lab/hw/** (source: `docs/hw/index.html`)
 - FMEA (DFMEA, 7 AIAG-VDA steps): **https://madalinatolontan1-ai.github.io/sw-tca-lab/fmea/** (source: `docs/fmea/index.html`)
+- Analizator de semnătură (self-diagnosis and alarms of a telecom RET actuator, signature analysis): **https://madalinatolontan1-ai.github.io/sw-tca-lab/dtc/** (source: `docs/dtc/index.html`, data in `docs/dtc/faults.js`)
+- PCB design and testability (postponed): **https://madalinatolontan1-ai.github.io/sw-tca-lab/pcb/** (source: `docs/pcb/index.html`)
 
 ## Report collection
 
