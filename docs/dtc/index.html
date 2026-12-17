@@ -195,6 +195,9 @@ svg.cv .nx.ex circle{stroke:var(--bad)}svg.cv .nx.ex text{fill:var(--bad)}
 .info b{margin-right:4px}
 table.prov{font-size:13.5px;margin-top:6px}table.prov td:first-child{white-space:nowrap;font-weight:600}table.prov td.code{white-space:nowrap}
 abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.varbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:10px 0;padding:10px 16px;border-radius:12px;background:var(--primary);color:var(--primary-ink);box-shadow:var(--shadow);font-size:15px}
+.varbar .vlab{opacity:.85;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.varbar .vcode{font-size:24px;font-weight:700;line-height:1}.varbar .vblk{font-size:18px;font-weight:600}.varbar .vnote{flex-basis:100%;font-size:13.5px;opacity:.9}
+.varbar.demo{background:#9A6514;color:#fff}.varbar.flash{animation:vflash 1.2s ease}@keyframes vflash{0%{transform:scale(1.02);filter:brightness(1.3)}100%{transform:none;filter:none}}
 .rel{font-size:15px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg)}
 .rel ul{margin:4px 0 0 18px;padding:0}.rel li{margin:0 0 4px}
 </style>
@@ -206,7 +209,6 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
     <form class="student" id="studentForm" autocomplete="off" onsubmit="return false">
       <div class="field"><label class="label" for="name">Nume și prenume</label><input id="name" class="w-name"></div>
       <div class="field"><label class="label" for="variant">Varianta</label><select id="variant"></select></div>
-      <button class="btn primary" id="load" type="button">Încarcă varianta</button>
       <button class="btn" id="resetAll" type="button" title="Șterge schemele, alegerile și raportul variantei curente">Începe de la zero</button>
       <div class="lang" role="group" aria-label="Language"><button type="button" aria-pressed="true">RO</button><button type="button" aria-pressed="false" disabled title="EN în curând">EN</button></div>
     </form>
@@ -214,6 +216,7 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
 </header>
 <nav class="tabs" aria-label="Secțiuni"><div class="wrap" role="tablist" id="tabs"></div></nav>
 <main><div class="wrap">
+<div id="varBar" class="varbar"></div>
 <div id="demoNote" class="stale" style="display:none;margin:10px 0">Varianta demo D0 a fost completată automat cu soluția. Pentru lucrul real alege D1–D6, sau apasă de două ori „Începe de la zero”.</div>
 
 <section id="t-start">
@@ -660,7 +663,10 @@ function setupCanvases(){
   badge:(id)=>VB().includes(id)?badgeSVG(catalog(id).filter((k)=>S.sel[k]).length+" alarme"):"",onPick:(id)=>{S.curB=id;renderBD();save();}};
  CV.prodc={box:"bd2",W:760,H:400,ro:true,label:"Acoperirea",get:()=>S.prod,defs:(id)=>BLOCKS[id],cls:(id)=>VB().includes(id)?"var":"",
   badge:(id)=>{if(!VB().includes(id)||!S.runCfg)return "";const r=campaign().blocks[id];return badgeSVG(r.ok+"/"+r.n,r.ok===r.n?"ok":r.ok?"acc":"bad");}};}
-function all(){renderProd();renderBD();renderCfgList();renderCfg();renderCamp();renderList();renderRep();save();}
+function renderVarBar(){const v=S.v,V=VAR[v],bl=V.b.map((b)=>BLOCKS[b].t).join(" + ");
+ $("varBar").innerHTML='<span class="vlab">Varianta încărcată</span><span class="vcode">'+esc(v)+'</span><span class="vblk">'+esc(bl)+'</span><span class="vnote">'+(V.demo?'Varianta demo, o facem împreună la laborator. Acasă alege varianta ta din lista „Varianta”, sus.':'Pe această variantă lucrezi și trimiți raportul. Ca s-o schimbi, alege alta din lista „Varianta”, sus; lucrul pe fiecare variantă se păstrează separat.')+'</span>';
+ $("varBar").classList.toggle("demo",!!V.demo);}
+function all(){renderVarBar();renderProd();renderBD();renderCfgList();renderCfg();renderCamp();renderList();renderRep();save();}
 /* ================= wiring ================= */
 const TABS=[["start","Start"],["prod","1 · Schema produsului"],["bd","2 · Alarme pe blocuri"],["cfg","3 · Lanțul alarmei"],["camp","4 · Campania de test"],["list","5 · Lista de alarme"],["rep","6 · Raport"]];
 $("tabs").innerHTML=TABS.map((t,i)=>'<button role="tab" data-t="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>').join("");
@@ -699,8 +705,7 @@ $("q2").oninput=(e)=>{S.q2=e.target.value;save();};
 function mountSend(){if(!window.LabReport)return;
  window.LabReport.mount($("sendBox"),{lab:LAB,lang:"ro",demo:!!VAR[S.v].demo,getPayload:()=>{const C=S.runCfg?campaign():{ok:0,n:0,pct:0,x:[]};const pc=prodCheck();
   return {name:$("name").value,group:"",variant:S.v,summary:"schema "+(pc.ok?"corecta":pc.errs.length+" probleme")+"; diagnosticate corect "+C.ok+"/"+C.n+"; scor "+C.pct+"%; bloc gresit "+C.x.length+"; rulari "+S.runs+(staleRun()?"; modificat dupa ultima rulare":""),html:reportHTML(),text:JSON.stringify(S)};}});}
-function setVariant(v){S=load(v);$("variant").value=v;["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].sel=null;CV[k].from=null;CV[k].link=false;}});all();mountSend();}
-$("load").onclick=()=>setVariant($("variant").value);
+function setVariant(v){S=load(v);$("variant").value=v;const vb=$("varBar");vb.classList.remove("flash");void vb.offsetWidth;vb.classList.add("flash");["prod","ch"].forEach((k)=>{if(CV[k]){CV[k].sel=null;CV[k].from=null;CV[k].link=false;}});all();mountSend();}
 $("variant").onchange=()=>setVariant($("variant").value);
 let resetArm=null;
 $("resetAll").onclick=()=>{const b=$("resetAll");
